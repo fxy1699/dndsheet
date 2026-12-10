@@ -21,6 +21,7 @@
 
 ### 2026-12-10
 
+- **流程** 建立根目录 [`AGENTS.md`](../AGENTS.md) 作为 Agent 协作入口，引用现有文档规范并统一提交前检查命令。详见 [项目文档规范](documentation-guide.md)。
 - **流程** 明确新阶段先形成 PRD 草稿，再建立并确认 Roadmap，随后进行当前 Phase 的 PRD 详细评审。详见 [文档规范](documentation-guide.md) 和 [Roadmap](development/roadmap.md)。
 - **流程** Roadmap 已确认，`PHASE-00` 已完成验收，`AC-007` 和 `AC-008` 已通过。下一步开始 `PHASE-01` 的 PRD 评审。详见 [Roadmap](development/roadmap.md)、[Phase 00](development/phase-00-project-foundation.md) 和 [开发进度](development/timeline.md)。
 - **产品** 建立首版 PRD 讨论稿，确定「填卡、核对、交付」三个首版环节。详见 [PRD](PRD.md)。
