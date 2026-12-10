@@ -1,7 +1,7 @@
 # 需求与验收追踪表
 
 状态：维护中
-版本：0.2
+版本：0.3
 基线日期：2026-12-10
 维护角色：需求与验收追踪维护人
 状态确认日期：待定
@@ -30,8 +30,8 @@
 
 | 编号 | 简要名称 | 当前状态 | 所属阶段 | 关联需求 | 完整定义与证据 |
 | --- | --- | --- | --- | --- | --- |
-| `AC-007` | 从需求到交付的文档流程可执行 | 待验收 | `PHASE-00` | 项目文档规范 | [Phase 00 验收](development/phase-00-project-foundation.md#验收场景与证据) |
-| `AC-008` | 文档内容可以追踪到唯一事实来源 | 待验收 | `PHASE-00` | 项目文档规范 | [Phase 00 验收](development/phase-00-project-foundation.md#验收场景与证据) |
+| `AC-007` | 从需求到交付的文档流程可执行 | 已验收 | `PHASE-00` | 项目文档规范 | [Phase 00 验收](development/phase-00-project-foundation.md#验收场景与证据) |
+| `AC-008` | 文档内容可以追踪到唯一事实来源 | 已验收 | `PHASE-00` | 项目文档规范 | [Phase 00 验收](development/phase-00-project-foundation.md#验收场景与证据) |
 
 ## 更新时机
 

@@ -21,6 +21,8 @@
 
 ### 2026-12-10
 
+- **流程** 明确新阶段先形成 PRD 草稿，再建立并确认 Roadmap，随后进行当前 Phase 的 PRD 详细评审。详见 [文档规范](documentation-guide.md) 和 [Roadmap](development/roadmap.md)。
+- **流程** Roadmap 已确认，`PHASE-00` 已完成验收，`AC-007` 和 `AC-008` 已通过。下一步开始 `PHASE-01` 的 PRD 评审。详见 [Roadmap](development/roadmap.md)、[Phase 00](development/phase-00-project-foundation.md) 和 [开发进度](development/timeline.md)。
 - **产品** 建立首版 PRD 讨论稿，确定「填卡、核对、交付」三个首版环节。详见 [PRD](PRD.md)。
 - **流程** 建立项目文档规范、Phase 进度总览和缺陷登记规则。详见 [文档规范](documentation-guide.md)、[开发进度](development/timeline.md) 和 [缺陷记录](development/buglist.md)。
 - **流程** 补充从需求评审、Phase 立项、开发、验收到交付维护的生命周期规则。详见 [文档规范](documentation-guide.md)。
@@ -31,3 +33,6 @@
 - **流程** 建立 [需求与验收追踪表](traceability.md)，集中登记 `REQ-NNN`、`AC-NNN` 及其 Phase 和事实来源入口。编号保持全项目唯一，不表达阶段顺序。同步更新 [文档规范](documentation-guide.md) 和 [Phase 00](development/phase-00-project-foundation.md)。
 
 - **流程** 明确未进入正式基线的 PRD 草稿可以直接删除或重写，不分配稳定需求和验收编号，不在追踪表中保留历史状态。历史草稿中误写过的编号不再复用，后续编号从历史最高编号继续递增。Git 历史负责保留草稿过程，追踪表只登记正式 Phase 或正式基线中的条目。详见 [PRD](PRD.md)、[文档规范](documentation-guide.md) 和 [需求与验收追踪表](traceability.md)。
+- **流程** 将文档检查脚本纳入 `PHASE-00` 的剩余任务，脚本计划放在仓库根目录的 `scripts/` 下，负责检查文档结构和交叉引用。详见 [Phase 00](development/phase-00-project-foundation.md) 和 [文档规范](documentation-guide.md)。
+- **流程** 完成 `TASK-007`，建立并通过 `scripts/check-docs.py` 文档检查脚本。脚本检查 Markdown 链接、锚点、元数据、稳定编号和需求与验收追踪关系，需求确认和文档状态仍由维护角色人工确认。详见 [Phase 00](development/phase-00-project-foundation.md) 和 [文档规范](documentation-guide.md)。
+- **流程** 将文档检查从临时词语黑名单改为按文档、Phase、任务、验收、ADR 和 Bug 类型校验设计好的状态枚举，并补充实际使用的 `已完成` 任务状态。详见 [文档规范](documentation-guide.md#写法与命名) 和 [文档检查脚本](../scripts/check-docs.py)。
