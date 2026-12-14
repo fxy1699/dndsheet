@@ -8,10 +8,10 @@
 
 ## 提交流程
 
-本项目所有贡献者（包括项目维护者本人）统一使用 Fork + Pull Request 流程，完整规则见 [`docs/development/git-workflow.md`](docs/development/git-workflow.md)。简要步骤：
+没有主仓库写权限的贡献者使用 Fork + Pull Request 流程；有写权限的维护者直接在主仓库建分支开 PR，不需要 fork（GitHub 不支持 fork 到仓库所有者自己的账号）。完整规则见 [`docs/development/git-workflow.md`](docs/development/git-workflow.md)。简要步骤：
 
-1. Fork 本仓库到自己的账号。
-2. 从主仓库的 `develop` 分支切出 `feature/<topic>`、`fix/<topic>` 或 `docs/<topic>` 分支。
+1. 没有写权限的贡献者，先 Fork 本仓库到自己的账号；有写权限的维护者跳过这一步。
+2. 从主仓库的 `develop` 分支切出 `feature/<topic>`、`fix/<topic>` 或 `docs/<topic>` 分支（有写权限的直接在主仓库切，没有写权限的在自己的 fork 里切）。
 3. 完成改动，提交信息使用 [Conventional Commits](https://www.conventionalcommits.org/) 格式（`<type>(<scope>): <subject>`）。
 4. 每个提交需要 DCO 签名，见下方说明。
 5. 向主仓库的 `develop` 分支发起 Pull Request，并按 PR 模板填写关联编号、变更说明和验证方式。
