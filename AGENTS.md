@@ -17,8 +17,10 @@
 - 当前状态、阻塞项和下一步同步到 [`docs/development/timeline.md`](docs/development/timeline.md)。
 - `REQ-NNN`、`AC-NNN` 的编号和追踪入口同步到 [`docs/traceability.md`](docs/traceability.md)。
 - 重要变化记录到 [`docs/changelog.md`](docs/changelog.md)。
+- 分支命名、commit 规范和 PR/合并流程以 [`docs/development/git-workflow.md`](docs/development/git-workflow.md) 为准，提交代码或文档改动前按该规范建分支和写提交信息。
 - 文档状态的正式确认由维护角色完成。Agent 可以整理内容和提出状态变更，只有在用户或维护角色明确确认后才将状态写成已确认、已验收或其他正式状态。
 - 未进入正式基线的 PRD 草稿可以直接修改、删除或重写。已经登记的稳定编号不复用。
+- 讨论当前问题时如需参考其他项目，只读取与当前问题直接相关的内容；如果无法判断是否需要额外信息，先向用户提问确认，再扩大参考范围。
 
 ## 当前项目阶段
 

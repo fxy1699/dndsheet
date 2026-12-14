@@ -1,7 +1,7 @@
 # 项目文档规范
 
 状态：维护中
-版本：0.7
+版本：0.8
 基线日期：2026-12-10
 维护角色：文档规范维护人
 状态确认日期：待定
@@ -19,6 +19,7 @@
 | [`docs/development/timeline.md`](development/timeline.md) | 每个 Phase 当前进行到哪里，下一步是什么 | 当前进度总览 |
 | `docs/development/phase-NN-<topic>.md` | 本阶段如何实施，实际交付了什么，验收结果是什么 | 阶段计划和交付记录 |
 | [`docs/development/buglist.md`](development/buglist.md) | 哪些已确认缺陷仍需处理，怎样关闭 | 缺陷生命周期记录 |
+| [`docs/development/git-workflow.md`](development/git-workflow.md) | 分支怎么切、提交信息怎么写、PR 怎么合 | 工程协作方式，不涉及产品需求 |
 | `docs/architecture/decisions/NNNN-<topic>.md` | 影响后续实现的技术方案为什么这样选 | 架构决策历史 |
 | [`AGENTS.md`](../AGENTS.md) | Agent 如何进入项目、读取文档和执行检查 | 仓库协作入口 |
 | `README.md` | 项目是什么，如何运行和使用 | 面向使用者的当前说明 |

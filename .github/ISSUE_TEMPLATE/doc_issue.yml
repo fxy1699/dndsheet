@@ -1,0 +1,31 @@
+name: 文档问题
+description: 某份文档内容错误、过时、相互矛盾或缺少必要信息
+labels:
+  - documentation
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先判断这是文档错误（直接修正）还是产品需求/技术决策变化（回到 PRD 或 ADR 评审），
+        判断方式见 `docs/documentation-guide.md`。
+  - type: input
+    id: doc
+    attributes:
+      label: 文档路径
+      description: 例如 docs/PRD.md 或 docs/development/roadmap.md
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 问题描述
+      description: 错误、过时、矛盾还是缺失，具体指出章节或段落
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 建议内容
+      description: 如果已经想好应该改成什么，可以在这里写；没有也可以留空
+    validations:
+      required: false

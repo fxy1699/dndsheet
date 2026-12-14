@@ -19,8 +19,27 @@
 
 ## 变更记录
 
+### 2026-12-14
+
+- **流程** 建立 [Git 协作规范](development/git-workflow.md)：简化版 Git-flow（`main` + `develop` + 短期 `feature/*`、`fix/*`、`docs/*` 分支，不单独设 release 或 hotfix 分支），所有贡献者统一走 Fork + Pull Request，commit 信息采用 Conventional Commits，合并统一使用 squash merge。个人开发阶段简化审核人数和 CI 要求，团队协作后再补充。详见 [文档规范](documentation-guide.md) 和 [AGENTS.md](../AGENTS.md)。
+- **流程** 建立 [`CONTRIBUTING.md`](../CONTRIBUTING.md) 贡献指南，并在 [Git 协作规范](development/git-workflow.md#dco-签名) 和 PR 模板中要求每个提交带 DCO 签名（`git commit -s`）。项目开源许可证尚未确定，贡献指南中注明确定前提交 PR 视为同意按最终许可证授权。
+- **流程** 明确暂不建立 `CODEOWNERS` 文件，等团队组建、出现多人分模块负责时再建立并补充到分支保护规则。详见 [Git 协作规范](development/git-workflow.md#当前阶段的简化)。
+- **流程** 补充 [Git 协作规范](development/git-workflow.md#分支保护规则) 的分支保护规则：`main`/`develop` 都要求走 PR、通过文档检查状态检查、保持线性历史、禁止强推和删除，且不豁免管理员，呼应所有人统一走 Fork + PR 的约定；仓库合并方式设置为只允许 squash merge。个人阶段审核人数要求为 0，团队协作后提高。
+- **流程** 建立 GitHub PR 模板（`.github/pull_request_template.md`）和三类 Issue 模板（Bug 报告、需求建议、文档问题，位于 `.github/ISSUE_TEMPLATE/`），并在 [Git 协作规范](development/git-workflow.md#pr-issue-模板) 中记录对应关系；Issue 模板按需求/缺陷/技术债/待办的区分分类，关闭空白 Issue。
+- **流程** 明确 [Git 协作规范](development/git-workflow.md#与-prd-版本的关系) 中产品发布版本与 PRD 版本不做数字换算：release notes 需要锁定对应的 `PHASE-NN`、PRD 版本基线和当时已验收通过的 `AC-NNN` 列表作为发布时点的历史快照，PRD 后续修改不影响已发布版本的记录。
+- **流程** 明确 [Git 协作规范](development/git-workflow.md#版本号管理范围) 的版本号管理范围：当前只管理产品发布版本（tag）和各文档自身版本；子仓库/子包版本和存档数据格式版本暂不引入，待项目拆分或数据结构需要迁移时再补充。
+- **流程** 补充 [Git 协作规范](development/git-workflow.md#发布方式) 的 tag 管理规则：版本号使用 SemVer，合并到 `main` 和打 tag 是两个独立动作，由维护角色判断发布时机；tag 使用 annotated 形式并同步整理独立的发布说明，发布说明与 `changelog.md` 分工不同。
+- **产品** 确认首版允许玩家或 DM 手动覆盖自动计算的数值，并要求在卡面上标记为手动调整，与系统计算结果区分。PRD 待评审问题已全部完成讨论，评审结论的正式确认仍需维护角色完成。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#房规处理)。
+- **产品** 确认首版需要本地自动保存和恢复草稿：玩家填卡过程中自动保存到同一浏览器本地，中途关闭后再次打开自动恢复；首版只保留一份进行中的草稿，不做多存档管理。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#草稿处理)。
+- **产品** 确认首版自动计算覆盖 1 级角色通用的所有常见数值项，不局限于首轮验收样例对应的种族、职业、背景组合，为后续扩展预留计算能力；核对环节需要展示关键数值的计算依据，不只展示最终结果。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#计算范围)。
+- **产品** 确认首版角色数据范围只支持首轮验收样例对应的种族、职业、背景组合（人类、吟游诗人、贵族），不开放其他选项。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#角色数据范围)。
+- **产品** 确认首版交付格式使用通用打印格式，由用户在浏览器中直接打印，不由应用生成固定版式的 PDF 文件。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#交付格式)。
+
 ### 2026-12-10
 
+- **产品** 确认首轮验收样例为 2014 规则下的 1 级人类吟游诗人，背景为贵族。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#首轮验收样例)。
+- **产品** 确认首版只支持创建 1 级角色，暂不处理升级过程和多等级角色创建。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#起始等级)。
+- **产品** 确认首版支持 2014 和 2024 两种规则版本。用户在创建角色卡时选择规则版本，单张角色卡全程使用同一规则，暂不支持混用。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#已确认的评审结论)。
 - **流程** 建立根目录 [`AGENTS.md`](../AGENTS.md) 作为 Agent 协作入口，引用现有文档规范并统一提交前检查命令。详见 [项目文档规范](documentation-guide.md)。
 - **流程** 明确新阶段先形成 PRD 草稿，再建立并确认 Roadmap，随后进行当前 Phase 的 PRD 详细评审。详见 [文档规范](documentation-guide.md) 和 [Roadmap](development/roadmap.md)。
 - **流程** Roadmap 已确认，`PHASE-00` 已完成验收，`AC-007` 和 `AC-008` 已通过。下一步开始 `PHASE-01` 的 PRD 评审。详见 [Roadmap](development/roadmap.md)、[Phase 00](development/phase-00-project-foundation.md) 和 [开发进度](development/timeline.md)。

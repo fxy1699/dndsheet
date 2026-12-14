@@ -24,6 +24,7 @@ DOCUMENT_STATUS_BY_NAME = {
     "timeline.md": {"维护中"},
     "buglist.md": {"维护中"},
     "README.md": {"维护中"},
+    "git-workflow.md": {"维护中"},
 }
 PHASE_STATUS = {"待做", "进行中", "阻塞", "待验收", "已验收"}
 TASK_STATUS = {"待做", "进行中", "阻塞", "待验收", "已完成"}

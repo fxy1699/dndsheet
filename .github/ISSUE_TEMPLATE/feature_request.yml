@@ -1,0 +1,40 @@
+name: 需求建议
+description: 希望增加当前范围没有的能力，或修改/取消已有要求
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交的内容会先进入 PRD 评审流程，不代表立即实施。产品范围、验收口径以 `docs/PRD.md` 为准，
+        评审结论的正式确认由维护角色完成。
+  - type: dropdown
+    id: type
+    attributes:
+      label: 类型
+      options:
+        - 新需求（增加原范围没有的能力）
+        - 需求变更（修改或取消已有要求）
+        - 不确定
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 用户场景
+      description: 谁，在什么情况下，需要这个能力
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 是否了解这会影响哪些范围
+      description: 例如是否属于当前 PHASE-01 范围、是否影响已确认的其他需求，不确定可留空
+    validations:
+      required: false
