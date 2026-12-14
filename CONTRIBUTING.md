@@ -30,7 +30,7 @@
 git commit -s -m "fix(calc): 修正技能加值计算"
 ```
 
-这会在提交信息末尾加上 `Signed-off-by: <姓名> <邮箱>`，表示你声明自己有权提交这段内容，并同意按本项目最终采用的开源许可证进行授权。完整文本见 [DCO 官方说明](https://developercertificate.org/)。漏签的提交可以用以下命令补签后再推送：
+这会在提交信息末尾加上 `Signed-off-by: <姓名> <邮箱>`，表示你声明自己有权提交这段内容，并同意按本项目的 [GPL-3.0](LICENSE) 授权。完整文本见 [DCO 官方说明](https://developercertificate.org/)。漏签的提交可以用以下命令补签后再推送：
 
 ```bash
 git commit --amend -s --no-edit
@@ -38,7 +38,10 @@ git commit --amend -s --no-edit
 
 ## 许可证
 
-项目的开源许可证尚未确定，确定后会在仓库根目录补充 `LICENSE` 文件并在本文件说明。在许可证确定前，提交 Pull Request 即表示同意按本项目最终采用的开源许可证进行授权。
+- **代码**：本项目代码使用 [GPL-3.0](LICENSE)。提交 Pull Request 即表示你同意按 GPL-3.0 授权你贡献的代码；衍生作品也必须以 GPL-3.0（或其后续版本，视上游选择）开源。
+- **D&D 规则内容**：引用的 D&D SRD 规则资料使用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)（2014 规则的 SRD 5.1 和 2024 规则的 SRD 5.2 均可用 CC BY 4.0 授权，统一使用这一条款，避免维护两套归属声明），不是 GPL-3.0；代码许可证和规则内容许可证相互独立，互不影响。规则资料的具体来源、版本和归属声明细节仍是后续调研事项，见 `docs/PRD.md` 和 `docs/documentation-guide.md`。
+
+因为项目目前只要求贡献者签署 DCO（而不是 CLA），所有贡献代码会永久以 GPL-3.0 授权留在项目历史中；如果以后需要把项目整体或部分改为闭源，需要征得每一位贡献者的同意，或只闭源不含外部贡献的部分。这是经过讨论后的明确选择，细节见 [Git 协作规范](docs/development/git-workflow.md)。
 
 ## 提问和需求讨论
 

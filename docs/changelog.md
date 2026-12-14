@@ -21,6 +21,8 @@
 
 ### 2026-12-14
 
+- **流程** 确认项目代码使用 [GPL-3.0](../LICENSE)（新增 `LICENSE` 文件，使用 FSF 官方文本），D&D SRD 规则内容单独使用 CC BY 4.0（2014 规则 SRD 5.1 和 2024 规则 SRD 5.2 均可采用），两者互相独立。已知影响：当前只要求 DCO、不要求 CLA，接受外部贡献后若要整体转为闭源，需要征得每位贡献者同意。详见 [`CONTRIBUTING.md`](../CONTRIBUTING.md#许可证)。
+- **流程** 明确项目开源许可证的选择依赖 D&D SRD 规则资料授权条款的调研结果，暂不单独确定许可证，避免和规则资料授权要求冲突。调研事项详见 [PRD](PRD.md) 和 [文档规范](documentation-guide.md)，贡献指南说明见 [`CONTRIBUTING.md`](../CONTRIBUTING.md#许可证)。
 - **流程** 建立 [Git 协作规范](development/git-workflow.md)：简化版 Git-flow（`main` + `develop` + 短期 `feature/*`、`fix/*`、`docs/*` 分支，不单独设 release 或 hotfix 分支），所有贡献者统一走 Fork + Pull Request，commit 信息采用 Conventional Commits，合并统一使用 squash merge。个人开发阶段简化审核人数和 CI 要求，团队协作后再补充。详见 [文档规范](documentation-guide.md) 和 [AGENTS.md](../AGENTS.md)。
 - **流程** 建立 [`CONTRIBUTING.md`](../CONTRIBUTING.md) 贡献指南，并在 [Git 协作规范](development/git-workflow.md#dco-签名) 和 PR 模板中要求每个提交带 DCO 签名（`git commit -s`）。项目开源许可证尚未确定，贡献指南中注明确定前提交 PR 视为同意按最终许可证授权。
 - **流程** 明确暂不建立 `CODEOWNERS` 文件，等团队组建、出现多人分模块负责时再建立并补充到分支保护规则。详见 [Git 协作规范](development/git-workflow.md#当前阶段的简化)。
