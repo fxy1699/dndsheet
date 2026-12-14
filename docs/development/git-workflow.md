@@ -1,7 +1,7 @@
 # Git 协作规范
 
 状态：维护中
-版本：0.8
+版本：0.9
 基线日期：2026-12-14
 维护角色：Git 协作规范维护人
 状态确认日期：待定
@@ -37,6 +37,8 @@
 `<topic>` 使用小写英文和连字符，简要描述改动内容，例如 `feature/character-sheet-form`、`fix/ac-calc-rounding`、`docs/phase-01-prd-review`。
 
 修复类分支默认从 `main` 和 `develop` 中较新的提交切出；如果某个修复必须立刻上线且暂时来不及走完整评审，从 `main` 切出后需要同时合回 `main` 和 `develop`，避免遗漏。
+
+GitHub 仓库的默认分支设置为 `develop`（而不是 `main`），因为贡献者发起 Pull Request 时，GitHub 默认把目标定位到仓库的默认分支；默认分支设为 `develop` 可以让日常的 `feature/*`、`fix/*`、`docs/*` 分支默认 PR 到正确的目标，减少手动改目标分支的情况。
 
 ## 发布方式
 
