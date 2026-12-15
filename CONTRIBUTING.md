@@ -39,7 +39,8 @@ git commit --amend -s --no-edit
 ## 许可证
 
 - **代码**：本项目代码使用 [GPL-3.0](LICENSE)。提交 Pull Request 即表示你同意按 GPL-3.0 授权你贡献的代码；衍生作品也必须以 GPL-3.0（或其后续版本，视上游选择）开源。
-- **D&D 规则内容**：引用的 D&D SRD 规则资料使用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)（2014 规则的 SRD 5.1 和 2024 规则的 SRD 5.2 均可用 CC BY 4.0 授权，统一使用这一条款，避免维护两套归属声明），不是 GPL-3.0；代码许可证和规则内容许可证相互独立，互不影响。规则资料的具体来源、版本和归属声明细节仍是后续调研事项，见 `docs/PRD.md` 和 `docs/documentation-guide.md`。
+- **D&D 规则内容（SRD 范围）**：引用的 D&D SRD 规则资料使用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)（2014 规则的 SRD 5.1 和 2024 规则的 SRD 5.2 均可用 CC BY 4.0 授权，统一使用这一条款，避免维护两套归属声明），不是 GPL-3.0；代码许可证和规则内容许可证相互独立，互不影响。
+- **D&D 规则内容（超出 SRD 范围，依据 Fan Content Policy 使用）**：部分内容（目前已知为首轮验收样例的"贵族"背景）不在 SRD 范围内，依据 Wizards of the Coast 的 Fan Content Policy 使用：必须免费、非商业，标注未经 WotC 认可，且许可随时可能被收回。只要项目包含这部分内容，就不能整体转为闭源或收费。调研过程和影响见 [ADR-0001](docs/architecture/decisions/0001-dnd-rule-content-sourcing.md)。
 
 因为项目目前只要求贡献者签署 DCO（而不是 CLA），所有贡献代码会永久以 GPL-3.0 授权留在项目历史中；如果以后需要把项目整体或部分改为闭源，需要征得每一位贡献者的同意，或只闭源不含外部贡献的部分。这是经过讨论后的明确选择，细节见 [Git 协作规范](docs/development/git-workflow.md)。
 

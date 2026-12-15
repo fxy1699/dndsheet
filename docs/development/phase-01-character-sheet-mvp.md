@@ -1,7 +1,7 @@
 # `PHASE-01` 首版车卡
 
 状态：待做
-版本：0.1
+版本：0.2
 基线日期：2026-12-14
 维护角色：阶段负责人
 状态确认日期：待定
@@ -13,14 +13,16 @@
 
 - 关联需求：`REQ-001`、`REQ-002`、`REQ-003`、`REQ-004`、`REQ-005`、`REQ-006`、`REQ-007`
 - 关联验收：`AC-009`、`AC-010`、`AC-011`、`AC-012`、`AC-013`
-- 关联 ADR：暂无
+- 关联 ADR：[ADR-0001](../architecture/decisions/0001-dnd-rule-content-sourcing.md)（D&D 规则资料来源与授权）
 - PRD 基线：[`docs/PRD.md`](../PRD.md) 版本 1.0（2026-12-14 确认）
 
 ## 前置条件与阻塞项
 
 - `PHASE-00` 已验收。
 - PRD 评审已确认（见 `docs/PRD.md` 版本 1.0），不再阻塞实施。
-- D&D 规则资料的具体来源、版本和授权细节仍是调研事项（见 [文档规范](../documentation-guide.md) 和 [`CONTRIBUTING.md`](../../CONTRIBUTING.md#许可证)），需要在任务拆解前确定规则数据的实际取用方式，避免实现过程中反复调整。
+- D&D 规则资料来源与授权已调研并决策，见 [ADR-0001](../architecture/decisions/0001-dnd-rule-content-sourcing.md)，不再阻塞任务拆解。任务拆解时需要落实 ADR-0001 的影响：
+  - 规则数据按授权来源（SRD/CC BY 4.0 与 Fan Content Policy）分开管理，不混在同一个不可拆分的数据结构里。
+  - 产品中需要包含"未经 Wizards of the Coast 认可或赞助"的法律声明，具体位置在任务拆解时确定。
 
 ## 任务拆解
 
