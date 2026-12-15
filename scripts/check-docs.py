@@ -176,6 +176,11 @@ def check_traceability(files: list[Path], errors: list[str]) -> None:
         errors.append(f"{traceability}: duplicate REQ or AC row")
 
     for line in rows:
+        match = TRACE_ROW_PATTERN.match(line)
+        identifier = match.group(1) if match else ""
+        if not identifier.startswith("AC-"):
+            # REQ-NNN 行没有「当前状态」列，只有 AC-NNN 行需要校验验收状态。
+            continue
         cells = table_cells(line)
         if len(cells) < 3:
             errors.append(f"{traceability}: malformed traceability row {line}")

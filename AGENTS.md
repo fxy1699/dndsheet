@@ -24,7 +24,7 @@
 
 ## 当前项目阶段
 
-`PHASE-00` 已验收。当前工作重点是 `PHASE-01` 的 PRD 详细评审。PRD 评审完成并形成可执行基线前，不开始首版车卡功能实现。
+`PHASE-00` 已验收。`PHASE-01` 的 PRD 已确认（版本 1.0），`REQ-001`~`REQ-007`、`AC-009`~`AC-013` 已登记到 [`docs/traceability.md`](docs/traceability.md)，详见 [`PHASE-01`](docs/development/phase-01-character-sheet-mvp.md)。当前工作重点是 `PHASE-01` 的任务拆解；开始前需先确认 D&D 规则资料的来源、版本和授权细节（见 `PHASE-01` 的前置条件与阻塞项）。
 
 ## 提交前检查
 
