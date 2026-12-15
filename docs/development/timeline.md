@@ -13,4 +13,4 @@
 | 阶段 | 交付目标 | 状态 | 当前进展与下一步 |
 | --- | --- | --- | --- |
 | `PHASE-00` · 项目文档与开发基础 | 建立需求、开发、验收和维护的文档基础 | 已验收 | Roadmap、文档规范和检查脚本已形成，`AC-007`、`AC-008` 已通过人工验收，详见 [Phase 00](phase-00-project-foundation.md) |
-| `PHASE-01` · 首版车卡 | 完成开团前角色卡创建流程的首版交付 | 进行中 | `TASK-001` 项目骨架已完成（Vite + React + TypeScript + pnpm + CSS Modules），详见 [Phase 01](phase-01-character-sheet-mvp.md)；下一步是 `TASK-002` 设计规则数据结构 |
+| `PHASE-01` · 首版车卡 | 完成开团前角色卡创建流程的首版交付 | 进行中 | `TASK-001`、`TASK-002` 已完成，补充了代码风格约束和 i18n 基础设施（见 [Phase 01](phase-01-character-sheet-mvp.md) 的计划偏差记录）；下一步是 `TASK-003` 整理首轮验收样例的规则数据 |
