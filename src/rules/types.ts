@@ -1,16 +1,11 @@
 /**
  * Type definitions for D&D rule data.
  *
- * Per ADR-0001 (docs/architecture/decisions/0001-dnd-rule-content-sourcing.md),
- * rule data is kept in separate directories by license source, never merged
- * into one inseparable structure:
- *
- *   src/rules/srd/...          CC BY 4.0 (SRD content, freely redistributable)
- *   src/rules/fan-content/...  Fan Content Policy (free, non-commercial, revocable)
- *
- * Every piece of rule data carries a RuleSource so its origin can be shown
- * at runtime; if a license is ever revoked, the corresponding directory can
- * be deleted without touching the rest of the data.
+ * Per ADR-0001 (docs/architecture/decisions/0001-dnd-rule-content-sourcing.md,
+ * see its Amendment), rule data is organized by content type (ancestries/
+ * classes/backgrounds), not by license. Every piece of data carries a
+ * RuleSource (license + reference) instead, the same way 5etools tags each
+ * entry with its source book rather than splitting files by license.
  */
 export type RuleLicense = 'CC-BY-4.0' | 'FAN-CONTENT-POLICY'
 
@@ -46,6 +41,8 @@ export interface CharacterClass extends RuleSource {
   armorProficiencies: string[]
   weaponProficiencies: string[]
   skillChoices: SkillChoice
+  /** e.g. Bard's "three musical instruments of your choice" */
+  toolChoices?: SkillChoice
   level1Features: string[]
 }
 
