@@ -30,11 +30,11 @@
 | `TASK-001` | 搭建项目骨架 | Vite + React + TypeScript 项目，pnpm 管理依赖，CSS Modules 可用，按 [ADR-0002](../architecture/decisions/0002-frontend-tech-stack.md) | 本地跑通 `pnpm dev`，空白页面可访问 | 已完成 |
 | `TASK-002` | 设计规则数据结构 | 规则数据的 TypeScript 类型定义，按授权来源（SRD/CC BY 4.0 与 Fan Content Policy）分开存放，落实 [ADR-0001](../architecture/decisions/0001-dnd-rule-content-sourcing.md) | 人工评审类型定义和目录结构 | 已完成 |
 | `TASK-003` | 整理首轮验收样例的规则数据 | 2014 规则下人类种族、吟游诗人 1 级职业数据、贵族背景数据（按来源标注） | 对照官方 SRD/PHB 内容人工核对字段 | 已完成 |
-| `TASK-004` | 实现计算引擎 | 覆盖 1 级角色通用计算项（属性调整值、技能/工具熟练加值、生命值、护甲等级等）并记录每项计算依据，对应 `REQ-004` | 单元测试覆盖样例角色的计算结果和依据 | 待做 |
+| `TASK-004` | 实现计算引擎 | 覆盖 1 级角色通用计算项（属性调整值、技能/工具熟练加值、生命值、护甲等级等）并记录每项计算依据，对应 `REQ-004` | 单元测试覆盖样例角色的计算结果和依据 | 已完成 |
 | `TASK-005` | 实现填卡表单 | 规则版本选择、等级固定 1 级、种族/职业/背景限定为首版范围，对应 `REQ-001`、`REQ-002`、`REQ-003` | 人工测试：无法选择首版范围外的选项 | 待做 |
 | `TASK-006` | 实现本地自动保存与恢复 | 填卡过程自动写入浏览器本地存储，重新打开自动恢复，对应 `REQ-006` | 人工测试：中途关闭页面后重新打开验证 | 待做 |
 | `TASK-007` | 实现核对视图 | 展示关键数值和计算依据，对应 `REQ-004` | 人工测试：核对样例角色的展示内容 | 待做 |
-| `TASK-008` | 实现房规手动覆盖与标记 | 允许手动修改计算结果并标记为手动调整，对应 `REQ-007` | 人工测试：覆盖后检查标记是否清晰 | 待做 |
+| `TASK-008` | 实现房规手动覆盖与标记 | 允许手动修改计算结果并标记为手动调整，对应 `REQ-007`（参考思路：不直接改 `CalculatedValue.total`，而是单独记一条"手动调整量"，展示时把系统计算结果和手动调整分开标注，类似 DaggerHeart-CharacterSheet 的 Manual Final Adjustment 模式，细节到本任务开始时再设计，不是现在的决策） | 人工测试：覆盖后检查标记是否清晰 | 待做 |
 | `TASK-009` | 实现打印交付样式 | `@media print` 打印样式，空字段处理，对应 `REQ-005` | 浏览器打印预览人工检查版式 | 待做 |
 | `TASK-010` | 添加 Fan Content Policy 法律声明 | 页面上展示"未经 Wizards of the Coast 认可或赞助"声明，落实 [ADR-0001](../architecture/decisions/0001-dnd-rule-content-sourcing.md) | 人工检查声明位置和文案 | 待做 |
 | `TASK-011` | 执行验收场景并记录证据 | `AC-009`~`AC-013` 的验收结果、证据和日期 | 按 [验收场景与证据](#验收场景与证据) 逐项执行 | 待做 |
@@ -102,6 +102,7 @@
 - `TASK-002`：完成规则数据结构设计（`src/rules/types.ts`）。定义 `RuleSource`（授权来源元信息）、`Ancestry`（种族）、`CharacterClass`（职业）、`Background`（背景）等类型；数据目录按内容类型组织（`src/rules/ancestries/`、`src/rules/classes/`、`src/rules/backgrounds/`），授权来源靠每条数据的 `RuleSource` 字段标注，不靠目录位置区分（参考 5etools 的 `source` 字段做法，见 [ADR-0001 Amendment](../architecture/decisions/0001-dnd-rule-content-sourcing.md#amendment)），具体数据留给 `TASK-003` 填充。验证：`pnpm build`（类型检查）和 `pnpm lint` 均通过，人工评审类型定义和目录约定。
 - 代码风格和国际化基础设施（不单独对应某个 `TASK-NNN`，见下方"计划偏差"）：TypeScript 开启 `strict` 模式；新增 Prettier 和 `.editorconfig`；代码标识符和注释统一英文；引入 i18next + react-i18next，页面文案放进 `src/i18n/locales/zh-CN/`，首版只提供中文资源。详见 [ADR-0002 Amendment](../architecture/decisions/0002-frontend-tech-stack.md#amendment)。
 - `TASK-003`：完成首轮验收样例的规则数据（人类种族 `src/rules/ancestries/human.ts`、吟游诗人 1 级职业数据 `src/rules/classes/bard.ts`、贵族背景 `src/rules/backgrounds/noble.ts`），字段对照 SRD 5.1 与 2014 版 PHB 人工核对；贵族背景的特性描述改写为自己的措辞，不照搬 PHB 原文（落实 ADR-0001）。新增测试（`src/rules/rules.test.ts`）：一是校验每条数据的 `license` 字段符合预期（人类/吟游诗人为 `CC-BY-4.0`，贵族为 `FAN-CONTENT-POLICY`），二是校验样例角色的关键字段（人类六项属性各 +1、吟游诗人 d8 生命骰、贵族技能熟练）。验证：`pnpm build`/`lint`/`test` 均通过。
+- `TASK-004`：完成计算引擎（`src/calculator/`），纯函数、不依赖 React。覆盖属性值（基础值 + 种族加成）、属性调整值、熟练加值（1 级固定 +2）、豁免检定、技能检定、生命值（1 级取生命骰最大值 + CON 调整值）、护甲等级（无护甲 10 + DEX 调整值）、先攻、被动感知。每个计算结果都带 `steps`（计算依据的分项列表），不只给最终数字（落实 `REQ-004`）。新增 `src/rules/skills.ts`（18 项技能与对应属性的映射表，SRD 通用规则，不是某条具体内容）。新增测试（`src/calculator/calculator.test.ts`），用首轮验收样例角色（人类吟游诗人）验证属性调整值、豁免、技能、生命值、护甲、先攻、被动感知的计算结果和依据分项。验证：`pnpm build`/`lint`/`test` 均通过（15 个用例）。
 
 ## 计划偏差与延期事项
 
