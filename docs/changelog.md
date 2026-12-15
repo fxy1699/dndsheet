@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-15
+
+- **技术** 建立 [ADR-0001](architecture/decisions/0001-dnd-rule-content-sourcing.md)：D&D 规则资料来源与授权。调研发现 2014 规则 SRD 5.1 只收录 Acolyte 一个背景，2024 规则 SRD 5.2.1 只收录 Acolyte/Criminal/Sage/Soldier 四个背景，首轮验收样例使用的"贵族"（Noble）背景在两版 SRD 中都不存在。决策：保留"贵族"背景，依据 Wizards of the Coast 的 Fan Content Policy 使用（非商业、免费、标注未经 WotC 认可、许可可随时被收回）。影响：项目只要包含这部分内容就不能整体转为闭源或收费，规则数据需要按授权来源分开管理。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md) 和 [`CONTRIBUTING.md`](../CONTRIBUTING.md#许可证)。
+
 ### 2026-12-14
 
 - **产品** `PHASE-01` 的 PRD 评审结论正式确认（版本 1.0），形成可执行的需求和验收基线：登记 `REQ-001`~`REQ-007`（规则版本、起始等级、角色数据范围、计算范围、交付格式、草稿处理、房规处理）和 `AC-009`~`AC-013` 到[需求与验收追踪表](traceability.md)，建立 [`PHASE-01`](development/phase-01-character-sheet-mvp.md) 文档，并同步 [Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。下一步是 `PHASE-01` 的任务拆解，开始前需先确认 D&D 规则资料的来源、版本和授权细节。
