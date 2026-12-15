@@ -1,7 +1,7 @@
 # Git 协作规范
 
 状态：维护中
-版本：0.11
+版本：0.12
 基线日期：2026-12-14
 维护角色：Git 协作规范维护人
 状态确认日期：待定
@@ -180,7 +180,7 @@ Pull Request 合并到 `develop` 或 `main` 统一使用 **squash merge**：一�
 项目目前处于个人开发阶段，以下要求可以从简，团队正式协作后再补充：
 
 - PR 不强制要求指定数量的审核人，作者可以自行合并。
-- CI 新增 `build` 检查（`pnpm install`、`pnpm lint`、`pnpm test`、`pnpm build`），覆盖 oxlint 检查、Vitest 单元测试和 TypeScript 构建。
+- CI 新增 `build` 检查（`pnpm install`、`pnpm lint`、`pnpm format:check`、`pnpm test`、`pnpm build`），覆盖 oxlint 检查、Prettier 格式检查、Vitest 单元测试和 TypeScript 构建（`strict` 模式）。代码格式化用 Prettier（配置见 `.prettierrc.json`），编辑器基础风格用 `.editorconfig`；两者都不处理 `docs/` 下的 Markdown，文档格式仍由 `scripts/check-docs.py` 校验。
 - `main`/`develop` 的分支保护规则已在[分支保护规则](#分支保护规则)中定义，当前只用默认的 0 审核人数，团队协作后提高。
 - 暂不建立 `CODEOWNERS` 文件：个人开发阶段只有一个贡献者，按路径分配审核人没有实际意义。团队组建、出现多人分模块负责时再建立，并在[分支保护规则](#分支保护规则)中补充"Require review from Code Owners"。
 

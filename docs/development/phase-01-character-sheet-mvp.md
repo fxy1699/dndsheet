@@ -28,7 +28,7 @@
 | 编号 | 任务 | 产出 | 验证方法 | 状态 |
 | --- | --- | --- | --- | --- |
 | `TASK-001` | 搭建项目骨架 | Vite + React + TypeScript 项目，pnpm 管理依赖，CSS Modules 可用，按 [ADR-0002](../architecture/decisions/0002-frontend-tech-stack.md) | 本地跑通 `pnpm dev`，空白页面可访问 | 已完成 |
-| `TASK-002` | 设计规则数据结构 | 规则数据的 TypeScript 类型定义，按授权来源（SRD/CC BY 4.0 与 Fan Content Policy）分开存放，落实 [ADR-0001](../architecture/decisions/0001-dnd-rule-content-sourcing.md) | 人工评审类型定义和目录结构 | 待做 |
+| `TASK-002` | 设计规则数据结构 | 规则数据的 TypeScript 类型定义，按授权来源（SRD/CC BY 4.0 与 Fan Content Policy）分开存放，落实 [ADR-0001](../architecture/decisions/0001-dnd-rule-content-sourcing.md) | 人工评审类型定义和目录结构 | 已完成 |
 | `TASK-003` | 整理首轮验收样例的规则数据 | 2014 规则下人类种族、吟游诗人 1 级职业数据、贵族背景数据（按来源标注） | 对照官方 SRD/PHB 内容人工核对字段 | 待做 |
 | `TASK-004` | 实现计算引擎 | 覆盖 1 级角色通用计算项（属性调整值、技能/工具熟练加值、生命值、护甲等级等）并记录每项计算依据，对应 `REQ-004` | 单元测试覆盖样例角色的计算结果和依据 | 待做 |
 | `TASK-005` | 实现填卡表单 | 规则版本选择、等级固定 1 级、种族/职业/背景限定为首版范围，对应 `REQ-001`、`REQ-002`、`REQ-003` | 人工测试：无法选择首版范围外的选项 | 待做 |
@@ -99,6 +99,7 @@
 ## 实际交付
 
 - `TASK-001`：完成项目骨架搭建。`pnpm create vite` 生成 Vite + React + TypeScript 项目，依赖用 pnpm 管理，样式用 CSS Modules（`src/App.module.css`），清空默认模板的示例内容，替换为最小占位页面。新增测试框架 Vitest + React Testing Library（`src/test/setup.ts`、`src/App.test.tsx`），为后续任务（尤其 `TASK-004` 计算引擎）提供单元测试基础。验证：`pnpm build` 构建成功，`pnpm dev` 本地可访问且标题正确，`pnpm lint`（oxlint）无报错，`pnpm test`（Vitest）通过。CI 新增 `build` job 跑 `install`/`lint`/`test`/`build`。新增根目录 `README.md`，包含运行命令、法律声明入口和协作文档入口。
+- `TASK-002`：完成规则数据结构设计（`src/rules/types.ts`）。定义 `RuleSource`（授权来源元信息）、`Ancestry`（种族）、`CharacterClass`（职业）、`Background`（背景）等类型，约定目录按授权来源分开存放（`src/rules/srd/`、`src/rules/fan-content/`），具体数据留给 `TASK-003` 填充。验证：`pnpm build`（类型检查）和 `pnpm lint` 均通过，人工评审类型定义和目录约定。
 
 ## 计划偏差与延期事项
 
