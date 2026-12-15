@@ -22,6 +22,7 @@
 ### 2026-12-15
 
 - **技术** 补充代码风格约束：TypeScript 开启 `strict` 模式，新增 Prettier（`.prettierrc.json`，不处理 `docs/` 下的 Markdown）和 `.editorconfig`，CI 的 `build` 检查新增 `pnpm format:check`。详见 [Git 协作规范](development/git-workflow.md#当前阶段的简化)。
+- **技术** 明确代码标识符和注释统一用英文，`docs/` 文档保持中文；页面上的用户文案保持中文，引入 i18next + react-i18next 作为国际化基础设施（`src/i18n/`），首版只提供 `zh-CN` 一种语言资源，不扩大 PRD 已确认的范围。详见 [ADR-0002 Amendment](architecture/decisions/0002-frontend-tech-stack.md#amendment)。
 - **开发** 完成 `TASK-002`（规则数据结构设计）：新增 `src/rules/types.ts`，定义 `RuleSource`、`Ancestry`、`CharacterClass`、`Background` 等类型，约定按授权来源分开存放目录（`src/rules/srd/`、`src/rules/fan-content/`），落实 [ADR-0001](architecture/decisions/0001-dnd-rule-content-sourcing.md)。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
 - **开发** 完成 `TASK-001`（项目骨架）：按 [ADR-0002](architecture/decisions/0002-frontend-tech-stack.md) 用 `pnpm create vite` 搭建 Vite + React + TypeScript 项目，样式用 CSS Modules，新增根目录 `README.md`。同时引入 Vitest + React Testing Library 作为测试框架（骨架阶段就需要，不等到后续任务再补）。`PHASE-01` 状态由"待做"更新为"进行中"。CI 新增 `build` 检查（`pnpm install`/`lint`/`test`/`build`），详见 [Git 协作规范](development/git-workflow.md#当前阶段的简化) 和 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
 - **技术** 建立 [ADR-0002](architecture/decisions/0002-frontend-tech-stack.md)：前端技术栈选型为 Vite + React + TypeScript + pnpm + CSS Modules，纯前端无后端，不采用 Next.js（维护者倾向以后单独维护后端，不需要把后端能力并入同一个前端项目）。`PHASE-01` 的任务拆解（`TASK-001`~`TASK-011`）已完成，覆盖项目骨架、规则数据结构、计算引擎、填卡/核对/打印/房规覆盖/法律声明和验收执行。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。

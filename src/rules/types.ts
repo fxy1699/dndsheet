@@ -1,20 +1,22 @@
 /**
- * D&D 规则数据的类型定义。
+ * Type definitions for D&D rule data.
  *
- * 按 ADR-0001（docs/architecture/decisions/0001-dnd-rule-content-sourcing.md），
- * 规则数据按授权来源分开存放，不混在同一个不可拆分的结构里：
+ * Per ADR-0001 (docs/architecture/decisions/0001-dnd-rule-content-sourcing.md),
+ * rule data is kept in separate directories by license source, never merged
+ * into one inseparable structure:
  *
- *   src/rules/srd/...          CC BY 4.0（SRD 范围内容，可自由分发）
- *   src/rules/fan-content/...  Fan Content Policy（免费、非商业，许可可能被撤销）
+ *   src/rules/srd/...          CC BY 4.0 (SRD content, freely redistributable)
+ *   src/rules/fan-content/...  Fan Content Policy (free, non-commercial, revocable)
  *
- * 每条规则数据都带上 RuleSource，运行时和展示时都能区分来源；
- * 如果某个授权被撤销，可以直接删掉对应目录而不影响其他数据。
+ * Every piece of rule data carries a RuleSource so its origin can be shown
+ * at runtime; if a license is ever revoked, the corresponding directory can
+ * be deleted without touching the rest of the data.
  */
 export type RuleLicense = 'CC-BY-4.0' | 'FAN-CONTENT-POLICY'
 
 export interface RuleSource {
   license: RuleLicense
-  /** 具体出处，例如 "SRD 5.1" 或 "2014 Player's Handbook（依据 Fan Content Policy 使用）" */
+  /** e.g. "SRD 5.1" or "2014 Player's Handbook (used under the Fan Content Policy)" */
   reference: string
 }
 

@@ -100,8 +100,11 @@
 
 - `TASK-001`：完成项目骨架搭建。`pnpm create vite` 生成 Vite + React + TypeScript 项目，依赖用 pnpm 管理，样式用 CSS Modules（`src/App.module.css`），清空默认模板的示例内容，替换为最小占位页面。新增测试框架 Vitest + React Testing Library（`src/test/setup.ts`、`src/App.test.tsx`），为后续任务（尤其 `TASK-004` 计算引擎）提供单元测试基础。验证：`pnpm build` 构建成功，`pnpm dev` 本地可访问且标题正确，`pnpm lint`（oxlint）无报错，`pnpm test`（Vitest）通过。CI 新增 `build` job 跑 `install`/`lint`/`test`/`build`。新增根目录 `README.md`，包含运行命令、法律声明入口和协作文档入口。
 - `TASK-002`：完成规则数据结构设计（`src/rules/types.ts`）。定义 `RuleSource`（授权来源元信息）、`Ancestry`（种族）、`CharacterClass`（职业）、`Background`（背景）等类型，约定目录按授权来源分开存放（`src/rules/srd/`、`src/rules/fan-content/`），具体数据留给 `TASK-003` 填充。验证：`pnpm build`（类型检查）和 `pnpm lint` 均通过，人工评审类型定义和目录约定。
+- 代码风格和国际化基础设施（不单独对应某个 `TASK-NNN`，见下方"计划偏差"）：TypeScript 开启 `strict` 模式；新增 Prettier 和 `.editorconfig`；代码标识符和注释统一英文；引入 i18next + react-i18next，页面文案放进 `src/i18n/locales/zh-CN/`，首版只提供中文资源。详见 [ADR-0002 Amendment](../architecture/decisions/0002-frontend-tech-stack.md#amendment)。
 
 ## 计划偏差与延期事项
+
+- 代码风格约束（TypeScript `strict`、Prettier、`.editorconfig`）和国际化基础设施（i18next）不在原始任务拆解（`TASK-001`~`TASK-011`）之内，是执行 `TASK-001`/`TASK-002` 过程中发现的缺口，临时补充并记入 [ADR-0002](../architecture/decisions/0002-frontend-tech-stack.md#amendment)，不新增 `TASK-NNN` 编号。后续任务如果再出现类似的跨任务基础设施缺口，优先在本节记录，而不是只写进 ADR/changelog。
 
 暂无。
 

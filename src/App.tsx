@@ -1,9 +1,12 @@
+import { useTranslation } from 'react-i18next'
 import styles from './App.module.css'
 
 function App() {
+  const { t } = useTranslation()
+
   return (
     <div className={styles.placeholder}>
-      <p>面团车卡器 · PHASE-01 项目骨架</p>
+      <p>{t('app.placeholder')}</p>
     </div>
   )
 }
