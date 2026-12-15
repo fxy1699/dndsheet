@@ -1,7 +1,7 @@
 # `PHASE-01` 首版车卡
 
 状态：待做
-版本：0.2
+版本：0.3
 基线日期：2026-12-14
 维护角色：阶段负责人
 状态确认日期：待定
@@ -13,23 +13,31 @@
 
 - 关联需求：`REQ-001`、`REQ-002`、`REQ-003`、`REQ-004`、`REQ-005`、`REQ-006`、`REQ-007`
 - 关联验收：`AC-009`、`AC-010`、`AC-011`、`AC-012`、`AC-013`
-- 关联 ADR：[ADR-0001](../architecture/decisions/0001-dnd-rule-content-sourcing.md)（D&D 规则资料来源与授权）
+- 关联 ADR：[ADR-0001](../architecture/decisions/0001-dnd-rule-content-sourcing.md)（D&D 规则资料来源与授权）、[ADR-0002](../architecture/decisions/0002-frontend-tech-stack.md)（前端技术栈选型：Vite + React + TypeScript + pnpm + CSS Modules，纯前端无后端）
 - PRD 基线：[`docs/PRD.md`](../PRD.md) 版本 1.0（2026-12-14 确认）
 
 ## 前置条件与阻塞项
 
 - `PHASE-00` 已验收。
 - PRD 评审已确认（见 `docs/PRD.md` 版本 1.0），不再阻塞实施。
-- D&D 规则资料来源与授权已调研并决策，见 [ADR-0001](../architecture/decisions/0001-dnd-rule-content-sourcing.md)，不再阻塞任务拆解。任务拆解时需要落实 ADR-0001 的影响：
-  - 规则数据按授权来源（SRD/CC BY 4.0 与 Fan Content Policy）分开管理，不混在同一个不可拆分的数据结构里。
-  - 产品中需要包含"未经 Wizards of the Coast 认可或赞助"的法律声明，具体位置在任务拆解时确定。
+- D&D 规则资料来源与授权已调研并决策，见 [ADR-0001](../architecture/decisions/0001-dnd-rule-content-sourcing.md)，不再阻塞任务拆解。
+- 前端技术栈已确定，见 [ADR-0002](../architecture/decisions/0002-frontend-tech-stack.md)：Vite + React + TypeScript + pnpm + CSS Modules，纯前端无后端。
 
 ## 任务拆解
 
-尚未拆解。开始开发前先完成任务拆解，再更新本表。
-
 | 编号 | 任务 | 产出 | 验证方法 | 状态 |
 | --- | --- | --- | --- | --- |
+| `TASK-001` | 搭建项目骨架 | Vite + React + TypeScript 项目，pnpm 管理依赖，CSS Modules 可用，按 [ADR-0002](../architecture/decisions/0002-frontend-tech-stack.md) | 本地跑通 `pnpm dev`，空白页面可访问 | 待做 |
+| `TASK-002` | 设计规则数据结构 | 规则数据的 TypeScript 类型定义，按授权来源（SRD/CC BY 4.0 与 Fan Content Policy）分开存放，落实 [ADR-0001](../architecture/decisions/0001-dnd-rule-content-sourcing.md) | 人工评审类型定义和目录结构 | 待做 |
+| `TASK-003` | 整理首轮验收样例的规则数据 | 2014 规则下人类种族、吟游诗人 1 级职业数据、贵族背景数据（按来源标注） | 对照官方 SRD/PHB 内容人工核对字段 | 待做 |
+| `TASK-004` | 实现计算引擎 | 覆盖 1 级角色通用计算项（属性调整值、技能/工具熟练加值、生命值、护甲等级等）并记录每项计算依据，对应 `REQ-004` | 单元测试覆盖样例角色的计算结果和依据 | 待做 |
+| `TASK-005` | 实现填卡表单 | 规则版本选择、等级固定 1 级、种族/职业/背景限定为首版范围，对应 `REQ-001`、`REQ-002`、`REQ-003` | 人工测试：无法选择首版范围外的选项 | 待做 |
+| `TASK-006` | 实现本地自动保存与恢复 | 填卡过程自动写入浏览器本地存储，重新打开自动恢复，对应 `REQ-006` | 人工测试：中途关闭页面后重新打开验证 | 待做 |
+| `TASK-007` | 实现核对视图 | 展示关键数值和计算依据，对应 `REQ-004` | 人工测试：核对样例角色的展示内容 | 待做 |
+| `TASK-008` | 实现房规手动覆盖与标记 | 允许手动修改计算结果并标记为手动调整，对应 `REQ-007` | 人工测试：覆盖后检查标记是否清晰 | 待做 |
+| `TASK-009` | 实现打印交付样式 | `@media print` 打印样式，空字段处理，对应 `REQ-005` | 浏览器打印预览人工检查版式 | 待做 |
+| `TASK-010` | 添加 Fan Content Policy 法律声明 | 页面上展示"未经 Wizards of the Coast 认可或赞助"声明，落实 [ADR-0001](../architecture/decisions/0001-dnd-rule-content-sourcing.md) | 人工检查声明位置和文案 | 待做 |
+| `TASK-011` | 执行验收场景并记录证据 | `AC-009`~`AC-013` 的验收结果、证据和日期 | 按 [验收场景与证据](#验收场景与证据) 逐项执行 | 待做 |
 
 ## 验收场景与证据
 
