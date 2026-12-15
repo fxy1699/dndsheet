@@ -23,6 +23,7 @@
 
 - **技术** 补充代码风格约束：TypeScript 开启 `strict` 模式，新增 Prettier（`.prettierrc.json`，不处理 `docs/` 下的 Markdown）和 `.editorconfig`，CI 的 `build` 检查新增 `pnpm format:check`。详见 [Git 协作规范](development/git-workflow.md#当前阶段的简化)。
 - **技术** 明确代码标识符和注释统一用英文，`docs/` 文档保持中文；页面上的用户文案保持中文，引入 i18next + react-i18next 作为国际化基础设施（`src/i18n/`），首版只提供 `zh-CN` 一种语言资源，不扩大 PRD 已确认的范围。详见 [ADR-0002 Amendment](architecture/decisions/0002-frontend-tech-stack.md#amendment)。
+- **开发** 完成 `TASK-004`（计算引擎）：新增 `src/calculator/`（纯函数），覆盖属性值、属性调整值、熟练加值、豁免检定、技能检定、生命值、护甲等级、先攻、被动感知，每项结果都带计算依据分项（落实 `REQ-004`）；新增 `src/rules/skills.ts`（技能与属性映射表）。测试用首轮验收样例角色验证计算结果和依据。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
 - **开发** 完成 `TASK-003`（首轮验收样例规则数据）：人类种族、吟游诗人 1 级职业数据、贵族背景数据，字段对照 SRD 5.1/2014 PHB 人工核对；贵族背景特性描述改写措辞，不照搬 PHB 原文。新增测试校验每条数据的 `license` 字段和关键字段正确性。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
 - **技术** 调整规则数据目录组织方式：参考同类开源项目做法（Foundry VTT 官方系统只收 SRD 内容、5etools 用字段标注来源），放弃按授权来源分目录（`srd/`/`fan-content/`），改为按内容类型分目录（`ancestries/`/`classes/`/`backgrounds/`），靠每条数据的 `RuleSource` 字段标注授权来源。详见 [ADR-0001 Amendment](architecture/decisions/0001-dnd-rule-content-sourcing.md#amendment)。
 - **开发** 完成 `TASK-002`（规则数据结构设计）：新增 `src/rules/types.ts`，定义 `RuleSource`、`Ancestry`、`CharacterClass`、`Background` 等类型，约定按授权来源分开存放目录（`src/rules/srd/`、`src/rules/fan-content/`），落实 [ADR-0001](architecture/decisions/0001-dnd-rule-content-sourcing.md)。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
