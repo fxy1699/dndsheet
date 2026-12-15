@@ -21,6 +21,7 @@
 
 ### 2026-12-15
 
+- **开发** 完成 `TASK-001`（项目骨架）：按 [ADR-0002](architecture/decisions/0002-frontend-tech-stack.md) 用 `pnpm create vite` 搭建 Vite + React + TypeScript 项目，样式用 CSS Modules，新增根目录 `README.md`。同时引入 Vitest + React Testing Library 作为测试框架（骨架阶段就需要，不等到后续任务再补）。`PHASE-01` 状态由"待做"更新为"进行中"。CI 新增 `build` 检查（`pnpm install`/`lint`/`test`/`build`），详见 [Git 协作规范](development/git-workflow.md#当前阶段的简化) 和 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
 - **技术** 建立 [ADR-0002](architecture/decisions/0002-frontend-tech-stack.md)：前端技术栈选型为 Vite + React + TypeScript + pnpm + CSS Modules，纯前端无后端，不采用 Next.js（维护者倾向以后单独维护后端，不需要把后端能力并入同一个前端项目）。`PHASE-01` 的任务拆解（`TASK-001`~`TASK-011`）已完成，覆盖项目骨架、规则数据结构、计算引擎、填卡/核对/打印/房规覆盖/法律声明和验收执行。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
 - **技术** 建立 [ADR-0001](architecture/decisions/0001-dnd-rule-content-sourcing.md)：D&D 规则资料来源与授权。调研发现 2014 规则 SRD 5.1 只收录 Acolyte 一个背景，2024 规则 SRD 5.2.1 只收录 Acolyte/Criminal/Sage/Soldier 四个背景，首轮验收样例使用的"贵族"（Noble）背景在两版 SRD 中都不存在。决策：保留"贵族"背景，依据 Wizards of the Coast 的 Fan Content Policy 使用（非商业、免费、标注未经 WotC 认可、许可可随时被收回）。影响：项目只要包含这部分内容就不能整体转为闭源或收费，规则数据需要按授权来源分开管理。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md) 和 [`CONTRIBUTING.md`](../CONTRIBUTING.md#许可证)。
 
