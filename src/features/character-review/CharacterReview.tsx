@@ -10,6 +10,20 @@ interface CharacterReviewProps {
   onDraftChange: (next: CharacterDraft) => void
 }
 
+async function printWhenFontsReady(): Promise<void> {
+  // Printing before the web font (Noto Sans SC, see index.html) finishes
+  // loading can reproduce the same missing-Chinese-glyph failure the web
+  // font was meant to avoid (REQ-005).
+  if (typeof document !== 'undefined' && 'fonts' in document) {
+    try {
+      await document.fonts.ready
+    } catch {
+      // Fall through and print anyway rather than blocking delivery.
+    }
+  }
+  window.print()
+}
+
 export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) {
   const { t } = useTranslation()
   const sheet = deriveCharacterSheet(draft)
@@ -152,6 +166,10 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
           </tr>
         </tbody>
       </table>
+
+      <button type="button" onClick={() => void printWhenFontsReady()}>
+        {t('characterReview.printButton')}
+      </button>
     </section>
   )
 }

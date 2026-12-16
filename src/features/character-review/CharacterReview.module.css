@@ -22,3 +22,18 @@
 .proficient {
   font-weight: 600;
 }
+
+@media print {
+  .review {
+    max-width: none;
+    padding: 0;
+  }
+
+  .table {
+    break-inside: avoid;
+  }
+
+  .table tr {
+    break-inside: avoid;
+  }
+}

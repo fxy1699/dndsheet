@@ -1,9 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createDefaultDraft, type CharacterDraft } from '../character-creation/types'
 import { CharacterReview } from './CharacterReview'
 import zhCNCommon from '../../i18n/locales/zh-CN/common.json'
+import calculatedValueDisplayStyles from './CalculatedValueDisplay.module.css'
 
 function Harness({ initialDraft }: { initialDraft: CharacterDraft }) {
   const [draft, setDraft] = useState(initialDraft)
@@ -74,5 +75,30 @@ describe('CharacterReview', () => {
 
     const dexRow = screen.getAllByRole('row').find((row) => row.textContent?.startsWith('DEX'))
     expect(dexRow?.textContent).not.toContain('手动调整')
+  })
+
+  it('has a print-only plain-text duplicate of each value (REQ-005)', () => {
+    // Printing a live <input> value is unreliable across browsers, so the
+    // delivered sheet shows a plain-text duplicate that is only revealed by
+    // the @media print rule, not by screen CSS.
+    const draft: CharacterDraft = {
+      ...createDefaultDraft(),
+      baseAbilityScores: { STR: 12, DEX: 14, CON: 13, INT: 10, WIS: 8, CHA: 15 },
+    }
+    render(<Harness initialDraft={draft} />)
+
+    const dexRow = screen.getAllByRole('row').find((row) => row.textContent?.startsWith('DEX'))
+    const printValue = dexRow?.querySelector(`.${calculatedValueDisplayStyles.printOnlyValue}`)
+    expect(printValue?.textContent).toBe('15')
+  })
+
+  it('has a visible print button that calls window.print()', () => {
+    const printSpy = vi.spyOn(window, 'print').mockImplementation(() => undefined)
+    render(<Harness initialDraft={createDefaultDraft()} />)
+
+    fireEvent.click(screen.getByRole('button', { name: zhCNCommon.characterReview.printButton }))
+
+    expect(printSpy).toHaveBeenCalledOnce()
+    printSpy.mockRestore()
   })
 })
