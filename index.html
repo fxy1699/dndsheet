@@ -5,6 +5,19 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>面团车卡器</title>
+    <!-- Chinese UI text needs a CJK font. Relying on an OS-installed font
+         (e.g. macOS's PingFang SC) looks fine on screen, but Chrome/WebKit's
+         print-to-PDF pipeline has a known issue where OS CJK fonts fail to
+         embed/subset correctly and the Chinese glyphs silently disappear
+         from the printed sheet (REQ-005). Loading an explicit web font
+         avoids that failure mode: it's embedded as a normal font resource
+         in the print output, not resolved via OS font matching. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>
