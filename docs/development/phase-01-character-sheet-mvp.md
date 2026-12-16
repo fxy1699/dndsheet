@@ -35,7 +35,7 @@
 | `TASK-006` | 实现本地自动保存与恢复 | 填卡过程自动写入浏览器本地存储，重新打开自动恢复，对应 `REQ-006` | 人工测试：中途关闭页面后重新打开验证 | 已完成 |
 | `TASK-007` | 实现核对视图 | 展示关键数值和计算依据，对应 `REQ-004` | 人工测试：核对样例角色的展示内容 | 已完成 |
 | `TASK-008` | 实现房规手动覆盖与标记 | 允许手动修改计算结果并标记为手动调整，对应 `REQ-007`（参考思路：不直接改 `CalculatedValue.total`，而是单独记一条"手动调整量"，展示时把系统计算结果和手动调整分开标注，类似 DaggerHeart-CharacterSheet 的 Manual Final Adjustment 模式，细节到本任务开始时再设计，不是现在的决策） | 人工测试：覆盖后检查标记是否清晰 | 已完成 |
-| `TASK-009` | 实现打印交付样式 | `@media print` 打印样式，空字段处理，对应 `REQ-005` | 浏览器打印预览人工检查版式 | 待做 |
+| `TASK-009` | 实现打印交付样式 | `@media print` 打印样式，空字段处理，对应 `REQ-005` | 浏览器打印预览人工检查版式 | 待验收 |
 | `TASK-010` | 添加 Fan Content Policy 法律声明 | 页面上展示"未经 Wizards of the Coast 认可或赞助"声明，落实 [ADR-0001](../architecture/decisions/0001-dnd-rule-content-sourcing.md) | 人工检查声明位置和文案 | 待做 |
 | `TASK-011` | 执行验收场景并记录证据 | `AC-009`~`AC-013` 的验收结果、证据和日期 | 按 [验收场景与证据](#验收场景与证据) 逐项执行 | 待做 |
 
@@ -107,6 +107,7 @@
 - `TASK-006`：完成本地自动保存与恢复（`src/storage/characterDraft.ts`）。用固定 key 的 `localStorage` 存一份草稿（符合 `REQ-006`"只保留一份进行中草稿，不做多存档管理"），`App.tsx` 用 `useEffect` 在表单数据变化时自动写入，挂载时用 `loadDraft() ?? createDefaultDraft()` 恢复。读取时做了形状校验（`isCharacterDraft`），本地数据损坏、被手动改坏或是旧版本格式时返回 `null` 走默认值，不会让应用崩溃。新增测试：`characterDraft.test.ts` 覆盖存取、清除、损坏数据和非法形状数据；重新建的 `App.test.tsx` 模拟"改表单 → 卸载（相当于关闭页面）→ 重新挂载（相当于重新打开）"，验证恢复的是上次的输入而不是空白表单。验证：`pnpm build`/`lint`/`format:check`/`test` 均通过（25 个用例）。
 - `TASK-007`：完成核对视图（`src/features/character-review/`）。`deriveCharacterSheet.ts` 把填卡数据和规则数据、计算引擎串起来，算出属性值、六项豁免、18 项技能（标出熟练）、生命值、护甲等级、先攻、被动感知。`CalculatedValueDisplay.tsx` 把每个 `CalculatedValue` 渲染成"总值 + 依据分项"，不只给数字（落实 `REQ-004`）。`App.tsx` 加了"去核对"/"返回填卡"的页面切换。实施前先重构了已合并的 `TASK-004` 计算引擎：`CalculationStep.source` 原来是拼好的英文字符串（如 `"Human ancestry"`），核对视图要中文展示依据却没法翻译，改成 `sourceKey` + `sourceParams`，由 UI 层通过 i18next 的 `calculationSource.*` 翻译；不改变 `TASK-004` 已记录的交付说明，只在这里补充这次重构的原因。新增测试：`deriveCharacterSheet.test.ts`（对照首轮验收样例校验整张核对结果）、`CharacterReview.test.tsx`（校验某项数值连同依据一起展示、熟练项有标记）；`App.test.tsx` 补充"填卡/核对"页面切换的用例。验证：`pnpm build`/`lint`/`format:check`/`test` 均通过（29 个用例）。
 - `TASK-008`：完成房规手动覆盖与标记。`CharacterDraft` 新增 `overrides: Record<string, number>` 字段（按字段 id 存手动调整值，比如 `ability.STR`、`skill.History`、`hitPoints`），随自动保存一起持久化；`isCharacterDraft` 校验不强制要求这个字段，旧存档缺这个字段时按空对象处理，不会被判定为非法数据。核对视图里每个数值旁边加了一个可编辑输入框：没有覆盖时显示系统计算值；一旦改成和系统计算不同的数字，就记为"手动调整"，旁边用醒目样式标出"（手动调整，系统计算为 X）"，不会把系统计算结果直接覆盖掉、也不会混着看不出来；改回和系统计算一致的数字，标记自动消失，不残留"假的手动调整"。新增测试覆盖"标记手动调整"和"改回原值清除标记"两种情况。验证：`pnpm build`/`lint`/`format:check`/`test` 均通过（31 个用例）。
+- `TASK-009`：完成打印交付样式的代码部分。全局样式（`src/index.css`）加了 `@media print` 规则：隐藏所有按钮（填卡/核对切换按钮不属于交付内容），设置 `@page` 页边距。核对视图（`CharacterReview.module.css`）打印时去掉最大宽度限制、给表格和表格行加 `break-inside: avoid`，减少打印分页把同一行切断的情况。每个数值的可编辑输入框（`CalculatedValueDisplay.tsx`）打印时隐藏，换成一个纯文本的只读复制（`printOnlyValue`）——这是因为依赖浏览器把 `<input>` 的实时值渲染进打印输出在不同浏览器上不可靠，纯文本节点没有这个风险。状态标记为"待验收"而不是"已完成"：自动化测试只能验证"打印专用文字节点存在且内容正确"这类结构性内容，没法验证真实打印预览的版式效果，`AC-011` 的验收还需要人工在浏览器里实际打印预览检查。
 
 ## 计划偏差与延期事项
 

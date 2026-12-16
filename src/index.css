@@ -25,3 +25,15 @@
 body {
   margin: 0;
 }
+
+/* REQ-005: delivery is a plain browser print, no generated PDF. Navigation
+   controls (step-switch buttons) aren't part of the delivered sheet. */
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+
+  button {
+    display: none;
+  }
+}

@@ -53,9 +53,13 @@ export function CalculatedValueDisplay({
       <input
         aria-label={label}
         type="number"
+        className={styles.screenOnlyInput}
         value={displayedValue}
         onChange={(event) => handleChange(event.target.value)}
       />
+      {/* Printing a live <input> value is unreliable across browsers, so the
+          delivered sheet (REQ-005) shows this plain-text duplicate instead. */}
+      <span className={styles.printOnlyValue}>{displayedValue}</span>
       <span className={styles.breakdown}> ({breakdown})</span>
       {isOverridden ? (
         <span className={styles.manualTag}>
