@@ -30,7 +30,8 @@
     "backButton": "返回填卡",
     "manualAdjustmentMarker": "（手动调整，系统计算为 {{original}}）",
     "abilityInputLabel": "{{ability}} 最终值",
-    "savingThrowInputLabel": "{{ability}} 豁免"
+    "savingThrowInputLabel": "{{ability}} 豁免",
+    "printButton": "打印"
   },
   "calculationSource": {
     "baseScore": "基础值",

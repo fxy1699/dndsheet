@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createDefaultDraft, type CharacterDraft } from '../character-creation/types'
 import { CharacterReview } from './CharacterReview'
 import zhCNCommon from '../../i18n/locales/zh-CN/common.json'
@@ -90,5 +90,15 @@ describe('CharacterReview', () => {
     const dexRow = screen.getAllByRole('row').find((row) => row.textContent?.startsWith('DEX'))
     const printValue = dexRow?.querySelector(`.${calculatedValueDisplayStyles.printOnlyValue}`)
     expect(printValue?.textContent).toBe('15')
+  })
+
+  it('has a visible print button that calls window.print()', () => {
+    const printSpy = vi.spyOn(window, 'print').mockImplementation(() => undefined)
+    render(<Harness initialDraft={createDefaultDraft()} />)
+
+    fireEvent.click(screen.getByRole('button', { name: zhCNCommon.characterReview.printButton }))
+
+    expect(printSpy).toHaveBeenCalledOnce()
+    printSpy.mockRestore()
   })
 })

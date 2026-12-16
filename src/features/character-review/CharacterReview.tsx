@@ -152,6 +152,10 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
           </tr>
         </tbody>
       </table>
+
+      <button type="button" onClick={() => window.print()}>
+        {t('characterReview.printButton')}
+      </button>
     </section>
   )
 }
