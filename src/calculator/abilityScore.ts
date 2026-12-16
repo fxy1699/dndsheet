@@ -8,8 +8,10 @@ export function calculateAbilityScore(
 ): CalculatedValue {
   const increase = ancestry.abilityScoreIncrease[ability]
   return sumSteps([
-    { source: 'Base score', value: baseScore },
-    ...(increase ? [{ source: `${ancestry.name} ancestry`, value: increase }] : []),
+    { sourceKey: 'baseScore', value: baseScore },
+    ...(increase
+      ? [{ sourceKey: 'ancestryBonus', sourceParams: { name: ancestry.name }, value: increase }]
+      : []),
   ])
 }
 
