@@ -33,7 +33,7 @@
 | `TASK-004` | 实现计算引擎 | 覆盖 1 级角色通用计算项（属性调整值、技能/工具熟练加值、生命值、护甲等级等）并记录每项计算依据，对应 `REQ-004` | 单元测试覆盖样例角色的计算结果和依据 | 已完成 |
 | `TASK-005` | 实现填卡表单 | 规则版本选择、等级固定 1 级、种族/职业/背景限定为首版范围，对应 `REQ-001`、`REQ-002`、`REQ-003` | 人工测试：无法选择首版范围外的选项 | 已完成 |
 | `TASK-006` | 实现本地自动保存与恢复 | 填卡过程自动写入浏览器本地存储，重新打开自动恢复，对应 `REQ-006` | 人工测试：中途关闭页面后重新打开验证 | 已完成 |
-| `TASK-007` | 实现核对视图 | 展示关键数值和计算依据，对应 `REQ-004` | 人工测试：核对样例角色的展示内容 | 待做 |
+| `TASK-007` | 实现核对视图 | 展示关键数值和计算依据，对应 `REQ-004` | 人工测试：核对样例角色的展示内容 | 已完成 |
 | `TASK-008` | 实现房规手动覆盖与标记 | 允许手动修改计算结果并标记为手动调整，对应 `REQ-007`（参考思路：不直接改 `CalculatedValue.total`，而是单独记一条"手动调整量"，展示时把系统计算结果和手动调整分开标注，类似 DaggerHeart-CharacterSheet 的 Manual Final Adjustment 模式，细节到本任务开始时再设计，不是现在的决策） | 人工测试：覆盖后检查标记是否清晰 | 待做 |
 | `TASK-009` | 实现打印交付样式 | `@media print` 打印样式，空字段处理，对应 `REQ-005` | 浏览器打印预览人工检查版式 | 待做 |
 | `TASK-010` | 添加 Fan Content Policy 法律声明 | 页面上展示"未经 Wizards of the Coast 认可或赞助"声明，落实 [ADR-0001](../architecture/decisions/0001-dnd-rule-content-sourcing.md) | 人工检查声明位置和文案 | 待做 |
@@ -105,6 +105,7 @@
 - `TASK-004`：完成计算引擎（`src/calculator/`），纯函数、不依赖 React。覆盖属性值（基础值 + 种族加成）、属性调整值、熟练加值（1 级固定 +2）、豁免检定、技能检定、生命值（1 级取生命骰最大值 + CON 调整值）、护甲等级（无护甲 10 + DEX 调整值）、先攻、被动感知。每个计算结果都带 `steps`（计算依据的分项列表），不只给最终数字（落实 `REQ-004`）。新增 `src/rules/skills.ts`（18 项技能与对应属性的映射表，SRD 通用规则，不是某条具体内容）。新增测试（`src/calculator/calculator.test.ts`），用首轮验收样例角色（人类吟游诗人）验证属性调整值、豁免、技能、生命值、护甲、先攻、被动感知的计算结果和依据分项。验证：`pnpm build`/`lint`/`test` 均通过（15 个用例）。
 - `TASK-005`：完成填卡表单（`src/features/character-creation/`）。规则版本选择：2014 可选，2024 显示但禁用并标注"待开放"（对应 `REQ-001`，解决 `REQ-001` 和 `REQ-003` 之间"首版只有一套数据"的矛盾，不是新的产品决策，只是实现方式）；等级、种族、职业、背景固定显示为首版样例（人类/吟游诗人/贵族/1 级），不提供其他选项（对应 `REQ-002`、`REQ-003`）；六项基础属性值用数字输入框，不预设生成方式（标准数组/点数购买等留待后续需求，当前只接受直接输入）；吟游诗人"任选 3 项技能"用复选框实现，达到上限后其余选项禁用，背景授予的技能（历史、游说）不可重复选择。页面文案（种族/职业/背景/技能名称）通过 i18next 翻译成中文，不直接显示规则数据里的英文名。替换了 `TASK-001` 占位页面（删除 `src/App.module.css`、`src/App.test.tsx`），`App.tsx` 改为渲染填卡表单并持有表单状态。新增测试（`CharacterCreationForm.test.tsx`），同时给 Vitest 测试环境补上 `afterEach(cleanup)`（之前没有，多个测试共用同一个 DOM 会导致断言找到重复元素）。验证：`pnpm build`/`lint`/`format:check`/`test` 均通过（18 个用例）。
 - `TASK-006`：完成本地自动保存与恢复（`src/storage/characterDraft.ts`）。用固定 key 的 `localStorage` 存一份草稿（符合 `REQ-006`"只保留一份进行中草稿，不做多存档管理"），`App.tsx` 用 `useEffect` 在表单数据变化时自动写入，挂载时用 `loadDraft() ?? createDefaultDraft()` 恢复。读取时做了形状校验（`isCharacterDraft`），本地数据损坏、被手动改坏或是旧版本格式时返回 `null` 走默认值，不会让应用崩溃。新增测试：`characterDraft.test.ts` 覆盖存取、清除、损坏数据和非法形状数据；重新建的 `App.test.tsx` 模拟"改表单 → 卸载（相当于关闭页面）→ 重新挂载（相当于重新打开）"，验证恢复的是上次的输入而不是空白表单。验证：`pnpm build`/`lint`/`format:check`/`test` 均通过（25 个用例）。
+- `TASK-007`：完成核对视图（`src/features/character-review/`）。`deriveCharacterSheet.ts` 把填卡数据和规则数据、计算引擎串起来，算出属性值、六项豁免、18 项技能（标出熟练）、生命值、护甲等级、先攻、被动感知。`CalculatedValueDisplay.tsx` 把每个 `CalculatedValue` 渲染成"总值 + 依据分项"，不只给数字（落实 `REQ-004`）。`App.tsx` 加了"去核对"/"返回填卡"的页面切换。实施前先重构了已合并的 `TASK-004` 计算引擎：`CalculationStep.source` 原来是拼好的英文字符串（如 `"Human ancestry"`），核对视图要中文展示依据却没法翻译，改成 `sourceKey` + `sourceParams`，由 UI 层通过 i18next 的 `calculationSource.*` 翻译；不改变 `TASK-004` 已记录的交付说明，只在这里补充这次重构的原因。新增测试：`deriveCharacterSheet.test.ts`（对照首轮验收样例校验整张核对结果）、`CharacterReview.test.tsx`（校验某项数值连同依据一起展示、熟练项有标记）；`App.test.tsx` 补充"填卡/核对"页面切换的用例。验证：`pnpm build`/`lint`/`format:check`/`test` 均通过（29 个用例）。
 
 ## 计划偏差与延期事项
 

@@ -9,7 +9,7 @@ export function calculateSavingThrow(
   proficiencyBonus: number,
 ): CalculatedValue {
   return sumSteps([
-    { source: `${ability} modifier`, value: abilityModifier(finalScore) },
-    ...(proficient ? [{ source: 'Proficiency bonus', value: proficiencyBonus }] : []),
+    { sourceKey: 'abilityModifier', sourceParams: { ability }, value: abilityModifier(finalScore) },
+    ...(proficient ? [{ sourceKey: 'proficiencyBonus', value: proficiencyBonus }] : []),
   ])
 }

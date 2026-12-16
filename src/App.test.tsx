@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import App from './App'
 import { loadDraft } from './storage/characterDraft'
+import zhCNCommon from './i18n/locales/zh-CN/common.json'
 
 beforeEach(() => {
   localStorage.clear()
@@ -22,5 +23,16 @@ describe('App', () => {
 
     render(<App />)
     expect(screen.getByLabelText('STR')).toHaveValue(15)
+  })
+
+  it('switches between the creation form and the review screen', () => {
+    render(<App />)
+    expect(screen.getByLabelText('STR')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: zhCNCommon.characterCreation.reviewButton }))
+    expect(screen.queryByLabelText('STR')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: zhCNCommon.characterReview.backButton }))
+    expect(screen.getByLabelText('STR')).toBeInTheDocument()
   })
 })

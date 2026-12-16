@@ -14,7 +14,11 @@ export function calculateSkillCheck(
     throw new Error(`Unknown skill: ${skill}`)
   }
   return sumSteps([
-    { source: `${ability} modifier`, value: abilityModifier(finalScores[ability]) },
-    ...(proficient ? [{ source: 'Proficiency bonus', value: proficiencyBonus }] : []),
+    {
+      sourceKey: 'abilityModifier',
+      sourceParams: { ability },
+      value: abilityModifier(finalScores[ability]),
+    },
+    ...(proficient ? [{ sourceKey: 'proficiencyBonus', value: proficiencyBonus }] : []),
   ])
 }

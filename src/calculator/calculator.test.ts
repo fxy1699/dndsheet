@@ -41,8 +41,8 @@ describe('ability scores', () => {
     const str = calculateAbilityScore('STR', 12, human)
     expect(str.total).toBe(13)
     expect(str.steps).toEqual([
-      { source: 'Base score', value: 12 },
-      { source: 'Human ancestry', value: 1 },
+      { sourceKey: 'baseScore', value: 12 },
+      { sourceKey: 'ancestryBonus', sourceParams: { name: 'Human' }, value: 1 },
     ])
   })
 
