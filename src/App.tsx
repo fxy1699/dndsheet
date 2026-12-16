@@ -1,14 +1,11 @@
-import { useTranslation } from 'react-i18next'
-import styles from './App.module.css'
+import { useState } from 'react'
+import { CharacterCreationForm } from './features/character-creation/CharacterCreationForm'
+import { createDefaultDraft } from './features/character-creation/types'
 
 function App() {
-  const { t } = useTranslation()
+  const [draft, setDraft] = useState(createDefaultDraft())
 
-  return (
-    <div className={styles.placeholder}>
-      <p>{t('app.placeholder')}</p>
-    </div>
-  )
+  return <CharacterCreationForm value={draft} onChange={setDraft} />
 }
 
 export default App
