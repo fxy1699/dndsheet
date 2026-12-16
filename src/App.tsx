@@ -19,7 +19,7 @@ function App() {
   if (step === 'review') {
     return (
       <>
-        <CharacterReview draft={draft} />
+        <CharacterReview draft={draft} onDraftChange={setDraft} />
         <button type="button" onClick={() => setStep('create')}>
           {t('characterReview.backButton')}
         </button>

@@ -2,3 +2,9 @@
   opacity: 0.7;
   font-size: 0.85em;
 }
+
+.manualTag {
+  font-weight: 600;
+  color: var(--accent, #aa3bff);
+  font-size: 0.85em;
+}

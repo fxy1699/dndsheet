@@ -27,7 +27,10 @@
     "armorClassLabel": "护甲等级",
     "initiativeLabel": "先攻",
     "passivePerceptionLabel": "被动感知",
-    "backButton": "返回填卡"
+    "backButton": "返回填卡",
+    "manualAdjustmentMarker": "（手动调整，系统计算为 {{original}}）",
+    "abilityInputLabel": "{{ability}} 最终值",
+    "savingThrowInputLabel": "{{ability}} 豁免"
   },
   "calculationSource": {
     "baseScore": "基础值",

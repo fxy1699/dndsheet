@@ -19,7 +19,13 @@ export function loadDraft(): CharacterDraft | null {
       return null
     }
     const parsed: unknown = JSON.parse(raw)
-    return isCharacterDraft(parsed) ? parsed : null
+    if (!isCharacterDraft(parsed)) {
+      return null
+    }
+    // Drafts saved before REQ-007 (house-rule overrides) won't have this
+    // field; treat a missing one as "no overrides yet" instead of rejecting
+    // the whole draft.
+    return { ...parsed, overrides: parsed.overrides ?? {} }
   } catch (error) {
     console.error('Failed to load character draft', error)
     return null
