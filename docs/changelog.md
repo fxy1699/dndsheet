@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-16
+
+- **开发** 完成 `TASK-008`（房规手动覆盖与标记）：`CharacterDraft` 新增 `overrides` 字段并随自动保存持久化；核对视图每个数值可手动改写，改动后标记"（手动调整，系统计算为 X）"，不直接覆盖系统计算结果，改回原值自动清除标记（落实 `REQ-007`）。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
+
 ### 2026-12-15
 
 - **技术** 补充代码风格约束：TypeScript 开启 `strict` 模式，新增 Prettier（`.prettierrc.json`，不处理 `docs/` 下的 Markdown）和 `.editorconfig`，CI 的 `build` 检查新增 `pnpm format:check`。详见 [Git 协作规范](development/git-workflow.md#当前阶段的简化)。

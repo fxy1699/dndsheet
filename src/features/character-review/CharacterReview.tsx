@@ -7,27 +7,47 @@ import { deriveCharacterSheet } from './deriveCharacterSheet'
 
 interface CharacterReviewProps {
   draft: CharacterDraft
+  onDraftChange: (next: CharacterDraft) => void
 }
 
-export function CharacterReview({ draft }: CharacterReviewProps) {
+export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) {
   const { t } = useTranslation()
   const sheet = deriveCharacterSheet(draft)
   const abilityKeys = Object.keys(sheet.abilityScores) as (keyof typeof sheet.abilityScores)[]
   const skillNames = Object.keys(SKILL_ABILITY)
+  const overrides = draft.overrides ?? {}
+
+  function setOverride(fieldKey: string, next: number | undefined) {
+    const nextOverrides = { ...overrides }
+    if (next === undefined) {
+      delete nextOverrides[fieldKey]
+    } else {
+      nextOverrides[fieldKey] = next
+    }
+    onDraftChange({ ...draft, overrides: nextOverrides })
+  }
 
   return (
     <section className={styles.review} aria-label={t('characterReview.title')}>
       <table className={styles.table}>
         <caption>{t('characterReview.abilityScoresTitle')}</caption>
         <tbody>
-          {abilityKeys.map((ability) => (
-            <tr key={ability}>
-              <th>{ability}</th>
-              <td>
-                <CalculatedValueDisplay value={sheet.abilityScores[ability]} />
-              </td>
-            </tr>
-          ))}
+          {abilityKeys.map((ability) => {
+            const fieldKey = `ability.${ability}`
+            return (
+              <tr key={ability}>
+                <th>{ability}</th>
+                <td>
+                  <CalculatedValueDisplay
+                    value={sheet.abilityScores[ability]}
+                    label={t('characterReview.abilityInputLabel', { ability })}
+                    override={overrides[fieldKey]}
+                    onOverrideChange={(next) => setOverride(fieldKey, next)}
+                  />
+                </td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
 
@@ -36,6 +56,7 @@ export function CharacterReview({ draft }: CharacterReviewProps) {
         <tbody>
           {abilityKeys.map((ability) => {
             const { value, proficient } = sheet.savingThrows[ability]
+            const fieldKey = `savingThrow.${ability}`
             return (
               <tr key={ability}>
                 <th className={proficient ? styles.proficient : undefined}>
@@ -43,7 +64,12 @@ export function CharacterReview({ draft }: CharacterReviewProps) {
                   {proficient ? t('characterReview.proficientMarker') : null}
                 </th>
                 <td>
-                  <CalculatedValueDisplay value={value} />
+                  <CalculatedValueDisplay
+                    value={value}
+                    label={t('characterReview.savingThrowInputLabel', { ability })}
+                    override={overrides[fieldKey]}
+                    onOverrideChange={(next) => setOverride(fieldKey, next)}
+                  />
                 </td>
               </tr>
             )
@@ -56,14 +82,21 @@ export function CharacterReview({ draft }: CharacterReviewProps) {
         <tbody>
           {skillNames.map((skill) => {
             const { value, proficient } = sheet.skills[skill]
+            const skillLabel = t(`skillNames.${skill}`)
+            const fieldKey = `skill.${skill}`
             return (
               <tr key={skill}>
                 <th className={proficient ? styles.proficient : undefined}>
-                  {t(`skillNames.${skill}`)}
+                  {skillLabel}
                   {proficient ? t('characterReview.proficientMarker') : null}
                 </th>
                 <td>
-                  <CalculatedValueDisplay value={value} />
+                  <CalculatedValueDisplay
+                    value={value}
+                    label={skillLabel}
+                    override={overrides[fieldKey]}
+                    onOverrideChange={(next) => setOverride(fieldKey, next)}
+                  />
                 </td>
               </tr>
             )
@@ -76,25 +109,45 @@ export function CharacterReview({ draft }: CharacterReviewProps) {
           <tr>
             <th>{t('characterReview.hitPointsLabel')}</th>
             <td>
-              <CalculatedValueDisplay value={sheet.hitPoints} />
+              <CalculatedValueDisplay
+                value={sheet.hitPoints}
+                label={t('characterReview.hitPointsLabel')}
+                override={overrides.hitPoints}
+                onOverrideChange={(next) => setOverride('hitPoints', next)}
+              />
             </td>
           </tr>
           <tr>
             <th>{t('characterReview.armorClassLabel')}</th>
             <td>
-              <CalculatedValueDisplay value={sheet.armorClass} />
+              <CalculatedValueDisplay
+                value={sheet.armorClass}
+                label={t('characterReview.armorClassLabel')}
+                override={overrides.armorClass}
+                onOverrideChange={(next) => setOverride('armorClass', next)}
+              />
             </td>
           </tr>
           <tr>
             <th>{t('characterReview.initiativeLabel')}</th>
             <td>
-              <CalculatedValueDisplay value={sheet.initiative} />
+              <CalculatedValueDisplay
+                value={sheet.initiative}
+                label={t('characterReview.initiativeLabel')}
+                override={overrides.initiative}
+                onOverrideChange={(next) => setOverride('initiative', next)}
+              />
             </td>
           </tr>
           <tr>
             <th>{t('characterReview.passivePerceptionLabel')}</th>
             <td>
-              <CalculatedValueDisplay value={sheet.passivePerception} />
+              <CalculatedValueDisplay
+                value={sheet.passivePerception}
+                label={t('characterReview.passivePerceptionLabel')}
+                override={overrides.passivePerception}
+                onOverrideChange={(next) => setOverride('passivePerception', next)}
+              />
             </td>
           </tr>
         </tbody>
