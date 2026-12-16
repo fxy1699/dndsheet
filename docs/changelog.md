@@ -23,6 +23,7 @@
 
 - **技术** 补充代码风格约束：TypeScript 开启 `strict` 模式，新增 Prettier（`.prettierrc.json`，不处理 `docs/` 下的 Markdown）和 `.editorconfig`，CI 的 `build` 检查新增 `pnpm format:check`。详见 [Git 协作规范](development/git-workflow.md#当前阶段的简化)。
 - **技术** 明确代码标识符和注释统一用英文，`docs/` 文档保持中文；页面上的用户文案保持中文，引入 i18next + react-i18next 作为国际化基础设施（`src/i18n/`），首版只提供 `zh-CN` 一种语言资源，不扩大 PRD 已确认的范围。详见 [ADR-0002 Amendment](architecture/decisions/0002-frontend-tech-stack.md#amendment)。
+- **开发** 完成 `TASK-006`（本地自动保存与恢复）：新增 `src/storage/characterDraft.ts`，用固定 key 的 `localStorage` 保存一份进行中草稿（落实 `REQ-006`），表单变化时自动写入，页面重新打开时自动恢复；读取时校验数据形状，损坏或非法数据走默认值而不是崩溃。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
 - **开发** 完成 `TASK-005`（填卡表单）：新增 `src/features/character-creation/`，规则版本选择（2024 可见但禁用，标注"待开放"，解决 `REQ-001`/`REQ-003` 在实现层面的矛盾）、等级/种族/职业/背景固定为首版样例、基础属性值输入、吟游诗人技能任选 3 项。页面文案通过 i18next 译成中文。替换 `TASK-001` 的占位页面；测试环境补上 `afterEach(cleanup)`。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
 - **开发** 完成 `TASK-004`（计算引擎）：新增 `src/calculator/`（纯函数），覆盖属性值、属性调整值、熟练加值、豁免检定、技能检定、生命值、护甲等级、先攻、被动感知，每项结果都带计算依据分项（落实 `REQ-004`）；新增 `src/rules/skills.ts`（技能与属性映射表）。测试用首轮验收样例角色验证计算结果和依据。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
 - **开发** 完成 `TASK-003`（首轮验收样例规则数据）：人类种族、吟游诗人 1 级职业数据、贵族背景数据，字段对照 SRD 5.1/2014 PHB 人工核对；贵族背景特性描述改写措辞，不照搬 PHB 原文。新增测试校验每条数据的 `license` 字段和关键字段正确性。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
