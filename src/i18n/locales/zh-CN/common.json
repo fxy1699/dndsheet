@@ -1,6 +1,7 @@
 {
   "app": {
-    "placeholder": "面团车卡器 · PHASE-01 项目骨架"
+    "placeholder": "面团车卡器 · PHASE-01 项目骨架",
+    "legalNotice": "本产品为非官方内容，依据 Wizards of the Coast 的 Fan Content Policy 制作，未经 Wizards of the Coast 认可或赞助。"
   },
   "characterCreation": {
     "title": "填卡",

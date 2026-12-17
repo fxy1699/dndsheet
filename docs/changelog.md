@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-17
+
+- **开发** 完成 `TASK-010`（Fan Content Policy 法律声明）：新增 `src/LegalNotice.tsx`，在填卡和核对页面常驻展示"本产品为非官方内容……未经 Wizards of the Coast 认可或赞助"，不随导航按钮一起在打印时隐藏（落实 [ADR-0001](architecture/decisions/0001-dnd-rule-content-sourcing.md)）。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
+
 ### 2026-12-16
 
 - **开发** 完成 `TASK-009`（打印交付样式）的代码部分：新增 `@media print` 规则，打印时隐藏导航按钮、去掉宽度限制、避免表格行跨页断开；可编辑输入框打印时换成纯文本复制，避免浏览器打印 `<input>` 实时值不可靠的问题；补充"打印"按钮（落实 `REQ-005`）。人工打印预览检查发现中文在打印/导出 PDF 中完全空白、排版错位的真实缺陷：原因是 Chrome/WebKit 把系统字体打印成 PDF 时经常丢失中文字形，不是字体名单问题（第一次诊断猜错了，没验证就改代码，教训记入 Phase 文档）；改用 Web 字体（Noto Sans SC）并在打印前等待字体加载完成后解决，人工重新检查打印预览和导出的 PDF，中文正常显示、排版整齐，`TASK-009` 和 `AC-011` 均已验收。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
