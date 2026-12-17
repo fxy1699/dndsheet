@@ -1,7 +1,7 @@
 # 需求与验收追踪表
 
 状态：维护中
-版本：0.8
+版本：0.9
 基线日期：2026-12-10
 维护角色：需求与验收追踪维护人
 状态确认日期：待定
@@ -49,10 +49,10 @@
 | `AC-011` | 通过浏览器打印完成交付 | 已验收 | `PHASE-01` | `REQ-005` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
 | `AC-012` | 中途关闭页面后自动恢复未完成草稿 | 已验收 | `PHASE-01` | `REQ-006` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
 | `AC-013` | 手动覆盖计算数值后标记为手动调整 | 已验收 | `PHASE-01` | `REQ-007` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
-| `AC-014` | 用代表性种族/职业组合完成建卡，覆盖新开放的种族/职业数据范围 | 待验收 | `PHASE-02` | `REQ-008` | [Phase 02 验收](development/phase-02-expand-race-class.md#验收场景和验证方法) |
-| `AC-015` | 施法类职业展示法术标记与派生数值，不含法术位管理交互 | 待验收 | `PHASE-02` | `REQ-009` | [Phase 02 验收](development/phase-02-expand-race-class.md#验收场景和验证方法) |
-| `AC-016` | 核对/交付页面版式按官方角色卡分区布局重做 | 待验收 | `PHASE-02` | `REQ-010` | [Phase 02 验收](development/phase-02-expand-race-class.md#验收场景和验证方法) |
-| `AC-017` | 代表性组合的数值类特性计算依据正确，非数值特性以文字展示 | 待验收 | `PHASE-02` | `REQ-011` | [Phase 02 验收](development/phase-02-expand-race-class.md#验收场景和验证方法) |
+| `AC-014` | 用代表性种族/职业组合完成建卡，覆盖新开放的种族/职业数据范围 | 已验收 | `PHASE-02` | `REQ-008` | [Phase 02 验收](development/phase-02-expand-race-class.md#验收场景和验证方法) |
+| `AC-015` | 施法类职业展示法术标记与派生数值，不含法术位管理交互 | 已验收 | `PHASE-02` | `REQ-009` | [Phase 02 验收](development/phase-02-expand-race-class.md#验收场景和验证方法) |
+| `AC-016` | 核对/交付页面版式按官方角色卡分区布局重做 | 已验收 | `PHASE-02` | `REQ-010` | [Phase 02 验收](development/phase-02-expand-race-class.md#验收场景和验证方法) |
+| `AC-017` | 代表性组合的数值类特性计算依据正确，非数值特性以文字展示 | 已验收 | `PHASE-02` | `REQ-011` | [Phase 02 验收](development/phase-02-expand-race-class.md#验收场景和验证方法) |
 
 ## 更新时机
 
