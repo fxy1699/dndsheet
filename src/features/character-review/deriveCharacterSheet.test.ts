@@ -71,3 +71,80 @@ describe('deriveCharacterSheet', () => {
     }
   })
 })
+
+// PHASE-02 representative acceptance samples (TASK-018), used by AC-014/
+// AC-015/AC-017 instead of exhaustively covering all 9x12 combinations.
+// Each sample is chosen to exercise a different kind of trait: a numeric
+// damage-resistance-bearing ancestry with a level-1 subclass caster, a
+// darkvision ancestry with a class that is NOT a caster at level 1, and a
+// Small ancestry with a caster that gains its subclass later than level 1.
+describe('PHASE-02 representative acceptance samples (TASK-018)', () => {
+  it('sample A: dragonborn sorcerer noble — resistance trait + level-1 subclass caster', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      ancestryId: 'dragonborn',
+      classId: 'sorcerer',
+      backgroundId: 'noble',
+      baseAbilityScores: { STR: 10, DEX: 12, CON: 14, INT: 8, WIS: 10, CHA: 16 },
+      chosenSkills: ['Arcana', 'Deception'],
+    }
+
+    const sheet = deriveCharacterSheet(draft)
+
+    expect(sheet.abilityScores.STR.total).toBe(12) // dragonborn +2 STR
+    expect(sheet.abilityScores.CHA.total).toBe(17) // dragonborn +1 CHA
+    expect(sheet.hitPoints.total).toBe(8) // d6 + CON modifier +2
+    expect(sheet.armorClass.total).toBe(11) // 10 + DEX modifier +1
+    expect(sheet.spellcasting?.ability).toBe('CHA')
+    expect(sheet.spellcasting?.saveDC.total).toBe(13) // 8 + 2 proficiency + 3 CHA modifier
+    expect(sheet.spellcasting?.attackBonus.total).toBe(5)
+    expect(sheet.ancestryTraits.some((t) => t.includes('Damage Resistance'))).toBe(true)
+    expect(sheet.classFeatures).toContain('Sorcerous Origin (Draconic Bloodline)')
+    expect(sheet.skills.History.proficient).toBe(true) // noble background
+  })
+
+  it('sample B: elf (high elf) ranger acolyte — darkvision + not a level-1 caster', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      ancestryId: 'elf',
+      classId: 'ranger',
+      backgroundId: 'acolyte',
+      baseAbilityScores: { STR: 12, DEX: 15, CON: 13, INT: 10, WIS: 14, CHA: 8 },
+      chosenSkills: ['Athletics', 'Perception', 'Survival'],
+    }
+
+    const sheet = deriveCharacterSheet(draft)
+
+    expect(sheet.abilityScores.DEX.total).toBe(17) // elf +2 DEX
+    expect(sheet.abilityScores.INT.total).toBe(11) // elf +1 INT
+    expect(sheet.hitPoints.total).toBe(11) // d10 + CON modifier +1
+    expect(sheet.armorClass.total).toBe(13) // 10 + DEX modifier +3
+    expect(sheet.spellcasting).toBeNull() // Ranger gains Spellcasting at level 2
+    expect(sheet.ancestryTraits.some((t) => t.includes('Darkvision'))).toBe(true)
+    expect(sheet.skills.Religion.proficient).toBe(true) // acolyte background
+    expect(sheet.skills.Survival.proficient).toBe(true) // chosen by the player
+  })
+
+  it('sample C: halfling (lightfoot) wizard noble — Small size + caster without a level-1 subclass', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      ancestryId: 'halfling',
+      classId: 'wizard',
+      backgroundId: 'noble',
+      baseAbilityScores: { STR: 8, DEX: 14, CON: 13, INT: 15, WIS: 12, CHA: 10 },
+      chosenSkills: ['Arcana', 'Insight'],
+    }
+
+    const sheet = deriveCharacterSheet(draft)
+
+    expect(sheet.abilityScores.DEX.total).toBe(16) // halfling +2 DEX
+    expect(sheet.abilityScores.CHA.total).toBe(11) // halfling +1 CHA
+    expect(sheet.hitPoints.total).toBe(7) // d6 + CON modifier +1
+    expect(sheet.armorClass.total).toBe(13) // 10 + DEX modifier +3
+    expect(sheet.spellcasting?.ability).toBe('INT')
+    expect(sheet.spellcasting?.saveDC.total).toBe(12) // 8 + 2 proficiency + 2 INT modifier (halfling gives no INT bonus)
+    expect(sheet.spellcasting?.attackBonus.total).toBe(4)
+    expect(sheet.classFeatures).not.toContain('Arcane Tradition') // chosen at level 2, not here
+    expect(sheet.ancestryTraits.some((t) => t.includes('Lucky'))).toBe(true)
+  })
+})
