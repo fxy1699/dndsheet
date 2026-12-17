@@ -220,6 +220,40 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
         </tbody>
       </table>
 
+      {sheet.spellcasting ? (
+        <table className={styles.table}>
+          <caption>{t('characterReview.spellcastingTitle')}</caption>
+          <tbody>
+            <tr>
+              <th>{t('characterReview.spellcastingAbilityLabel')}</th>
+              <td>{sheet.spellcasting.ability}</td>
+            </tr>
+            <tr>
+              <th>{t('characterReview.spellSaveDCLabel')}</th>
+              <td>
+                <CalculatedValueDisplay
+                  value={sheet.spellcasting.saveDC}
+                  label={t('characterReview.spellSaveDCLabel')}
+                  override={overrides['spellcasting.saveDC']}
+                  onOverrideChange={(next) => setOverride('spellcasting.saveDC', next)}
+                />
+              </td>
+            </tr>
+            <tr>
+              <th>{t('characterReview.spellAttackBonusLabel')}</th>
+              <td>
+                <CalculatedValueDisplay
+                  value={sheet.spellcasting.attackBonus}
+                  label={t('characterReview.spellAttackBonusLabel')}
+                  override={overrides['spellcasting.attackBonus']}
+                  onOverrideChange={(next) => setOverride('spellcasting.attackBonus', next)}
+                />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      ) : null}
+
       <button type="button" onClick={() => void printWhenFontsReady()}>
         {t('characterReview.printButton')}
       </button>

@@ -120,6 +120,35 @@ describe('CharacterReview', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('shows the spellcasting block with derived values for a caster class (REQ-009)', () => {
+    const draft: CharacterDraft = {
+      ...createDefaultDraft(),
+      classId: 'wizard',
+      baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 16, WIS: 10, CHA: 10 },
+    }
+    render(<Harness initialDraft={draft} />)
+
+    const spellcastingTable = screen.getByRole('table', {
+      name: zhCNCommon.characterReview.spellcastingTitle,
+    })
+    expect(spellcastingTable).toBeInTheDocument()
+    const abilityRow = Array.from(spellcastingTable.querySelectorAll('tr')).find((row) =>
+      row.textContent?.startsWith(zhCNCommon.characterReview.spellcastingAbilityLabel),
+    )
+    expect(abilityRow?.textContent).toContain('INT')
+  })
+
+  it('hides the spellcasting block for a non-caster and for paladin/ranger at level 1 (REQ-009)', () => {
+    for (const classId of ['fighter', 'paladin', 'ranger']) {
+      const draft: CharacterDraft = { ...createDefaultDraft(), classId }
+      const { unmount } = render(<Harness initialDraft={draft} />)
+      expect(
+        screen.queryByRole('table', { name: zhCNCommon.characterReview.spellcastingTitle }),
+      ).not.toBeInTheDocument()
+      unmount()
+    }
+  })
+
   it('has a visible print button that calls window.print()', () => {
     const printSpy = vi.spyOn(window, 'print').mockImplementation(() => undefined)
     render(<Harness initialDraft={createDefaultDraft()} />)

@@ -16,4 +16,5 @@ export const bard: CharacterClass = {
   skillChoices: { count: 3, options: ALL_SKILLS },
   toolChoices: { count: 3, options: ['musical instrument'] },
   level1Features: ['Spellcasting', 'Bardic Inspiration (d6)'],
+  spellcastingAbility: 'CHA',
 }

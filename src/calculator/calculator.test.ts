@@ -12,6 +12,8 @@ import {
   calculateSavingThrow,
   calculateSkillCheck,
   calculateSpeed,
+  calculateSpellAttackBonus,
+  calculateSpellSaveDC,
 } from './index'
 
 // First acceptance sample (AC-009/AC-010): 2014 rules, level 1, human bard,
@@ -106,5 +108,16 @@ describe('speed (REQ-011: numeric ancestry trait feeds the calculation basis)', 
     const value = calculateSpeed(25)
     expect(value.total).toBe(25)
     expect(value.steps).toEqual([{ sourceKey: 'ancestrySpeed', value: 25 }])
+  })
+})
+
+describe('spellcasting derived values (REQ-009)', () => {
+  // A wizard (INT-based caster) with 15 INT: modifier +2, level 1 proficiency +2.
+  it('spell save DC is 8 + proficiency bonus + ability modifier', () => {
+    expect(calculateSpellSaveDC('INT', 15, 2).total).toBe(12)
+  })
+
+  it('spell attack bonus is proficiency bonus + ability modifier', () => {
+    expect(calculateSpellAttackBonus('INT', 15, 2).total).toBe(4)
   })
 })

@@ -38,4 +38,5 @@ export const druid: CharacterClass = {
     ],
   },
   level1Features: ['Druidic', 'Spellcasting'],
+  spellcastingAbility: 'WIS',
 }

@@ -36,6 +36,10 @@
     "ancestryTraitsLabel": "种族特性",
     "classFeaturesLabel": "职业特性",
     "noTraits": "无",
+    "spellcastingTitle": "施法",
+    "spellcastingAbilityLabel": "施法关键属性",
+    "spellSaveDCLabel": "施法豁免 DC",
+    "spellAttackBonusLabel": "施法攻击加值",
     "backButton": "返回填卡",
     "manualAdjustmentMarker": "（手动调整，系统计算为 {{original}}）",
     "abilityInputLabel": "{{ability}} 最终值",
@@ -51,7 +55,8 @@
     "unarmoredBase": "基础值（无护甲）",
     "passiveBase": "基础值",
     "perceptionCheckModifier": "察觉检定调整值",
-    "ancestrySpeed": "种族基础速度"
+    "ancestrySpeed": "种族基础速度",
+    "spellSaveBase": "基础值（法术豁免 DC）"
   },
   "contentNames": {
     "Human": "人类",

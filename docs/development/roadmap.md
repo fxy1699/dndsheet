@@ -15,7 +15,7 @@ Roadmap 基于 PRD 草稿建立，用于描述项目基础和产品阶段的里�
 | --- | --- | --- | --- | --- |
 | `PHASE-00` 项目文档与开发基础 | 建立需求、开发、验收和维护的文档基础 | 已验收 | Roadmap、文档规范和 Phase 00 验收已完成 | [Phase 00](phase-00-project-foundation.md) |
 | `PHASE-01` 首版车卡 | 完成开团前角色卡创建流程的首版交付 | 已验收 | `PHASE-00` 验收完成，PRD 已确认（版本 1.0），`TASK-001`~`TASK-011` 全部完成，`AC-009`~`AC-013` 全部已验收，已于 2026-12-17 正式验收 | [Phase 01](phase-01-character-sheet-mvp.md) |
-| `PHASE-02` 扩大种族/职业范围 | 在首版固定组合基础上，开放 2014 规则 SRD 范围内的全部种族和职业；背景范围不扩大 | 进行中 | `PHASE-01` 已验收，PRD 已正式评审确认（`REQ-008`~`REQ-011`，版本 2.0），`PHASE-02` 文档已建立，`TASK-012`~`TASK-019` 已拆解，`TASK-012`~`TASK-015` 已完成 | [Phase 02](phase-02-expand-race-class.md) |
+| `PHASE-02` 扩大种族/职业范围 | 在首版固定组合基础上，开放 2014 规则 SRD 范围内的全部种族和职业；背景范围不扩大 | 进行中 | `PHASE-01` 已验收，PRD 已正式评审确认（`REQ-008`~`REQ-011`，版本 2.0），`PHASE-02` 文档已建立，`TASK-012`~`TASK-019` 已拆解，`TASK-012`~`TASK-016` 已完成 | [Phase 02](phase-02-expand-race-class.md) |
 
 ## Roadmap 评审出口
 

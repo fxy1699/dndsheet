@@ -31,4 +31,5 @@ export const warlock: CharacterClass = {
     "Dark One's Blessing (from The Fiend)",
     'Pact Magic',
   ],
+  spellcastingAbility: 'CHA',
 }
