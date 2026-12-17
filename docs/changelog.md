@@ -1,7 +1,7 @@
 # 文档与项目变更记录
 
 状态：维护中
-版本：0.4
+版本：0.5
 基线日期：2026-12-10
 维护角色：变更记录维护人
 状态确认日期：待定
@@ -21,6 +21,7 @@
 
 ### 2026-12-17
 
+- **产品** 建立 `PHASE-02` 文档（[Phase 02](development/phase-02-expand-race-class.md)），拆解 `TASK-012`~`TASK-019`：整理新增种族/职业规则数据、扩展填卡表单和计算引擎、实现施法标记、重做核对/交付页面版式、确定代表性验收样例、执行 `AC-014`~`AC-017` 验收。`docs/development/timeline.md`、`roadmap.md` 同步链接到新文档。
 - **产品** 正式评审确认 `PHASE-02` PRD：分配 `REQ-008`（角色数据范围扩大）、`REQ-009`（法术系统范围）、`REQ-010`（核对与交付版式）、`REQ-011`（计算引擎扩展范围），登记到[需求与验收追踪表](traceability.md)（新增 `AC-014`~`AC-017`，状态"待验收"）。法术系统本轮只做"会施法"标记和派生数值，不做法术位管理；核对/交付页面版式参照官方角色卡第一页分区布局；计算引擎只覆盖数值类特性，非数值特性仅做文字展示（参考 Daggerheart 社区车卡器 `derive.ts` 的设计）。`REQ-002`（起始等级）延续适用于 `PHASE-02`，不新增编号。PRD 状态改为"已确认"（版本 2.0）。详见 [PRD](PRD.md#phase-02-已确认的评审结论)。
 - **产品** 发布 `v0.1.0`：把 `develop` 合并到 `main` 并打 annotated tag，GitHub Release 锁定 `PHASE-00`（`AC-007`、`AC-008`）和 `PHASE-01`（PRD 版本 1.0，`AC-009`~`AC-013`）的验收快照。详见 [GitHub Release](https://github.com/fxy1699/dndsheet/releases/tag/v0.1.0)。
 - **产品** 建立 `PHASE-02` 的 PRD 草稿：在首版固定组合基础上，开放 2014 规则 SRD 范围内的全部 9 个种族和 12 个职业（各限定 SRD 收录的唯一子职业），背景范围不扩大，继续只有 Acolyte 和 Noble。列出待评审问题，其中法术系统（本轮新增 7 个施法职业，`PHASE-01` 完全没有法术机制）是最大的未知项。`docs/development/roadmap.md` 登记 `PHASE-02`（状态"待做"）。详见 [PRD](PRD.md#phase-02-已确认的评审结论) 和 [Roadmap](development/roadmap.md)。
