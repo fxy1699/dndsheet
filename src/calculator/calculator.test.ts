@@ -11,6 +11,7 @@ import {
   calculateProficiencyBonus,
   calculateSavingThrow,
   calculateSkillCheck,
+  calculateSpeed,
 } from './index'
 
 // First acceptance sample (AC-009/AC-010): 2014 rules, level 1, human bard,
@@ -93,5 +94,17 @@ describe('sample character: level 1 human bard', () => {
   it('has passive Perception of 9 when not proficient (WIS -1)', () => {
     const perceptionCheck = calculateSkillCheck('Perception', scores, false, proficiencyBonus)
     expect(calculatePassivePerception(perceptionCheck).total).toBe(9)
+  })
+
+  it('has a speed of 30 ft (human base speed, REQ-011)', () => {
+    expect(calculateSpeed(human.speed).total).toBe(30)
+  })
+})
+
+describe('speed (REQ-011: numeric ancestry trait feeds the calculation basis)', () => {
+  it('reports the ancestry speed with a basis step, e.g. a dwarf at 25 ft', () => {
+    const value = calculateSpeed(25)
+    expect(value.total).toBe(25)
+    expect(value.steps).toEqual([{ sourceKey: 'ancestrySpeed', value: 25 }])
   })
 })

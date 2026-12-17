@@ -92,6 +92,34 @@ describe('CharacterReview', () => {
     expect(printValue?.textContent).toBe('15')
   })
 
+  it('shows speed as a calculated value sourced from the selected ancestry (REQ-011)', () => {
+    const draft: CharacterDraft = { ...createDefaultDraft(), ancestryId: 'dwarf' }
+    render(<Harness initialDraft={draft} />)
+
+    const speedRow = screen
+      .getAllByRole('row')
+      .find((row) => row.textContent?.startsWith(zhCNCommon.characterReview.speedLabel))
+    expect(speedRow?.textContent).toContain('25')
+  })
+
+  it('shows non-numeric ancestry traits and class features as plain Chinese text, not part of the calculation basis (REQ-011)', () => {
+    const draft: CharacterDraft = {
+      ...createDefaultDraft(),
+      ancestryId: 'tiefling',
+      classId: 'wizard',
+    }
+    render(<Harness initialDraft={draft} />)
+
+    expect(
+      screen.getByText(zhCNCommon.traitTexts['Hellish Resistance (resistance to fire damage)']),
+    ).toBeInTheDocument()
+    expect(screen.getByText(zhCNCommon.traitTexts['Arcane Recovery'])).toBeInTheDocument()
+    // human (the default-sample ancestry) has no traits listed
+    expect(
+      screen.queryByText('Hellish Resistance (resistance to fire damage)'),
+    ).not.toBeInTheDocument()
+  })
+
   it('has a visible print button that calls window.print()', () => {
     const printSpy = vi.spyOn(window, 'print').mockImplementation(() => undefined)
     render(<Harness initialDraft={createDefaultDraft()} />)
