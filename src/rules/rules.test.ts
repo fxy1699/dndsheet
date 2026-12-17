@@ -1,23 +1,49 @@
 import { describe, expect, it } from 'vitest'
 import {
+  barbarian,
   bard,
+  cleric,
   dragonborn,
+  druid,
   dwarf,
   elf,
+  fighter,
   gnome,
   halfElf,
   halfOrc,
   halfling,
   human,
+  monk,
   noble,
+  paladin,
+  ranger,
+  rogue,
+  sorcerer,
   tiefling,
+  warlock,
+  wizard,
 } from './index'
 
 const allAncestries = [human, dragonborn, dwarf, elf, gnome, halfElf, halfOrc, halfling, tiefling]
+const allClasses = [
+  bard,
+  barbarian,
+  cleric,
+  druid,
+  fighter,
+  monk,
+  paladin,
+  ranger,
+  rogue,
+  sorcerer,
+  warlock,
+  wizard,
+]
+const level1SubclassClasses = [cleric, sorcerer, warlock]
 
 describe('rule source tagging (ADR-0001)', () => {
   it('SRD-derived data is tagged CC-BY-4.0', () => {
-    for (const item of [...allAncestries, bard]) {
+    for (const item of [...allAncestries, ...allClasses]) {
       expect(item.license).toBe('CC-BY-4.0')
     }
   })
@@ -74,6 +100,57 @@ describe('PHASE-02 ancestry data (REQ-008)', () => {
 
   it('tiefling gets +1 INT and +2 CHA', () => {
     expect(tiefling.abilityScoreIncrease).toEqual({ INT: 1, CHA: 2 })
+  })
+})
+
+describe('PHASE-02 class data (REQ-008)', () => {
+  it('covers all 12 SRD 5.1 classes with a unique id', () => {
+    const ids = allClasses.map((item) => item.id)
+    expect(ids).toHaveLength(12)
+    expect(new Set(ids).size).toBe(12)
+  })
+
+  it('every class has a positive hit die and at least one skill choice', () => {
+    for (const item of allClasses) {
+      expect(item.hitDie).toBeGreaterThan(0)
+      expect(item.skillChoices.count).toBeGreaterThan(0)
+      expect(item.skillChoices.options.length).toBeGreaterThanOrEqual(item.skillChoices.count)
+    }
+  })
+
+  it('only Cleric, Sorcerer and Warlock choose a subclass at level 1', () => {
+    const level1SubclassIds = new Set(level1SubclassClasses.map((item) => item.id))
+    const subclassPattern = /Domain|Origin|Patron|Archetype|Path|Circle|Tradition|Oath/
+
+    for (const item of level1SubclassClasses) {
+      expect(item.level1Features.join(' ')).toMatch(subclassPattern)
+    }
+    for (const item of allClasses) {
+      if (level1SubclassIds.has(item.id)) continue
+      expect(item.level1Features.join(' ')).not.toMatch(subclassPattern)
+    }
+  })
+
+  it('barbarian has a d12 hit die and STR/CON saves', () => {
+    expect(barbarian.hitDie).toBe(12)
+    expect(barbarian.savingThrowProficiencies).toEqual(['STR', 'CON'])
+  })
+
+  it('cleric includes Life Domain level 1 features', () => {
+    expect(cleric.level1Features).toContain('Divine Domain (Life Domain)')
+  })
+
+  it('sorcerer includes Draconic Bloodline level 1 features', () => {
+    expect(sorcerer.level1Features).toContain('Sorcerous Origin (Draconic Bloodline)')
+  })
+
+  it('warlock includes The Fiend level 1 feature', () => {
+    expect(warlock.level1Features).toContain('Otherworldly Patron (The Fiend)')
+  })
+
+  it('wizard has a d6 hit die and no armor proficiencies', () => {
+    expect(wizard.hitDie).toBe(6)
+    expect(wizard.armorProficiencies).toEqual([])
   })
 })
 
