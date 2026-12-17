@@ -5,6 +5,7 @@ import { createDefaultDraft, type CharacterDraft } from '../character-creation/t
 import { CharacterReview } from './CharacterReview'
 import zhCNCommon from '../../i18n/locales/zh-CN/common.json'
 import calculatedValueDisplayStyles from './CalculatedValueDisplay.module.css'
+import reviewStyles from './CharacterReview.module.css'
 
 function Harness({ initialDraft }: { initialDraft: CharacterDraft }) {
   const [draft, setDraft] = useState(initialDraft)
@@ -90,6 +91,83 @@ describe('CharacterReview', () => {
     const dexRow = screen.getAllByRole('row').find((row) => row.textContent?.startsWith('DEX'))
     const printValue = dexRow?.querySelector(`.${calculatedValueDisplayStyles.printOnlyValue}`)
     expect(printValue?.textContent).toBe('15')
+  })
+
+  it('shows speed as a calculated value sourced from the selected ancestry (REQ-011)', () => {
+    const draft: CharacterDraft = { ...createDefaultDraft(), ancestryId: 'dwarf' }
+    render(<Harness initialDraft={draft} />)
+
+    const speedRow = screen
+      .getAllByRole('row')
+      .find((row) => row.textContent?.startsWith(zhCNCommon.characterReview.speedLabel))
+    expect(speedRow?.textContent).toContain('25')
+  })
+
+  it('shows non-numeric ancestry traits and class features as plain Chinese text, not part of the calculation basis (REQ-011)', () => {
+    const draft: CharacterDraft = {
+      ...createDefaultDraft(),
+      ancestryId: 'tiefling',
+      classId: 'wizard',
+    }
+    render(<Harness initialDraft={draft} />)
+
+    expect(
+      screen.getByText(zhCNCommon.traitTexts['Hellish Resistance (resistance to fire damage)']),
+    ).toBeInTheDocument()
+    expect(screen.getByText(zhCNCommon.traitTexts['Arcane Recovery'])).toBeInTheDocument()
+    // human (the default-sample ancestry) has no traits listed
+    expect(
+      screen.queryByText('Hellish Resistance (resistance to fire damage)'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows the spellcasting block with derived values for a caster class (REQ-009)', () => {
+    const draft: CharacterDraft = {
+      ...createDefaultDraft(),
+      classId: 'wizard',
+      baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 16, WIS: 10, CHA: 10 },
+    }
+    render(<Harness initialDraft={draft} />)
+
+    const spellcastingTable = screen.getByRole('table', {
+      name: zhCNCommon.characterReview.spellcastingTitle,
+    })
+    expect(spellcastingTable).toBeInTheDocument()
+    const abilityRow = Array.from(spellcastingTable.querySelectorAll('tr')).find((row) =>
+      row.textContent?.startsWith(zhCNCommon.characterReview.spellcastingAbilityLabel),
+    )
+    expect(abilityRow?.textContent).toContain('INT')
+  })
+
+  it('hides the spellcasting block for a non-caster and for paladin/ranger at level 1 (REQ-009)', () => {
+    for (const classId of ['fighter', 'paladin', 'ranger']) {
+      const draft: CharacterDraft = { ...createDefaultDraft(), classId }
+      const { unmount } = render(<Harness initialDraft={draft} />)
+      expect(
+        screen.queryByRole('table', { name: zhCNCommon.characterReview.spellcastingTitle }),
+      ).not.toBeInTheDocument()
+      unmount()
+    }
+  })
+
+  it('lays out ability scores, saving throws/skills, combat stats and features in separate zones (REQ-010)', () => {
+    render(<Harness initialDraft={createDefaultDraft()} />)
+
+    const sheet = document.querySelector(`.${reviewStyles.sheet}`)
+    expect(sheet).toBeInTheDocument()
+    const columns = sheet?.querySelectorAll(`.${reviewStyles.column}`) ?? []
+    expect(columns).toHaveLength(4)
+
+    const captions = Array.from(sheet?.querySelectorAll('caption') ?? []).map((c) => c.textContent)
+    expect(captions).toEqual(
+      expect.arrayContaining([
+        zhCNCommon.characterReview.abilityScoresTitle,
+        zhCNCommon.characterReview.savingThrowsTitle,
+        zhCNCommon.characterReview.skillsTitle,
+        zhCNCommon.characterReview.combatStatsTitle,
+        zhCNCommon.characterReview.featuresTitle,
+      ]),
+    )
   })
 
   it('has a visible print button that calls window.print()', () => {

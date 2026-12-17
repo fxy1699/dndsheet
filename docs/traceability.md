@@ -1,7 +1,7 @@
 # 需求与验收追踪表
 
 状态：维护中
-版本：0.6
+版本：0.9
 基线日期：2026-12-10
 维护角色：需求与验收追踪维护人
 状态确认日期：待定
@@ -27,12 +27,16 @@
 | 编号 | 简要名称 | 所属阶段 | 完整定义入口 |
 | --- | --- | --- | --- |
 | `REQ-001` | 规则版本：支持 2014/2024，单卡全程同一规则 | `PHASE-01` | [PRD](PRD.md#规则版本-req-001) |
-| `REQ-002` | 起始等级：仅支持 1 级 | `PHASE-01` | [PRD](PRD.md#起始等级-req-002) |
+| `REQ-002` | 起始等级：仅支持 1 级 | `PHASE-01`、`PHASE-02` | [PRD](PRD.md#起始等级-req-002) |
 | `REQ-003` | 角色数据范围：仅首轮验收样例组合 | `PHASE-01` | [PRD](PRD.md#角色数据范围-req-003) |
 | `REQ-004` | 计算范围：覆盖 1 级角色通用计算项并展示依据 | `PHASE-01` | [PRD](PRD.md#计算范围-req-004) |
 | `REQ-005` | 交付格式：通用打印格式 | `PHASE-01` | [PRD](PRD.md#交付格式-req-005) |
 | `REQ-006` | 草稿处理：本地自动保存与恢复 | `PHASE-01` | [PRD](PRD.md#草稿处理-req-006) |
 | `REQ-007` | 房规处理：允许手动覆盖并标记 | `PHASE-01` | [PRD](PRD.md#房规处理-req-007) |
+| `REQ-008` | 角色数据范围扩大：开放 SRD 全部种族/职业，背景不扩大 | `PHASE-02` | [PRD](PRD.md#角色数据范围扩大-req-008) |
+| `REQ-009` | 法术系统范围：施法类职业仅展示标记与派生数值 | `PHASE-02` | [PRD](PRD.md#法术系统范围-req-009) |
+| `REQ-010` | 核对与交付版式：参照官方角色卡分区布局 | `PHASE-02` | [PRD](PRD.md#核对与交付版式-req-010) |
+| `REQ-011` | 计算引擎扩展范围：仅数值类特性纳入计算依据 | `PHASE-02` | [PRD](PRD.md#计算引擎扩展范围-req-011) |
 
 ## 验收登记
 
@@ -45,6 +49,10 @@
 | `AC-011` | 通过浏览器打印完成交付 | 已验收 | `PHASE-01` | `REQ-005` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
 | `AC-012` | 中途关闭页面后自动恢复未完成草稿 | 已验收 | `PHASE-01` | `REQ-006` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
 | `AC-013` | 手动覆盖计算数值后标记为手动调整 | 已验收 | `PHASE-01` | `REQ-007` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
+| `AC-014` | 用代表性种族/职业组合完成建卡，覆盖新开放的种族/职业数据范围 | 已验收 | `PHASE-02` | `REQ-008` | [Phase 02 验收](development/phase-02-expand-race-class.md#验收场景和验证方法) |
+| `AC-015` | 施法类职业展示法术标记与派生数值，不含法术位管理交互 | 已验收 | `PHASE-02` | `REQ-009` | [Phase 02 验收](development/phase-02-expand-race-class.md#验收场景和验证方法) |
+| `AC-016` | 核对/交付页面版式按官方角色卡分区布局重做 | 已验收 | `PHASE-02` | `REQ-010` | [Phase 02 验收](development/phase-02-expand-race-class.md#验收场景和验证方法) |
+| `AC-017` | 代表性组合的数值类特性计算依据正确，非数值特性以文字展示 | 已验收 | `PHASE-02` | `REQ-011` | [Phase 02 验收](development/phase-02-expand-race-class.md#验收场景和验证方法) |
 
 ## 更新时机
 

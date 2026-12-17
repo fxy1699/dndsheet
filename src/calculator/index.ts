@@ -7,5 +7,7 @@ export {
   calculateArmorClass,
   calculateInitiative,
   calculatePassivePerception,
+  calculateSpeed,
 } from './derivedStats'
+export { calculateSpellSaveDC, calculateSpellAttackBonus } from './spellcasting'
 export type { CalculatedValue, CalculationStep } from './types'

@@ -44,6 +44,12 @@ export interface CharacterClass extends RuleSource {
   /** e.g. Bard's "three musical instruments of your choice" */
   toolChoices?: SkillChoice
   level1Features: string[]
+  /**
+   * The ability used for spell save DC and spell attack bonus (REQ-009).
+   * Undefined for non-spellcasting classes. PHASE-02 only derives this flag
+   * and its two numeric values — no spell slots or spell list management.
+   */
+  spellcastingAbility?: AbilityKey
 }
 
 export interface Background extends RuleSource {

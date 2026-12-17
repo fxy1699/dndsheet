@@ -1,5 +1,5 @@
 .review {
-  max-width: 640px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 1.5rem;
   display: flex;
@@ -7,8 +7,37 @@
   gap: 1.5rem;
 }
 
+/* REQ-010: four columns mirroring the official character sheet's first-page
+   sections (ability scores / saving throws & skills / AC+HP+combat / features),
+   instead of one long vertical list of tables. */
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media screen and (max-width: 800px) {
+  .sheet {
+    grid-template-columns: 1fr;
+  }
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 .table {
   width: 100%;
+  /* Without `fixed`, the browser sizes columns from content's natural
+     (unwrapped) width — an <input> plus a long calculation-basis string can
+     demand more width than the grid track actually has, and the table then
+     overflows horizontally into the next column instead of wrapping,
+     visually interleaving the two columns' text. `fixed` forces the table
+     to respect `width: 100%` and wrap its content instead. */
+  table-layout: fixed;
   border-collapse: collapse;
 }
 
@@ -17,6 +46,7 @@
   text-align: left;
   padding: 0.25rem 0.5rem;
   border-bottom: 1px solid var(--border, #ddd);
+  overflow-wrap: break-word;
 }
 
 .proficient {
@@ -29,8 +59,23 @@
     padding: 0;
   }
 
+  /* CSS Grid does not reliably paginate across printed pages: browsers tend
+     to push an entire overflowing grid item to the next page instead of
+     letting it flow, which left tall sections (e.g. 技能检定) stranded alone
+     on a later page while shorter columns left blank space above them. Print
+     falls back to a single flowing column instead; the 4-zone grid stays for
+     on-screen review, where there is no pagination to break. */
+  .sheet {
+    display: block;
+  }
+
+  .column {
+    display: block;
+  }
+
   .table {
     break-inside: avoid;
+    margin-bottom: 1rem;
   }
 
   .table tr {

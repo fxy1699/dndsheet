@@ -1,7 +1,7 @@
 # 文档与项目变更记录
 
 状态：维护中
-版本：0.3
+版本：0.5
 基线日期：2026-12-10
 维护角色：变更记录维护人
 状态确认日期：待定
@@ -21,6 +21,20 @@
 
 ### 2026-12-17
 
+- **产品** `PHASE-02`（扩大种族/职业范围）正式验收通过：`TASK-012`~`TASK-019` 全部完成，`AC-014`~`AC-017` 全部已验收。`PHASE-02` 文档状态改为"已验收"（版本 1.0），`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。下一步：规划后续 Phase 方向（完整法术机制、等级范围等待评审问题）。详见 [Phase 02](development/phase-02-expand-race-class.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
+- **产品** 完成 `TASK-019`（执行验收场景并记录证据）：用 3 个代表性样例（龙裔+术士+贵族、精灵+游侠+信徒、半身人+法师+贵族）在浏览器里实际走完建卡→核对→打印流程，`AC-014`~`AC-017` 全部"已验收"。`PHASE-02` 的 `TASK-012`~`TASK-019` 全部完成，Phase 状态改为"待验收"，等待维护角色确认是否正式标记为"已验收"。详见 [Phase 02 验收场景和验证方法](development/phase-02-expand-race-class.md#验收场景和验证方法)。
+- **开发** 人工核对 `TASK-017` 版式后发现并修复两处真实缺陷：（1）打印预览/导出 PDF 时技能检定表格整段跳到第 2 页、其余栏在第 1 页留出大片空白——CSS Grid 在打印分页时的已知缺陷，修复为打印时把分区容器降级成普通块级流式布局，屏幕核对仍保留网格分区；（2）核对页面（屏幕）"属性值"栏和"豁免检定"栏文字互相穿插——表格默认按内容自然宽度分配列宽，数值输入框+计算依据文字超出了窄列的网格轨道宽度导致横向溢出，修复为给表格加 `table-layout: fixed` 并给输入框限定固定宽度。两轮都是先经人工核对发现问题、确认修复后才算完成，延续 `PHASE-01` `TASK-009`"没有人工验证就不能认为'修好了'"的教训。`TASK-017` 状态改为"已完成"。详见 [Phase 02 实际交付](development/phase-02-expand-race-class.md#实际交付)。
+- **开发** 完成 `TASK-018`（确定并实现代表性验收样例）：确定 3 个覆盖不同特性类型的样例（龙裔+术士+贵族、精灵+游侠+信徒、半身人+法师+贵族），不穷举全部 9×12 组合，新增对应单元测试逐项核对计算结果，并把样例写入 `AC-014`/`AC-015`/`AC-017` 的验收场景定义，替换掉原来的占位文字。详见 [Phase 02 验收场景和验证方法](development/phase-02-expand-race-class.md#验收场景和验证方法)。
+- **开发** 完成 `TASK-017`（重做核对/交付页面版式）的代码部分：`CharacterReview.tsx` 从一长串纵向表格改成参照官方角色卡第一页的 4 个分区（CSS Grid），对应 `REQ-010`。状态标记"待验收"：本环境没有无头浏览器工具可以做打印预览截图人工核对，真实版式效果留给 `TASK-019` 执行 `AC-016` 验收时在浏览器里实际检查。详见 [Phase 02 已知缺陷](development/phase-02-expand-race-class.md#已知缺陷与后续工作)。
+- **开发** 完成 `TASK-016`（实现施法标记与派生数值）：`CharacterClass` 新增 `spellcastingAbility` 字段，新增 `calculateSpellSaveDC`/`calculateSpellAttackBonus`，核对视图按职业显示"施法"区块（施法关键属性、施法豁免 DC、施法攻击加值），不做法术位管理，对应 `REQ-009`。实施前发现圣骑士、游侠的 Spellcasting 特性在 2014 规则里要到 2 级才获得，1 级角色实际不具备施法标记，与 `TASK-013` 的子职业时机问题同一类；本轮 1 级施法职业实际是牧师、德鲁伊、术士、邪术师、法师、吟游诗人 6 个，不是 PRD 文本里的 7 个，不算需求冲突，详见 [Phase 02 计划偏差](development/phase-02-expand-race-class.md#计划偏差与延期事项)。
+- **开发** 完成 `TASK-015`（扩展计算引擎支持新特性）：属性加成、生命骰、豁免/技能熟练等数值类特性在 `TASK-014` 接入选中种族/职业后已自动生效；本任务补上种族速度（新增 `calculateSpeed`）进入计算依据结构，以及种族/职业特性作为纯文字列表展示（新增"种族与职业特性"栏目），对应 `REQ-011`。新增 54 条 `traitTexts` 中文翻译，并发现部分特性文案含英文句号会被 i18next 默认的 key 分隔符错误拆分，改为直接读取翻译资源对象而不经过 `t()` 的嵌套键解析。详见 [Phase 02 实际交付](development/phase-02-expand-race-class.md#实际交付)。
+- **开发** 完成 `TASK-014`（扩展填卡表单支持种族/职业选择）：种族、职业、背景从固定文字展示改为 `<select>` 下拉选择，覆盖全部 9 种族/12 职业，对应 `REQ-008`、`REQ-010`。实施前发现一个遗留的文档-代码不一致：PRD 和 `ADR-0001` 都假设 Acolyte 背景数据已经存在，但 `PHASE-01` 实际只实现了 Noble，Acolyte 从未真正写过数据文件；顺带补上 `src/rules/backgrounds/acolyte.ts`（SRD 5.1，`CC-BY-4.0`），不算需求变化。`CharacterDraft` 新增 `ancestryId`/`classId`/`backgroundId` 字段并处理旧版本存档的兼容默认值。详见 [Phase 02 实际交付](development/phase-02-expand-race-class.md#实际交付)和[计划偏差](development/phase-02-expand-race-class.md#计划偏差与延期事项)。
+- **开发** 完成 `TASK-013`（整理新增职业规则数据）：新增野蛮人、牧师、德鲁伊、战士、武僧、圣骑士、游侠、盗贼、术士、邪术师、法师 11 个职业数据（`src/rules/classes/`），对应 `REQ-008`。发现一个规则细节：2014 规则里大多数职业的子职业要到 2~3 级才选择，只有牧师、术士、邪术师在 1 级就选定子职业；因此 `REQ-008` 列出的"唯一子职业"在 1 级角色卡上只对这三个职业可见，其余职业的子职业效果本来就不会在 1 级出现，不算需求冲突，详见 [Phase 02 计划偏差](development/phase-02-expand-race-class.md#计划偏差与延期事项)。详见 [Phase 02](development/phase-02-expand-race-class.md)。
+- **开发** 完成 `TASK-012`（整理新增种族规则数据）：新增龙裔、矮人（山地矮人）、精灵（高等精灵）、侏儒（石巧侏儒）、半精灵、半兽人、半身人（轻足半身人）、提夫林 8 个种族数据（`src/rules/ancestries/`），对应 `REQ-008`。发现一个数据模型缺口：半精灵"任选两项属性各 +1"和"任选两项技能熟练"是玩家选择项，当前数据模型无法表达，暂时只记保底加值，选择类加成留给玩家通过房规手动覆盖功能自行计入，详见 [Phase 02 已知缺陷与后续工作](development/phase-02-expand-race-class.md#已知缺陷与后续工作)。`PHASE-02` 状态改为"进行中"。详见 [Phase 02](development/phase-02-expand-race-class.md)。
+- **产品** 建立 `PHASE-02` 文档（[Phase 02](development/phase-02-expand-race-class.md)），拆解 `TASK-012`~`TASK-019`：整理新增种族/职业规则数据、扩展填卡表单和计算引擎、实现施法标记、重做核对/交付页面版式、确定代表性验收样例、执行 `AC-014`~`AC-017` 验收。`docs/development/timeline.md`、`roadmap.md` 同步链接到新文档。
+- **产品** 正式评审确认 `PHASE-02` PRD：分配 `REQ-008`（角色数据范围扩大）、`REQ-009`（法术系统范围）、`REQ-010`（核对与交付版式）、`REQ-011`（计算引擎扩展范围），登记到[需求与验收追踪表](traceability.md)（新增 `AC-014`~`AC-017`，状态"待验收"）。法术系统本轮只做"会施法"标记和派生数值，不做法术位管理；核对/交付页面版式参照官方角色卡第一页分区布局；计算引擎只覆盖数值类特性，非数值特性仅做文字展示（参考 Daggerheart 社区车卡器 `derive.ts` 的设计）。`REQ-002`（起始等级）延续适用于 `PHASE-02`，不新增编号。PRD 状态改为"已确认"（版本 2.0）。详见 [PRD](PRD.md#phase-02-已确认的评审结论)。
+- **产品** 发布 `v0.1.0`：把 `develop` 合并到 `main` 并打 annotated tag，GitHub Release 锁定 `PHASE-00`（`AC-007`、`AC-008`）和 `PHASE-01`（PRD 版本 1.0，`AC-009`~`AC-013`）的验收快照。详见 [GitHub Release](https://github.com/fxy1699/dndsheet/releases/tag/v0.1.0)。
+- **产品** 建立 `PHASE-02` 的 PRD 草稿：在首版固定组合基础上，开放 2014 规则 SRD 范围内的全部 9 个种族和 12 个职业（各限定 SRD 收录的唯一子职业），背景范围不扩大，继续只有 Acolyte 和 Noble。列出待评审问题，其中法术系统（本轮新增 7 个施法职业，`PHASE-01` 完全没有法术机制）是最大的未知项。`docs/development/roadmap.md` 登记 `PHASE-02`（状态"待做"）。详见 [PRD](PRD.md#phase-02-已确认的评审结论) 和 [Roadmap](development/roadmap.md)。
 - **产品** `PHASE-01`（首版车卡）正式验收通过：`TASK-001`~`TASK-011` 全部完成，`AC-009`~`AC-013` 全部已验收，验收清单里"检查必填项缺失提示"的已知缺口已补上。`PHASE-01` 文档状态改为"已验收"（版本 1.0），`docs/development/roadmap.md` 同步更新。下一步：评估是否发布一个产品版本，以及规划后续 Phase 方向。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
 - **产品** `PHASE-01` 任务全部完成：`TASK-001`~`TASK-011`，`AC-009`~`AC-013` 全部已验收（`AC-009`/`AC-010`/`AC-012`/`AC-013` 由维护角色在浏览器里按验收步骤实际核对，`AC-011` 另有人工打印预览和导出 PDF 的证据）。`PHASE-01` 状态改为"待验收"，等待维护角色确认 Phase 整体是否可以正式标记为"已验收"；已知缺口：文档规范验收清单里"检查必填项缺失提示"首版没有对应场景，记为后续事项。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)、[需求与验收追踪表](traceability.md) 和 [Roadmap](development/roadmap.md)。
 - **开发** 补上验收清单里"检查必填项缺失提示"的缺口：新增 `src/features/character-creation/validation.ts`，校验六项基础属性值和吟游诗人技能选择（需选满 3 项）；不通过时展示提示文案，"去核对"按钮禁用。顺带修了一个潜在 bug：清空属性值输入框原本会被静默转成 0，现在判定为"缺失"。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。

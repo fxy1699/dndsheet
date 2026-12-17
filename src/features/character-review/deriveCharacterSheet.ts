@@ -7,9 +7,12 @@ import {
   calculateProficiencyBonus,
   calculateSavingThrow,
   calculateSkillCheck,
+  calculateSpeed,
+  calculateSpellAttackBonus,
+  calculateSpellSaveDC,
   type CalculatedValue,
 } from '../../calculator'
-import { bard, human, noble } from '../../rules'
+import { ANCESTRY_BY_ID, BACKGROUND_BY_ID, CLASS_BY_ID, bard, human, noble } from '../../rules'
 import { SKILL_ABILITY } from '../../rules/skills'
 import type { AbilityKey } from '../../rules/types'
 import type { CharacterDraft } from '../character-creation/types'
@@ -30,15 +33,35 @@ export interface CharacterSheetCalculations {
   armorClass: CalculatedValue
   initiative: CalculatedValue
   passivePerception: CalculatedValue
+  speed: CalculatedValue
+  /**
+   * Non-numeric ancestry/class traits (REQ-011): plain descriptive text, not
+   * part of the calculation basis above. Shown as-is in a features section.
+   */
+  ancestryTraits: string[]
+  classFeatures: string[]
+  /**
+   * The "can cast spells" flag and its derived values (REQ-009): null for a
+   * class that has no spellcasting at level 1 (e.g. Paladin/Ranger gain
+   * Spellcasting at level 2 in the 2014 rules, so it doesn't apply yet here).
+   */
+  spellcasting: {
+    ability: AbilityKey
+    saveDC: CalculatedValue
+    attackBonus: CalculatedValue
+  } | null
 }
 
 export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalculations {
+  const ancestry = ANCESTRY_BY_ID[draft.ancestryId] ?? human
+  const characterClass = CLASS_BY_ID[draft.classId] ?? bard
+  const background = BACKGROUND_BY_ID[draft.backgroundId] ?? noble
   const proficiencyBonus = calculateProficiencyBonus(LEVEL)
 
   const abilityScores = Object.fromEntries(
     ABILITY_KEYS.map((ability) => [
       ability,
-      calculateAbilityScore(ability, draft.baseAbilityScores[ability], human),
+      calculateAbilityScore(ability, draft.baseAbilityScores[ability], ancestry),
     ]),
   ) as Record<AbilityKey, CalculatedValue>
 
@@ -48,7 +71,7 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
 
   const savingThrows = Object.fromEntries(
     ABILITY_KEYS.map((ability) => {
-      const proficient = bard.savingThrowProficiencies.includes(ability)
+      const proficient = characterClass.savingThrowProficiencies.includes(ability)
       const value = calculateSavingThrow(
         ability,
         finalScores[ability],
@@ -59,7 +82,7 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
     }),
   ) as Record<AbilityKey, ProficientValue>
 
-  const proficientSkills = new Set([...noble.skillProficiencies, ...draft.chosenSkills])
+  const proficientSkills = new Set([...background.skillProficiencies, ...draft.chosenSkills])
   const skills = Object.fromEntries(
     Object.keys(SKILL_ABILITY).map((skill) => {
       const proficient = proficientSkills.has(skill)
@@ -72,9 +95,27 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
     abilityScores,
     savingThrows,
     skills,
-    hitPoints: calculateHitPoints(bard.hitDie, finalScores.CON),
+    hitPoints: calculateHitPoints(characterClass.hitDie, finalScores.CON),
     armorClass: calculateArmorClass(finalScores.DEX),
     initiative: calculateInitiative(finalScores.DEX),
     passivePerception: calculatePassivePerception(skills.Perception.value),
+    speed: calculateSpeed(ancestry.speed),
+    ancestryTraits: ancestry.traits,
+    classFeatures: characterClass.level1Features,
+    spellcasting: characterClass.spellcastingAbility
+      ? {
+          ability: characterClass.spellcastingAbility,
+          saveDC: calculateSpellSaveDC(
+            characterClass.spellcastingAbility,
+            finalScores[characterClass.spellcastingAbility],
+            proficiencyBonus,
+          ),
+          attackBonus: calculateSpellAttackBonus(
+            characterClass.spellcastingAbility,
+            finalScores[characterClass.spellcastingAbility],
+            proficiencyBonus,
+          ),
+        }
+      : null,
   }
 }

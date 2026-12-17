@@ -7,8 +7,12 @@ export type RuleVersion = '2014' | '2024'
 
 export interface CharacterDraft {
   ruleVersion: RuleVersion
+  /** Ids into ANCESTRY_BY_ID / CLASS_BY_ID / BACKGROUND_BY_ID (REQ-008: all SRD 5.1 ancestries/classes, background range unchanged). */
+  ancestryId: string
+  classId: string
+  backgroundId: string
   baseAbilityScores: Record<AbilityKey, number>
-  /** Bard's "choose any three skills" (REQ-003 fixes ancestry/class/background, not this choice) */
+  /** The chosen class's skill-choice count (REQ-008 generalizes PHASE-01's bard-only "choose any three skills"). */
   chosenSkills: string[]
   /**
    * House-rule manual overrides (REQ-007): keyed by a field id such as
@@ -24,6 +28,9 @@ export const ABILITY_KEYS: AbilityKey[] = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'C
 export function createDefaultDraft(): CharacterDraft {
   return {
     ruleVersion: '2014',
+    ancestryId: 'human',
+    classId: 'bard',
+    backgroundId: 'noble',
     baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
     chosenSkills: [],
     overrides: {},
