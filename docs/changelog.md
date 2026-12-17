@@ -21,6 +21,7 @@
 
 ### 2026-12-17
 
+- **开发** 完成 `TASK-012`（整理新增种族规则数据）：新增龙裔、矮人（山地矮人）、精灵（高等精灵）、侏儒（石巧侏儒）、半精灵、半兽人、半身人（轻足半身人）、提夫林 8 个种族数据（`src/rules/ancestries/`），对应 `REQ-008`。发现一个数据模型缺口：半精灵"任选两项属性各 +1"和"任选两项技能熟练"是玩家选择项，当前数据模型无法表达，暂时只记保底加值，选择类加成留给玩家通过房规手动覆盖功能自行计入，详见 [Phase 02 已知缺陷与后续工作](development/phase-02-expand-race-class.md#已知缺陷与后续工作)。`PHASE-02` 状态改为"进行中"。详见 [Phase 02](development/phase-02-expand-race-class.md)。
 - **产品** 建立 `PHASE-02` 文档（[Phase 02](development/phase-02-expand-race-class.md)），拆解 `TASK-012`~`TASK-019`：整理新增种族/职业规则数据、扩展填卡表单和计算引擎、实现施法标记、重做核对/交付页面版式、确定代表性验收样例、执行 `AC-014`~`AC-017` 验收。`docs/development/timeline.md`、`roadmap.md` 同步链接到新文档。
 - **产品** 正式评审确认 `PHASE-02` PRD：分配 `REQ-008`（角色数据范围扩大）、`REQ-009`（法术系统范围）、`REQ-010`（核对与交付版式）、`REQ-011`（计算引擎扩展范围），登记到[需求与验收追踪表](traceability.md)（新增 `AC-014`~`AC-017`，状态"待验收"）。法术系统本轮只做"会施法"标记和派生数值，不做法术位管理；核对/交付页面版式参照官方角色卡第一页分区布局；计算引擎只覆盖数值类特性，非数值特性仅做文字展示（参考 Daggerheart 社区车卡器 `derive.ts` 的设计）。`REQ-002`（起始等级）延续适用于 `PHASE-02`，不新增编号。PRD 状态改为"已确认"（版本 2.0）。详见 [PRD](PRD.md#phase-02-已确认的评审结论)。
 - **产品** 发布 `v0.1.0`：把 `develop` 合并到 `main` 并打 annotated tag，GitHub Release 锁定 `PHASE-00`（`AC-007`、`AC-008`）和 `PHASE-01`（PRD 版本 1.0，`AC-009`~`AC-013`）的验收快照。详见 [GitHub Release](https://github.com/fxy1699/dndsheet/releases/tag/v0.1.0)。
