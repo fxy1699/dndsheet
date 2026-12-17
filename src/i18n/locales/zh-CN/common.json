@@ -1,0 +1,75 @@
+{
+  "app": {
+    "placeholder": "面团车卡器 · PHASE-01 项目骨架",
+    "legalNotice": "本产品为非官方内容，依据 Wizards of the Coast 的 Fan Content Policy 制作，未经 Wizards of the Coast 认可或赞助。"
+  },
+  "characterCreation": {
+    "title": "填卡",
+    "ruleVersionLabel": "规则版本",
+    "ruleVersion2014": "2014 规则",
+    "ruleVersion2024": "2024 规则（待开放）",
+    "levelLabel": "等级",
+    "ancestryLabel": "种族",
+    "classLabel": "职业",
+    "backgroundLabel": "背景",
+    "abilityScoresTitle": "属性值（基础值）",
+    "skillsTitle": "技能熟练",
+    "skillsGrantedByBackground": "背景授予：{{skills}}",
+    "skillsChooseHint": "吟游诗人额外选择 3 项技能（已选 {{count}}/3）",
+    "abilityScoreRequired": "请填写数值",
+    "skillSelectionIncomplete": "还需选择 {{count}} 项技能",
+    "incompleteFormHint": "请先完成必填项再进入核对",
+    "reviewButton": "去核对"
+  },
+  "characterReview": {
+    "title": "核对",
+    "abilityScoresTitle": "属性值",
+    "savingThrowsTitle": "豁免检定",
+    "skillsTitle": "技能检定",
+    "proficientMarker": "（熟练）",
+    "hitPointsLabel": "生命值",
+    "armorClassLabel": "护甲等级",
+    "initiativeLabel": "先攻",
+    "passivePerceptionLabel": "被动感知",
+    "backButton": "返回填卡",
+    "manualAdjustmentMarker": "（手动调整，系统计算为 {{original}}）",
+    "abilityInputLabel": "{{ability}} 最终值",
+    "savingThrowInputLabel": "{{ability}} 豁免",
+    "printButton": "打印"
+  },
+  "calculationSource": {
+    "baseScore": "基础值",
+    "ancestryBonus": "{{name}} 种族加成",
+    "abilityModifier": "{{ability}} 调整值",
+    "proficiencyBonus": "熟练加值",
+    "hitDieMax": "生命骰（d{{die}}，1 级取最大值）",
+    "unarmoredBase": "基础值（无护甲）",
+    "passiveBase": "基础值",
+    "perceptionCheckModifier": "察觉检定调整值"
+  },
+  "contentNames": {
+    "Human": "人类",
+    "Bard": "吟游诗人",
+    "Noble": "贵族"
+  },
+  "skillNames": {
+    "Acrobatics": "特技",
+    "Animal Handling": "驯兽",
+    "Arcana": "奥秘",
+    "Athletics": "运动",
+    "Deception": "欺瞒",
+    "History": "历史",
+    "Insight": "洞悉",
+    "Intimidation": "威吓",
+    "Investigation": "调查",
+    "Medicine": "医药",
+    "Nature": "自然",
+    "Perception": "察觉",
+    "Performance": "表演",
+    "Persuasion": "游说",
+    "Religion": "宗教",
+    "Sleight of Hand": "巧手",
+    "Stealth": "隐匿",
+    "Survival": "生存"
+  }
+}

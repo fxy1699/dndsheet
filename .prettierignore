@@ -1,0 +1,7 @@
+dist
+pnpm-lock.yaml
+
+# 文档有自己的格式约定（见 docs/documentation-guide.md），由 scripts/check-docs.py 校验，
+# 不交给 Prettier 格式化。
+*.md
+docs/

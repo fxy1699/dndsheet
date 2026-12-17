@@ -1,7 +1,7 @@
 # 需求与验收追踪表
 
 状态：维护中
-版本：0.3
+版本：0.6
 基线日期：2026-12-10
 维护角色：需求与验收追踪维护人
 状态确认日期：待定
@@ -24,7 +24,15 @@
 
 ## 需求登记
 
-当前没有进入正式基线的产品需求条目。下一版 PRD 评审确认后，再登记正式需求。
+| 编号 | 简要名称 | 所属阶段 | 完整定义入口 |
+| --- | --- | --- | --- |
+| `REQ-001` | 规则版本：支持 2014/2024，单卡全程同一规则 | `PHASE-01` | [PRD](PRD.md#规则版本-req-001) |
+| `REQ-002` | 起始等级：仅支持 1 级 | `PHASE-01` | [PRD](PRD.md#起始等级-req-002) |
+| `REQ-003` | 角色数据范围：仅首轮验收样例组合 | `PHASE-01` | [PRD](PRD.md#角色数据范围-req-003) |
+| `REQ-004` | 计算范围：覆盖 1 级角色通用计算项并展示依据 | `PHASE-01` | [PRD](PRD.md#计算范围-req-004) |
+| `REQ-005` | 交付格式：通用打印格式 | `PHASE-01` | [PRD](PRD.md#交付格式-req-005) |
+| `REQ-006` | 草稿处理：本地自动保存与恢复 | `PHASE-01` | [PRD](PRD.md#草稿处理-req-006) |
+| `REQ-007` | 房规处理：允许手动覆盖并标记 | `PHASE-01` | [PRD](PRD.md#房规处理-req-007) |
 
 ## 验收登记
 
@@ -32,6 +40,11 @@
 | --- | --- | --- | --- | --- | --- |
 | `AC-007` | 从需求到交付的文档流程可执行 | 已验收 | `PHASE-00` | 项目文档规范 | [Phase 00 验收](development/phase-00-project-foundation.md#验收场景与证据) |
 | `AC-008` | 文档内容可以追踪到唯一事实来源 | 已验收 | `PHASE-00` | 项目文档规范 | [Phase 00 验收](development/phase-00-project-foundation.md#验收场景与证据) |
+| `AC-009` | 用首轮验收样例完成建卡，规则版本/等级/数据范围符合要求 | 已验收 | `PHASE-01` | `REQ-001`、`REQ-002`、`REQ-003` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
+| `AC-010` | 核对环节展示计算依据，计算覆盖通用计算项 | 已验收 | `PHASE-01` | `REQ-004` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
+| `AC-011` | 通过浏览器打印完成交付 | 已验收 | `PHASE-01` | `REQ-005` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
+| `AC-012` | 中途关闭页面后自动恢复未完成草稿 | 已验收 | `PHASE-01` | `REQ-006` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
+| `AC-013` | 手动覆盖计算数值后标记为手动调整 | 已验收 | `PHASE-01` | `REQ-007` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
 
 ## 更新时机
 

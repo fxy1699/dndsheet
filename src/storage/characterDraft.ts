@@ -1,0 +1,54 @@
+import type { CharacterDraft } from '../features/character-creation/types'
+
+// PHASE-01 only keeps one in-progress draft (REQ-006), not a multi-save
+// system, so a single fixed key is enough.
+const STORAGE_KEY = 'dndsheet:character-draft'
+
+export function saveDraft(draft: CharacterDraft): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(draft))
+  } catch (error) {
+    console.error('Failed to save character draft', error)
+  }
+}
+
+export function loadDraft(): CharacterDraft | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) {
+      return null
+    }
+    const parsed: unknown = JSON.parse(raw)
+    if (!isCharacterDraft(parsed)) {
+      return null
+    }
+    // Drafts saved before REQ-007 (house-rule overrides) won't have this
+    // field; treat a missing one as "no overrides yet" instead of rejecting
+    // the whole draft.
+    return { ...parsed, overrides: parsed.overrides ?? {} }
+  } catch (error) {
+    console.error('Failed to load character draft', error)
+    return null
+  }
+}
+
+export function clearDraft(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY)
+  } catch (error) {
+    console.error('Failed to clear character draft', error)
+  }
+}
+
+function isCharacterDraft(value: unknown): value is CharacterDraft {
+  if (typeof value !== 'object' || value === null) {
+    return false
+  }
+  const draft = value as Partial<CharacterDraft>
+  return (
+    (draft.ruleVersion === '2014' || draft.ruleVersion === '2024') &&
+    typeof draft.baseAbilityScores === 'object' &&
+    draft.baseAbilityScores !== null &&
+    Array.isArray(draft.chosenSkills)
+  )
+}

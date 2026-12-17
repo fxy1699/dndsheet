@@ -24,7 +24,7 @@
 
 ## 当前项目阶段
 
-`PHASE-00` 已验收。当前工作重点是 `PHASE-01` 的 PRD 详细评审。PRD 评审完成并形成可执行基线前，不开始首版车卡功能实现。
+`PHASE-00` 已验收。`PHASE-01` 的 PRD 已确认（版本 1.0），`REQ-001`~`REQ-007`、`AC-009`~`AC-013` 已登记到 [`docs/traceability.md`](docs/traceability.md)，详见 [`PHASE-01`](docs/development/phase-01-character-sheet-mvp.md)。当前工作重点是 `PHASE-01` 的任务拆解；开始前需先确认 D&D 规则资料的来源、版本和授权细节（见 `PHASE-01` 的前置条件与阻塞项）。
 
 ## 提交前检查
 
@@ -36,3 +36,7 @@ git diff --check
 ```
 
 文档检查脚本负责结构和一致性校验。需求确认、验收判断和文档状态确认仍由维护角色完成。
+
+## Git 操作确认
+
+任何改变已提交或共享状态的 git/GitHub 操作——`git commit`、`git push`、`git merge`、`gh pr merge`、创建或删除分支、打 tag，以及修改 GitHub 仓库设置（分支保护规则、合并方式、默认分支等）——执行前必须先说明具体要执行的命令或改动，等待用户明确同意后才能执行。不得在未获逐次确认的情况下连续执行多个这类操作。

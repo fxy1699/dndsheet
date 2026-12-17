@@ -1,7 +1,7 @@
 # Git 协作规范
 
 状态：维护中
-版本：0.8
+版本：0.13
 基线日期：2026-12-14
 维护角色：Git 协作规范维护人
 状态确认日期：待定
@@ -37,6 +37,8 @@
 `<topic>` 使用小写英文和连字符，简要描述改动内容，例如 `feature/character-sheet-form`、`fix/ac-calc-rounding`、`docs/phase-01-prd-review`。
 
 修复类分支默认从 `main` 和 `develop` 中较新的提交切出；如果某个修复必须立刻上线且暂时来不及走完整评审，从 `main` 切出后需要同时合回 `main` 和 `develop`，避免遗漏。
+
+GitHub 仓库的默认分支设置为 `develop`（而不是 `main`），因为贡献者发起 Pull Request 时，GitHub 默认把目标定位到仓库的默认分支；默认分支设为 `develop` 可以让日常的 `feature/*`、`fix/*`、`docs/*` 分支默认 PR 到正确的目标，减少手动改目标分支的情况。
 
 ## 发布方式
 
@@ -74,13 +76,27 @@
 
 ## Fork + Pull Request 流程
 
-所有贡献者，包括项目维护者本人，统一使用 fork 流程，不直接在主仓库建分支推送。
+GitHub 不支持把仓库 fork 到仓库所有者自己的同一个账号下，因此"所有人都 fork"在只有一个人、且仓库挂在个人账号下时无法实际执行。按是否有主仓库写权限区分：
+
+- **有主仓库写权限的维护者**：直接在主仓库建 `feature/*`、`fix/*` 或 `docs/*` 分支，不需要 fork。
+- **没有写权限的外部贡献者**：使用 fork 流程。
+
+两者都必须通过 Pull Request 合并，不能直接推送到 `main` 或 `develop`，这一点由[分支保护规则](#分支保护规则)强制执行，不豁免管理员。
+
+维护者流程：
+
+1. 从主仓库的 `develop`（紧急修复场景从 `main`）切出 `feature/*`、`fix/*` 或 `docs/*` 分支。
+2. 开发完成后，向主仓库对应的目标分支（通常是 `develop`）发起 Pull Request。
+3. PR 通过检查和必要的 review 后，合并进主仓库。个人开发阶段可以自行合并；团队协作开始后，补充最少审核人数等要求。
+4. 合并后删除对应的功能分支。
+
+外部贡献者流程：
 
 1. 将主仓库 fork 到自己的账号下。
 2. 在自己的 fork 中，从主仓库的 `develop`（紧急修复场景从 `main`）切出 `feature/*`、`fix/*` 或 `docs/*` 分支。
 3. 开发完成后，从自己 fork 的分支向主仓库对应的目标分支（通常是 `develop`）发起 Pull Request。
-4. PR 通过检查和必要的 review 后，合并进主仓库。个人开发阶段可以自行合并；团队协作开始后，补充最少审核人数等要求。
-5. 合并后删除对应的功能分支，保持 fork 和主仓库的分支列表整洁。
+4. PR 通过检查和必要的 review 后，合并进主仓库。
+5. 合并后删除对应的功能分支，保持 fork 的分支列表整洁。
 
 ### DCO 签名
 
@@ -145,7 +161,7 @@ Pull Request 合并到 `develop` 或 `main` 统一使用 **squash merge**：一�
 | --- | --- | --- |
 | Require a pull request before merging | 开启 | 开启 |
 | Require approvals | 当前 0（个人阶段），团队协作后按需提高 | 当前 0，团队协作后按需提高 |
-| Require status checks to pass before merging | 开启，勾选文档检查工作流和 DCO 检查 | 开启，勾选文档检查工作流和 DCO 检查 |
+| Require status checks to pass before merging | 开启，勾选 `check-docs`、`build`、`dco` | 开启，勾选 `check-docs`、`build`、`dco` |
 | Require branches to be up to date before merging | 开启 | 开启 |
 | Require linear history | 开启（配合只允许 squash merge） | 开启 |
 | Require conversation resolution before merging | 开启 | 开启 |
@@ -164,7 +180,8 @@ Pull Request 合并到 `develop` 或 `main` 统一使用 **squash merge**：一�
 项目目前处于个人开发阶段，以下要求可以从简，团队正式协作后再补充：
 
 - PR 不强制要求指定数量的审核人，作者可以自行合并。
-- CI 检查当前只包含文档检查脚本，代码相关的测试、类型检查和构建验证待进入实现阶段后补充。
+- CI 新增 `build` 检查（`pnpm install`、`pnpm lint`、`pnpm format:check`、`pnpm test`、`pnpm build`），覆盖 oxlint 检查、Prettier 格式检查、Vitest 单元测试和 TypeScript 构建（`strict` 模式）。代码格式化用 Prettier（配置见 `.prettierrc.json`），编辑器基础风格用 `.editorconfig`；两者都不处理 `docs/` 下的 Markdown，文档格式仍由 `scripts/check-docs.py` 校验。
+- 代码标识符和注释统一使用英文；`docs/` 下的文档保持中文。页面上展示给用户的文案属于产品内容，保持中文，统一放进 i18next 的翻译资源文件（`src/i18n/locales/`），不在代码里硬编码，详见 [ADR-0002](../architecture/decisions/0002-frontend-tech-stack.md#amendment)。
 - `main`/`develop` 的分支保护规则已在[分支保护规则](#分支保护规则)中定义，当前只用默认的 0 审核人数，团队协作后提高。
 - 暂不建立 `CODEOWNERS` 文件：个人开发阶段只有一个贡献者，按路径分配审核人没有实际意义。团队组建、出现多人分模块负责时再建立，并在[分支保护规则](#分支保护规则)中补充"Require review from Code Owners"。
 

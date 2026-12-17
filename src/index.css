@@ -1,0 +1,48 @@
+:root {
+  --text: #202020;
+  --bg: #ffffff;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  /* The UI is Chinese (see docs/development/git-workflow.md on display text).
+     'Noto Sans SC' is loaded as a web font (index.html) and listed first on
+     purpose: relying on an OS-installed CJK font (PingFang SC, Microsoft
+     YaHei, ...) looks fine on screen, but Chrome/WebKit's print-to-PDF
+     pipeline has a known bug where those OS fonts fail to embed/subset
+     correctly and the Chinese glyphs silently disappear from the printed
+     sheet (REQ-005). A web font is embedded as a normal font resource
+     instead of resolved via OS font matching, which doesn't hit that bug. */
+  font:
+    16px/1.5 'Noto Sans SC',
+    system-ui,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #e5e5e5;
+    --bg: #16171d;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* REQ-005: delivery is a plain browser print, no generated PDF. Navigation
+   controls (step-switch buttons) aren't part of the delivered sheet. */
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+
+  button {
+    display: none;
+  }
+}

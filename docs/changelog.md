@@ -19,8 +19,38 @@
 
 ## 变更记录
 
+### 2026-12-17
+
+- **产品** `PHASE-01`（首版车卡）正式验收通过：`TASK-001`~`TASK-011` 全部完成，`AC-009`~`AC-013` 全部已验收，验收清单里"检查必填项缺失提示"的已知缺口已补上。`PHASE-01` 文档状态改为"已验收"（版本 1.0），`docs/development/roadmap.md` 同步更新。下一步：评估是否发布一个产品版本，以及规划后续 Phase 方向。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
+- **产品** `PHASE-01` 任务全部完成：`TASK-001`~`TASK-011`，`AC-009`~`AC-013` 全部已验收（`AC-009`/`AC-010`/`AC-012`/`AC-013` 由维护角色在浏览器里按验收步骤实际核对，`AC-011` 另有人工打印预览和导出 PDF 的证据）。`PHASE-01` 状态改为"待验收"，等待维护角色确认 Phase 整体是否可以正式标记为"已验收"；已知缺口：文档规范验收清单里"检查必填项缺失提示"首版没有对应场景，记为后续事项。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)、[需求与验收追踪表](traceability.md) 和 [Roadmap](development/roadmap.md)。
+- **开发** 补上验收清单里"检查必填项缺失提示"的缺口：新增 `src/features/character-creation/validation.ts`，校验六项基础属性值和吟游诗人技能选择（需选满 3 项）；不通过时展示提示文案，"去核对"按钮禁用。顺带修了一个潜在 bug：清空属性值输入框原本会被静默转成 0，现在判定为"缺失"。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
+- **开发** 完成 `TASK-010`（Fan Content Policy 法律声明）：新增 `src/LegalNotice.tsx`，在填卡和核对页面常驻展示"本产品为非官方内容……未经 Wizards of the Coast 认可或赞助"，不随导航按钮一起在打印时隐藏（落实 [ADR-0001](architecture/decisions/0001-dnd-rule-content-sourcing.md)）。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
+
+### 2026-12-16
+
+- **开发** 完成 `TASK-009`（打印交付样式）的代码部分：新增 `@media print` 规则，打印时隐藏导航按钮、去掉宽度限制、避免表格行跨页断开；可编辑输入框打印时换成纯文本复制，避免浏览器打印 `<input>` 实时值不可靠的问题；补充"打印"按钮（落实 `REQ-005`）。人工打印预览检查发现中文在打印/导出 PDF 中完全空白、排版错位的真实缺陷：原因是 Chrome/WebKit 把系统字体打印成 PDF 时经常丢失中文字形，不是字体名单问题（第一次诊断猜错了，没验证就改代码，教训记入 Phase 文档）；改用 Web 字体（Noto Sans SC）并在打印前等待字体加载完成后解决，人工重新检查打印预览和导出的 PDF，中文正常显示、排版整齐，`TASK-009` 和 `AC-011` 均已验收。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
+- **开发** 完成 `TASK-008`（房规手动覆盖与标记）：`CharacterDraft` 新增 `overrides` 字段并随自动保存持久化；核对视图每个数值可手动改写，改动后标记"（手动调整，系统计算为 X）"，不直接覆盖系统计算结果，改回原值自动清除标记（落实 `REQ-007`）。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
+
+### 2026-12-15
+
+- **技术** 补充代码风格约束：TypeScript 开启 `strict` 模式，新增 Prettier（`.prettierrc.json`，不处理 `docs/` 下的 Markdown）和 `.editorconfig`，CI 的 `build` 检查新增 `pnpm format:check`。详见 [Git 协作规范](development/git-workflow.md#当前阶段的简化)。
+- **技术** 明确代码标识符和注释统一用英文，`docs/` 文档保持中文；页面上的用户文案保持中文，引入 i18next + react-i18next 作为国际化基础设施（`src/i18n/`），首版只提供 `zh-CN` 一种语言资源，不扩大 PRD 已确认的范围。详见 [ADR-0002 Amendment](architecture/decisions/0002-frontend-tech-stack.md#amendment)。
+- **开发** 完成 `TASK-007`（核对视图）：新增 `src/features/character-review/`，展示属性值、豁免、技能（标出熟练）、生命值、护甲等级、先攻、被动感知，每项都带计算依据（落实 `REQ-004`）。顺带重构已合并的 `TASK-004` 计算引擎：`CalculationStep` 从拼好的英文字符串改成 `sourceKey`/`sourceParams`，由 UI 层用 i18next 翻译，不再在计算层硬编码英文展示文案。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
+- **开发** 完成 `TASK-006`（本地自动保存与恢复）：新增 `src/storage/characterDraft.ts`，用固定 key 的 `localStorage` 保存一份进行中草稿（落实 `REQ-006`），表单变化时自动写入，页面重新打开时自动恢复；读取时校验数据形状，损坏或非法数据走默认值而不是崩溃。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
+- **开发** 完成 `TASK-005`（填卡表单）：新增 `src/features/character-creation/`，规则版本选择（2024 可见但禁用，标注"待开放"，解决 `REQ-001`/`REQ-003` 在实现层面的矛盾）、等级/种族/职业/背景固定为首版样例、基础属性值输入、吟游诗人技能任选 3 项。页面文案通过 i18next 译成中文。替换 `TASK-001` 的占位页面；测试环境补上 `afterEach(cleanup)`。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
+- **开发** 完成 `TASK-004`（计算引擎）：新增 `src/calculator/`（纯函数），覆盖属性值、属性调整值、熟练加值、豁免检定、技能检定、生命值、护甲等级、先攻、被动感知，每项结果都带计算依据分项（落实 `REQ-004`）；新增 `src/rules/skills.ts`（技能与属性映射表）。测试用首轮验收样例角色验证计算结果和依据。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
+- **开发** 完成 `TASK-003`（首轮验收样例规则数据）：人类种族、吟游诗人 1 级职业数据、贵族背景数据，字段对照 SRD 5.1/2014 PHB 人工核对；贵族背景特性描述改写措辞，不照搬 PHB 原文。新增测试校验每条数据的 `license` 字段和关键字段正确性。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
+- **技术** 调整规则数据目录组织方式：参考同类开源项目做法（Foundry VTT 官方系统只收 SRD 内容、5etools 用字段标注来源），放弃按授权来源分目录（`srd/`/`fan-content/`），改为按内容类型分目录（`ancestries/`/`classes/`/`backgrounds/`），靠每条数据的 `RuleSource` 字段标注授权来源。详见 [ADR-0001 Amendment](architecture/decisions/0001-dnd-rule-content-sourcing.md#amendment)。
+- **开发** 完成 `TASK-002`（规则数据结构设计）：新增 `src/rules/types.ts`，定义 `RuleSource`、`Ancestry`、`CharacterClass`、`Background` 等类型，约定按授权来源分开存放目录（`src/rules/srd/`、`src/rules/fan-content/`），落实 [ADR-0001](architecture/decisions/0001-dnd-rule-content-sourcing.md)。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
+- **开发** 完成 `TASK-001`（项目骨架）：按 [ADR-0002](architecture/decisions/0002-frontend-tech-stack.md) 用 `pnpm create vite` 搭建 Vite + React + TypeScript 项目，样式用 CSS Modules，新增根目录 `README.md`。同时引入 Vitest + React Testing Library 作为测试框架（骨架阶段就需要，不等到后续任务再补）。`PHASE-01` 状态由"待做"更新为"进行中"。CI 新增 `build` 检查（`pnpm install`/`lint`/`test`/`build`），详见 [Git 协作规范](development/git-workflow.md#当前阶段的简化) 和 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
+- **技术** 建立 [ADR-0002](architecture/decisions/0002-frontend-tech-stack.md)：前端技术栈选型为 Vite + React + TypeScript + pnpm + CSS Modules，纯前端无后端，不采用 Next.js（维护者倾向以后单独维护后端，不需要把后端能力并入同一个前端项目）。`PHASE-01` 的任务拆解（`TASK-001`~`TASK-011`）已完成，覆盖项目骨架、规则数据结构、计算引擎、填卡/核对/打印/房规覆盖/法律声明和验收执行。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
+- **技术** 建立 [ADR-0001](architecture/decisions/0001-dnd-rule-content-sourcing.md)：D&D 规则资料来源与授权。调研发现 2014 规则 SRD 5.1 只收录 Acolyte 一个背景，2024 规则 SRD 5.2.1 只收录 Acolyte/Criminal/Sage/Soldier 四个背景，首轮验收样例使用的"贵族"（Noble）背景在两版 SRD 中都不存在。决策：保留"贵族"背景，依据 Wizards of the Coast 的 Fan Content Policy 使用（非商业、免费、标注未经 WotC 认可、许可可随时被收回）。影响：项目只要包含这部分内容就不能整体转为闭源或收费，规则数据需要按授权来源分开管理。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md) 和 [`CONTRIBUTING.md`](../CONTRIBUTING.md#许可证)。
+
 ### 2026-12-14
 
+- **产品** `PHASE-01` 的 PRD 评审结论正式确认（版本 1.0），形成可执行的需求和验收基线：登记 `REQ-001`~`REQ-007`（规则版本、起始等级、角色数据范围、计算范围、交付格式、草稿处理、房规处理）和 `AC-009`~`AC-013` 到[需求与验收追踪表](traceability.md)，建立 [`PHASE-01`](development/phase-01-character-sheet-mvp.md) 文档，并同步 [Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。下一步是 `PHASE-01` 的任务拆解，开始前需先确认 D&D 规则资料的来源、版本和授权细节。
+- **流程** 确认项目代码使用 [GPL-3.0](../LICENSE)（新增 `LICENSE` 文件，使用 FSF 官方文本），D&D SRD 规则内容单独使用 CC BY 4.0（2014 规则 SRD 5.1 和 2024 规则 SRD 5.2 均可采用），两者互相独立。已知影响：当前只要求 DCO、不要求 CLA，接受外部贡献后若要整体转为闭源，需要征得每位贡献者同意。详见 [`CONTRIBUTING.md`](../CONTRIBUTING.md#许可证)。
+- **流程** 明确项目开源许可证的选择依赖 D&D SRD 规则资料授权条款的调研结果，暂不单独确定许可证，避免和规则资料授权要求冲突。调研事项详见 [PRD](PRD.md) 和 [文档规范](documentation-guide.md)，贡献指南说明见 [`CONTRIBUTING.md`](../CONTRIBUTING.md#许可证)。
 - **流程** 建立 [Git 协作规范](development/git-workflow.md)：简化版 Git-flow（`main` + `develop` + 短期 `feature/*`、`fix/*`、`docs/*` 分支，不单独设 release 或 hotfix 分支），所有贡献者统一走 Fork + Pull Request，commit 信息采用 Conventional Commits，合并统一使用 squash merge。个人开发阶段简化审核人数和 CI 要求，团队协作后再补充。详见 [文档规范](documentation-guide.md) 和 [AGENTS.md](../AGENTS.md)。
 - **流程** 建立 [`CONTRIBUTING.md`](../CONTRIBUTING.md) 贡献指南，并在 [Git 协作规范](development/git-workflow.md#dco-签名) 和 PR 模板中要求每个提交带 DCO 签名（`git commit -s`）。项目开源许可证尚未确定，贡献指南中注明确定前提交 PR 视为同意按最终许可证授权。
 - **流程** 明确暂不建立 `CODEOWNERS` 文件，等团队组建、出现多人分模块负责时再建立并补充到分支保护规则。详见 [Git 协作规范](development/git-workflow.md#当前阶段的简化)。
@@ -29,16 +59,16 @@
 - **流程** 明确 [Git 协作规范](development/git-workflow.md#与-prd-版本的关系) 中产品发布版本与 PRD 版本不做数字换算：release notes 需要锁定对应的 `PHASE-NN`、PRD 版本基线和当时已验收通过的 `AC-NNN` 列表作为发布时点的历史快照，PRD 后续修改不影响已发布版本的记录。
 - **流程** 明确 [Git 协作规范](development/git-workflow.md#版本号管理范围) 的版本号管理范围：当前只管理产品发布版本（tag）和各文档自身版本；子仓库/子包版本和存档数据格式版本暂不引入，待项目拆分或数据结构需要迁移时再补充。
 - **流程** 补充 [Git 协作规范](development/git-workflow.md#发布方式) 的 tag 管理规则：版本号使用 SemVer，合并到 `main` 和打 tag 是两个独立动作，由维护角色判断发布时机；tag 使用 annotated 形式并同步整理独立的发布说明，发布说明与 `changelog.md` 分工不同。
-- **产品** 确认首版允许玩家或 DM 手动覆盖自动计算的数值，并要求在卡面上标记为手动调整，与系统计算结果区分。PRD 待评审问题已全部完成讨论，评审结论的正式确认仍需维护角色完成。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#房规处理)。
-- **产品** 确认首版需要本地自动保存和恢复草稿：玩家填卡过程中自动保存到同一浏览器本地，中途关闭后再次打开自动恢复；首版只保留一份进行中的草稿，不做多存档管理。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#草稿处理)。
-- **产品** 确认首版自动计算覆盖 1 级角色通用的所有常见数值项，不局限于首轮验收样例对应的种族、职业、背景组合，为后续扩展预留计算能力；核对环节需要展示关键数值的计算依据，不只展示最终结果。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#计算范围)。
-- **产品** 确认首版角色数据范围只支持首轮验收样例对应的种族、职业、背景组合（人类、吟游诗人、贵族），不开放其他选项。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#角色数据范围)。
-- **产品** 确认首版交付格式使用通用打印格式，由用户在浏览器中直接打印，不由应用生成固定版式的 PDF 文件。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#交付格式)。
+- **产品** 确认首版允许玩家或 DM 手动覆盖自动计算的数值，并要求在卡面上标记为手动调整，与系统计算结果区分。PRD 待评审问题已全部完成讨论，评审结论的正式确认仍需维护角色完成。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#房规处理-req-007)。
+- **产品** 确认首版需要本地自动保存和恢复草稿：玩家填卡过程中自动保存到同一浏览器本地，中途关闭后再次打开自动恢复；首版只保留一份进行中的草稿，不做多存档管理。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#草稿处理-req-006)。
+- **产品** 确认首版自动计算覆盖 1 级角色通用的所有常见数值项，不局限于首轮验收样例对应的种族、职业、背景组合，为后续扩展预留计算能力；核对环节需要展示关键数值的计算依据，不只展示最终结果。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#计算范围-req-004)。
+- **产品** 确认首版角色数据范围只支持首轮验收样例对应的种族、职业、背景组合（人类、吟游诗人、贵族），不开放其他选项。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#角色数据范围-req-003)。
+- **产品** 确认首版交付格式使用通用打印格式，由用户在浏览器中直接打印，不由应用生成固定版式的 PDF 文件。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#交付格式-req-005)。
 
 ### 2026-12-10
 
 - **产品** 确认首轮验收样例为 2014 规则下的 1 级人类吟游诗人，背景为贵族。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#首轮验收样例)。
-- **产品** 确认首版只支持创建 1 级角色，暂不处理升级过程和多等级角色创建。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#起始等级)。
+- **产品** 确认首版只支持创建 1 级角色，暂不处理升级过程和多等级角色创建。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#起始等级-req-002)。
 - **产品** 确认首版支持 2014 和 2024 两种规则版本。用户在创建角色卡时选择规则版本，单张角色卡全程使用同一规则，暂不支持混用。该结论仍属于 PRD 草稿评审内容，尚未形成正式需求基线。详见 [PRD](PRD.md#已确认的评审结论)。
 - **流程** 建立根目录 [`AGENTS.md`](../AGENTS.md) 作为 Agent 协作入口，引用现有文档规范并统一提交前检查命令。详见 [项目文档规范](documentation-guide.md)。
 - **流程** 明确新阶段先形成 PRD 草稿，再建立并确认 Roadmap，随后进行当前 Phase 的 PRD 详细评审。详见 [文档规范](documentation-guide.md) 和 [Roadmap](development/roadmap.md)。

@@ -1,0 +1,28 @@
+.breakdown {
+  opacity: 0.7;
+  font-size: 0.85em;
+}
+
+.manualTag {
+  font-weight: 600;
+  color: var(--accent, #aa3bff);
+  font-size: 0.85em;
+}
+
+.printOnlyValue {
+  display: none;
+}
+
+/* REQ-005: swap the editable input for plain text when printing, since
+   relying on a live <input> rendering its value correctly on paper is not
+   reliable across browsers. */
+@media print {
+  .screenOnlyInput {
+    display: none;
+  }
+
+  .printOnlyValue {
+    display: inline;
+    font-weight: 600;
+  }
+}
