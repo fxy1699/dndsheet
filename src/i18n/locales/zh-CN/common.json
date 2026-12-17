@@ -16,6 +16,9 @@
     "skillsTitle": "技能熟练",
     "skillsGrantedByBackground": "背景授予：{{skills}}",
     "skillsChooseHint": "吟游诗人额外选择 3 项技能（已选 {{count}}/3）",
+    "abilityScoreRequired": "请填写数值",
+    "skillSelectionIncomplete": "还需选择 {{count}} 项技能",
+    "incompleteFormHint": "请先完成必填项再进入核对",
     "reviewButton": "去核对"
   },
   "characterReview": {
