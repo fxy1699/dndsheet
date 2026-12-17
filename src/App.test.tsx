@@ -35,4 +35,12 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: zhCNCommon.characterReview.backButton }))
     expect(screen.getByLabelText('STR')).toBeInTheDocument()
   })
+
+  it('shows the Fan Content Policy legal notice on both the creation and review screens (ADR-0001)', () => {
+    render(<App />)
+    expect(screen.getByText(zhCNCommon.app.legalNotice)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: zhCNCommon.characterCreation.reviewButton }))
+    expect(screen.getByText(zhCNCommon.app.legalNotice)).toBeInTheDocument()
+  })
 })

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { CharacterCreationForm } from './features/character-creation/CharacterCreationForm'
 import { createDefaultDraft } from './features/character-creation/types'
 import { CharacterReview } from './features/character-review/CharacterReview'
+import { LegalNotice } from './LegalNotice'
 import { loadDraft, saveDraft } from './storage/characterDraft'
 
 type Step = 'create' | 'review'
@@ -23,6 +24,7 @@ function App() {
         <button type="button" onClick={() => setStep('create')}>
           {t('characterReview.backButton')}
         </button>
+        <LegalNotice />
       </>
     )
   }
@@ -33,6 +35,7 @@ function App() {
       <button type="button" onClick={() => setStep('review')}>
         {t('characterCreation.reviewButton')}
       </button>
+      <LegalNotice />
     </>
   )
 }

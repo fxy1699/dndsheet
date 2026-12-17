@@ -36,7 +36,7 @@
 | `TASK-007` | 实现核对视图 | 展示关键数值和计算依据，对应 `REQ-004` | 人工测试：核对样例角色的展示内容 | 已完成 |
 | `TASK-008` | 实现房规手动覆盖与标记 | 允许手动修改计算结果并标记为手动调整，对应 `REQ-007`（参考思路：不直接改 `CalculatedValue.total`，而是单独记一条"手动调整量"，展示时把系统计算结果和手动调整分开标注，类似 DaggerHeart-CharacterSheet 的 Manual Final Adjustment 模式，细节到本任务开始时再设计，不是现在的决策） | 人工测试：覆盖后检查标记是否清晰 | 已完成 |
 | `TASK-009` | 实现打印交付样式 | `@media print` 打印样式，空字段处理，对应 `REQ-005` | 浏览器打印预览人工检查版式 | 已完成 |
-| `TASK-010` | 添加 Fan Content Policy 法律声明 | 页面上展示"未经 Wizards of the Coast 认可或赞助"声明，落实 [ADR-0001](../architecture/decisions/0001-dnd-rule-content-sourcing.md) | 人工检查声明位置和文案 | 待做 |
+| `TASK-010` | 添加 Fan Content Policy 法律声明 | 页面上展示"未经 Wizards of the Coast 认可或赞助"声明，落实 [ADR-0001](../architecture/decisions/0001-dnd-rule-content-sourcing.md) | 人工检查声明位置和文案 | 已完成 |
 | `TASK-011` | 执行验收场景并记录证据 | `AC-009`~`AC-013` 的验收结果、证据和日期 | 按 [验收场景与证据](#验收场景与证据) 逐项执行 | 待做 |
 
 ## 验收场景与证据
@@ -110,6 +110,7 @@
 - `TASK-009`：完成打印交付样式的代码部分。全局样式（`src/index.css`）加了 `@media print` 规则：隐藏所有按钮（填卡/核对切换按钮不属于交付内容），设置 `@page` 页边距。核对视图（`CharacterReview.module.css`）打印时去掉最大宽度限制、给表格和表格行加 `break-inside: avoid`，减少打印分页把同一行切断的情况。每个数值的可编辑输入框（`CalculatedValueDisplay.tsx`）打印时隐藏，换成一个纯文本的只读复制（`printOnlyValue`）——这是因为依赖浏览器把 `<input>` 的实时值渲染进打印输出在不同浏览器上不可靠，纯文本节点没有这个风险。状态标记为"待验收"而不是"已完成"：自动化测试只能验证"打印专用文字节点存在且内容正确"这类结构性内容，没法验证真实打印预览的版式效果，`AC-011` 的验收还需要人工在浏览器里实际打印预览检查。核对视图补充了一个"打印"按钮（调用 `window.print()`），原计划只靠用户自己触发浏览器打印功能（`Ctrl/Cmd+P`），实测发现这样找不到入口，不够好用，所以加了显式按钮；按钮本身在打印时也会被全局的"隐藏按钮"规则隐藏，不会出现在打印结果里。
 
 **打印预览人工检查发现真实缺陷并已修复**：第一次人工检查发现中文在打印预览和导出的 PDF 里完全空白（英文、数字正常），且排版错位；网页本身（不打印）中文显示正常，说明问题只出在打印这条渲染路径上。最初判断是字体栈缺中文字体，加了系统中文字体名（`PingFang SC`、`Microsoft YaHei` 等）没有解决问题。进一步确认是 Chrome/WebKit 把系统字体打印成 PDF 时的已知缺陷——系统字体在打印/PDF 导出时经常无法正确内嵌/子集化，中文字形会直接丢失，网页屏幕渲染不走这条路径所以没事。修复方式是改用 Web 字体（`index.html` 引入 Google Fonts 的 Noto Sans SC），不依赖操作系统字体解析，字体会被正常内嵌进打印输出；并且在"打印"按钮里加了 `await document.fonts.ready` 再调用 `window.print()`，避免字体还没加载完就触发打印快照。这次教训记入下方"计划偏差"。
+- `TASK-010`：完成 Fan Content Policy 法律声明。新增 `src/LegalNotice.tsx`，文案"本产品为非官方内容，依据 Wizards of the Coast 的 Fan Content Policy 制作，未经 Wizards of the Coast 认可或赞助。"，在填卡和核对两个页面都常驻展示（`App.tsx` 两个分支各渲染一次）。没有做成按钮或可关闭的提示条，因为法律声明不应该能被用户关掉；也没有排除在打印之外（不像导航按钮那样在 `@media print` 里隐藏），因为打印出来的角色卡本身带着"贵族"背景这条 Fan Content Policy 内容，交付给 DM 的纸面上也需要带着这条声明，不只是网页上有。新增测试验证声明在两个页面都显示。验证：`pnpm build`/`lint`/`format:check`/`test` 均通过（34 个用例）。
 
 ## 计划偏差与延期事项
 
