@@ -21,6 +21,8 @@
 
 ### 2026-12-17
 
+- **产品** 发布 `v0.1.0`：把 `develop` 合并到 `main` 并打 annotated tag，GitHub Release 锁定 `PHASE-00`（`AC-007`、`AC-008`）和 `PHASE-01`（PRD 版本 1.0，`AC-009`~`AC-013`）的验收快照。详见 [GitHub Release](https://github.com/fxy1699/dndsheet/releases/tag/v0.1.0)。
+- **产品** 建立 `PHASE-02` 的 PRD 草稿：在首版固定组合基础上，开放 2014 规则 SRD 范围内的全部 9 个种族和 12 个职业（各限定 SRD 收录的唯一子职业），背景范围不扩大，继续只有 Acolyte 和 Noble。列出待评审问题，其中法术系统（本轮新增 7 个施法职业，`PHASE-01` 完全没有法术机制）是最大的未知项。`docs/development/roadmap.md` 登记 `PHASE-02`（状态"待做"）。详见 [PRD](PRD.md#phase-02-草稿扩大种族职业范围) 和 [Roadmap](development/roadmap.md)。
 - **产品** `PHASE-01`（首版车卡）正式验收通过：`TASK-001`~`TASK-011` 全部完成，`AC-009`~`AC-013` 全部已验收，验收清单里"检查必填项缺失提示"的已知缺口已补上。`PHASE-01` 文档状态改为"已验收"（版本 1.0），`docs/development/roadmap.md` 同步更新。下一步：评估是否发布一个产品版本，以及规划后续 Phase 方向。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
 - **产品** `PHASE-01` 任务全部完成：`TASK-001`~`TASK-011`，`AC-009`~`AC-013` 全部已验收（`AC-009`/`AC-010`/`AC-012`/`AC-013` 由维护角色在浏览器里按验收步骤实际核对，`AC-011` 另有人工打印预览和导出 PDF 的证据）。`PHASE-01` 状态改为"待验收"，等待维护角色确认 Phase 整体是否可以正式标记为"已验收"；已知缺口：文档规范验收清单里"检查必填项缺失提示"首版没有对应场景，记为后续事项。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)、[需求与验收追踪表](traceability.md) 和 [Roadmap](development/roadmap.md)。
 - **开发** 补上验收清单里"检查必填项缺失提示"的缺口：新增 `src/features/character-creation/validation.ts`，校验六项基础属性值和吟游诗人技能选择（需选满 3 项）；不通过时展示提示文案，"去核对"按钮禁用。顺带修了一个潜在 bug：清空属性值输入框原本会被静默转成 0，现在判定为"缺失"。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
