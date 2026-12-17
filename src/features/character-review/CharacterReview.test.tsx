@@ -5,6 +5,7 @@ import { createDefaultDraft, type CharacterDraft } from '../character-creation/t
 import { CharacterReview } from './CharacterReview'
 import zhCNCommon from '../../i18n/locales/zh-CN/common.json'
 import calculatedValueDisplayStyles from './CalculatedValueDisplay.module.css'
+import reviewStyles from './CharacterReview.module.css'
 
 function Harness({ initialDraft }: { initialDraft: CharacterDraft }) {
   const [draft, setDraft] = useState(initialDraft)
@@ -147,6 +148,26 @@ describe('CharacterReview', () => {
       ).not.toBeInTheDocument()
       unmount()
     }
+  })
+
+  it('lays out ability scores, saving throws/skills, combat stats and features in separate zones (REQ-010)', () => {
+    render(<Harness initialDraft={createDefaultDraft()} />)
+
+    const sheet = document.querySelector(`.${reviewStyles.sheet}`)
+    expect(sheet).toBeInTheDocument()
+    const columns = sheet?.querySelectorAll(`.${reviewStyles.column}`) ?? []
+    expect(columns).toHaveLength(4)
+
+    const captions = Array.from(sheet?.querySelectorAll('caption') ?? []).map((c) => c.textContent)
+    expect(captions).toEqual(
+      expect.arrayContaining([
+        zhCNCommon.characterReview.abilityScoresTitle,
+        zhCNCommon.characterReview.savingThrowsTitle,
+        zhCNCommon.characterReview.skillsTitle,
+        zhCNCommon.characterReview.combatStatsTitle,
+        zhCNCommon.characterReview.featuresTitle,
+      ]),
+    )
   })
 
   it('has a visible print button that calls window.print()', () => {

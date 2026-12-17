@@ -55,204 +55,220 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
 
   return (
     <section className={styles.review} aria-label={t('characterReview.title')}>
-      <table className={styles.table}>
-        <caption>{t('characterReview.abilityScoresTitle')}</caption>
-        <tbody>
-          {abilityKeys.map((ability) => {
-            const fieldKey = `ability.${ability}`
-            return (
-              <tr key={ability}>
-                <th>{ability}</th>
+      {/* REQ-010: four zones mirroring the official character sheet's first
+          page layout — ability scores, saving throws & skills, AC/HP/combat
+          stats, and features/proficiencies — instead of one long list. */}
+      <div className={styles.sheet}>
+        <div className={styles.column}>
+          <table className={styles.table}>
+            <caption>{t('characterReview.abilityScoresTitle')}</caption>
+            <tbody>
+              {abilityKeys.map((ability) => {
+                const fieldKey = `ability.${ability}`
+                return (
+                  <tr key={ability}>
+                    <th>{ability}</th>
+                    <td>
+                      <CalculatedValueDisplay
+                        value={sheet.abilityScores[ability]}
+                        label={t('characterReview.abilityInputLabel', { ability })}
+                        override={overrides[fieldKey]}
+                        onOverrideChange={(next) => setOverride(fieldKey, next)}
+                      />
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <div className={styles.column}>
+          <table className={styles.table}>
+            <caption>{t('characterReview.savingThrowsTitle')}</caption>
+            <tbody>
+              {abilityKeys.map((ability) => {
+                const { value, proficient } = sheet.savingThrows[ability]
+                const fieldKey = `savingThrow.${ability}`
+                return (
+                  <tr key={ability}>
+                    <th className={proficient ? styles.proficient : undefined}>
+                      {ability}
+                      {proficient ? t('characterReview.proficientMarker') : null}
+                    </th>
+                    <td>
+                      <CalculatedValueDisplay
+                        value={value}
+                        label={t('characterReview.savingThrowInputLabel', { ability })}
+                        override={overrides[fieldKey]}
+                        onOverrideChange={(next) => setOverride(fieldKey, next)}
+                      />
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+
+          <table className={styles.table}>
+            <caption>{t('characterReview.skillsTitle')}</caption>
+            <tbody>
+              {skillNames.map((skill) => {
+                const { value, proficient } = sheet.skills[skill]
+                const skillLabel = t(`skillNames.${skill}`)
+                const fieldKey = `skill.${skill}`
+                return (
+                  <tr key={skill}>
+                    <th className={proficient ? styles.proficient : undefined}>
+                      {skillLabel}
+                      {proficient ? t('characterReview.proficientMarker') : null}
+                    </th>
+                    <td>
+                      <CalculatedValueDisplay
+                        value={value}
+                        label={skillLabel}
+                        override={overrides[fieldKey]}
+                        onOverrideChange={(next) => setOverride(fieldKey, next)}
+                      />
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <div className={styles.column}>
+          <table className={styles.table}>
+            <caption>{t('characterReview.combatStatsTitle')}</caption>
+            <tbody>
+              <tr>
+                <th>{t('characterReview.armorClassLabel')}</th>
                 <td>
                   <CalculatedValueDisplay
-                    value={sheet.abilityScores[ability]}
-                    label={t('characterReview.abilityInputLabel', { ability })}
-                    override={overrides[fieldKey]}
-                    onOverrideChange={(next) => setOverride(fieldKey, next)}
+                    value={sheet.armorClass}
+                    label={t('characterReview.armorClassLabel')}
+                    override={overrides.armorClass}
+                    onOverrideChange={(next) => setOverride('armorClass', next)}
                   />
                 </td>
               </tr>
-            )
-          })}
-        </tbody>
-      </table>
-
-      <table className={styles.table}>
-        <caption>{t('characterReview.savingThrowsTitle')}</caption>
-        <tbody>
-          {abilityKeys.map((ability) => {
-            const { value, proficient } = sheet.savingThrows[ability]
-            const fieldKey = `savingThrow.${ability}`
-            return (
-              <tr key={ability}>
-                <th className={proficient ? styles.proficient : undefined}>
-                  {ability}
-                  {proficient ? t('characterReview.proficientMarker') : null}
-                </th>
+              <tr>
+                <th>{t('characterReview.initiativeLabel')}</th>
                 <td>
                   <CalculatedValueDisplay
-                    value={value}
-                    label={t('characterReview.savingThrowInputLabel', { ability })}
-                    override={overrides[fieldKey]}
-                    onOverrideChange={(next) => setOverride(fieldKey, next)}
+                    value={sheet.initiative}
+                    label={t('characterReview.initiativeLabel')}
+                    override={overrides.initiative}
+                    onOverrideChange={(next) => setOverride('initiative', next)}
                   />
                 </td>
               </tr>
-            )
-          })}
-        </tbody>
-      </table>
-
-      <table className={styles.table}>
-        <caption>{t('characterReview.skillsTitle')}</caption>
-        <tbody>
-          {skillNames.map((skill) => {
-            const { value, proficient } = sheet.skills[skill]
-            const skillLabel = t(`skillNames.${skill}`)
-            const fieldKey = `skill.${skill}`
-            return (
-              <tr key={skill}>
-                <th className={proficient ? styles.proficient : undefined}>
-                  {skillLabel}
-                  {proficient ? t('characterReview.proficientMarker') : null}
-                </th>
+              <tr>
+                <th>{t('characterReview.speedLabel')}</th>
                 <td>
                   <CalculatedValueDisplay
-                    value={value}
-                    label={skillLabel}
-                    override={overrides[fieldKey]}
-                    onOverrideChange={(next) => setOverride(fieldKey, next)}
+                    value={sheet.speed}
+                    label={t('characterReview.speedLabel')}
+                    override={overrides.speed}
+                    onOverrideChange={(next) => setOverride('speed', next)}
                   />
                 </td>
               </tr>
-            )
-          })}
-        </tbody>
-      </table>
+              <tr>
+                <th>{t('characterReview.hitPointsLabel')}</th>
+                <td>
+                  <CalculatedValueDisplay
+                    value={sheet.hitPoints}
+                    label={t('characterReview.hitPointsLabel')}
+                    override={overrides.hitPoints}
+                    onOverrideChange={(next) => setOverride('hitPoints', next)}
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>{t('characterReview.passivePerceptionLabel')}</th>
+                <td>
+                  <CalculatedValueDisplay
+                    value={sheet.passivePerception}
+                    label={t('characterReview.passivePerceptionLabel')}
+                    override={overrides.passivePerception}
+                    onOverrideChange={(next) => setOverride('passivePerception', next)}
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
 
-      <table className={styles.table}>
-        <tbody>
-          <tr>
-            <th>{t('characterReview.hitPointsLabel')}</th>
-            <td>
-              <CalculatedValueDisplay
-                value={sheet.hitPoints}
-                label={t('characterReview.hitPointsLabel')}
-                override={overrides.hitPoints}
-                onOverrideChange={(next) => setOverride('hitPoints', next)}
-              />
-            </td>
-          </tr>
-          <tr>
-            <th>{t('characterReview.armorClassLabel')}</th>
-            <td>
-              <CalculatedValueDisplay
-                value={sheet.armorClass}
-                label={t('characterReview.armorClassLabel')}
-                override={overrides.armorClass}
-                onOverrideChange={(next) => setOverride('armorClass', next)}
-              />
-            </td>
-          </tr>
-          <tr>
-            <th>{t('characterReview.initiativeLabel')}</th>
-            <td>
-              <CalculatedValueDisplay
-                value={sheet.initiative}
-                label={t('characterReview.initiativeLabel')}
-                override={overrides.initiative}
-                onOverrideChange={(next) => setOverride('initiative', next)}
-              />
-            </td>
-          </tr>
-          <tr>
-            <th>{t('characterReview.passivePerceptionLabel')}</th>
-            <td>
-              <CalculatedValueDisplay
-                value={sheet.passivePerception}
-                label={t('characterReview.passivePerceptionLabel')}
-                override={overrides.passivePerception}
-                onOverrideChange={(next) => setOverride('passivePerception', next)}
-              />
-            </td>
-          </tr>
-          <tr>
-            <th>{t('characterReview.speedLabel')}</th>
-            <td>
-              <CalculatedValueDisplay
-                value={sheet.speed}
-                label={t('characterReview.speedLabel')}
-                override={overrides.speed}
-                onOverrideChange={(next) => setOverride('speed', next)}
-              />
-            </td>
-          </tr>
-        </tbody>
-      </table>
+          {sheet.spellcasting ? (
+            <table className={styles.table}>
+              <caption>{t('characterReview.spellcastingTitle')}</caption>
+              <tbody>
+                <tr>
+                  <th>{t('characterReview.spellcastingAbilityLabel')}</th>
+                  <td>{sheet.spellcasting.ability}</td>
+                </tr>
+                <tr>
+                  <th>{t('characterReview.spellSaveDCLabel')}</th>
+                  <td>
+                    <CalculatedValueDisplay
+                      value={sheet.spellcasting.saveDC}
+                      label={t('characterReview.spellSaveDCLabel')}
+                      override={overrides['spellcasting.saveDC']}
+                      onOverrideChange={(next) => setOverride('spellcasting.saveDC', next)}
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <th>{t('characterReview.spellAttackBonusLabel')}</th>
+                  <td>
+                    <CalculatedValueDisplay
+                      value={sheet.spellcasting.attackBonus}
+                      label={t('characterReview.spellAttackBonusLabel')}
+                      override={overrides['spellcasting.attackBonus']}
+                      onOverrideChange={(next) => setOverride('spellcasting.attackBonus', next)}
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          ) : null}
+        </div>
 
-      {/* REQ-011: non-numeric traits are plain text, not part of the
-          calculation basis above, so they are not editable/overridable. */}
-      <table className={styles.table}>
-        <caption>{t('characterReview.featuresTitle')}</caption>
-        <tbody>
-          <tr>
-            <th>{t('characterReview.ancestryTraitsLabel')}</th>
-            <td>
-              <ul>
-                {sheet.ancestryTraits.length === 0 ? (
-                  <li>{t('characterReview.noTraits')}</li>
-                ) : (
-                  sheet.ancestryTraits.map((trait) => <li key={trait}>{translateTrait(trait)}</li>)
-                )}
-              </ul>
-            </td>
-          </tr>
-          <tr>
-            <th>{t('characterReview.classFeaturesLabel')}</th>
-            <td>
-              <ul>
-                {sheet.classFeatures.map((feature) => (
-                  <li key={feature}>{translateTrait(feature)}</li>
-                ))}
-              </ul>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      {sheet.spellcasting ? (
-        <table className={styles.table}>
-          <caption>{t('characterReview.spellcastingTitle')}</caption>
-          <tbody>
-            <tr>
-              <th>{t('characterReview.spellcastingAbilityLabel')}</th>
-              <td>{sheet.spellcasting.ability}</td>
-            </tr>
-            <tr>
-              <th>{t('characterReview.spellSaveDCLabel')}</th>
-              <td>
-                <CalculatedValueDisplay
-                  value={sheet.spellcasting.saveDC}
-                  label={t('characterReview.spellSaveDCLabel')}
-                  override={overrides['spellcasting.saveDC']}
-                  onOverrideChange={(next) => setOverride('spellcasting.saveDC', next)}
-                />
-              </td>
-            </tr>
-            <tr>
-              <th>{t('characterReview.spellAttackBonusLabel')}</th>
-              <td>
-                <CalculatedValueDisplay
-                  value={sheet.spellcasting.attackBonus}
-                  label={t('characterReview.spellAttackBonusLabel')}
-                  override={overrides['spellcasting.attackBonus']}
-                  onOverrideChange={(next) => setOverride('spellcasting.attackBonus', next)}
-                />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      ) : null}
+        <div className={styles.column}>
+          {/* REQ-011: non-numeric traits are plain text, not part of the
+              calculation basis above, so they are not editable/overridable. */}
+          <table className={styles.table}>
+            <caption>{t('characterReview.featuresTitle')}</caption>
+            <tbody>
+              <tr>
+                <th>{t('characterReview.ancestryTraitsLabel')}</th>
+                <td>
+                  <ul>
+                    {sheet.ancestryTraits.length === 0 ? (
+                      <li>{t('characterReview.noTraits')}</li>
+                    ) : (
+                      sheet.ancestryTraits.map((trait) => (
+                        <li key={trait}>{translateTrait(trait)}</li>
+                      ))
+                    )}
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <th>{t('characterReview.classFeaturesLabel')}</th>
+                <td>
+                  <ul>
+                    {sheet.classFeatures.map((feature) => (
+                      <li key={feature}>{translateTrait(feature)}</li>
+                    ))}
+                  </ul>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       <button type="button" onClick={() => void printWhenFontsReady()}>
         {t('characterReview.printButton')}

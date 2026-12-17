@@ -32,6 +32,7 @@
     "initiativeLabel": "先攻",
     "passivePerceptionLabel": "被动感知",
     "speedLabel": "速度",
+    "combatStatsTitle": "AC / 生命值 / 先攻",
     "featuresTitle": "种族与职业特性",
     "ancestryTraitsLabel": "种族特性",
     "classFeaturesLabel": "职业特性",
