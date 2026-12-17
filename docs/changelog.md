@@ -1,7 +1,7 @@
 # 文档与项目变更记录
 
 状态：维护中
-版本：0.5
+版本：0.6
 基线日期：2026-12-10
 维护角色：变更记录维护人
 状态确认日期：待定
@@ -21,6 +21,7 @@
 
 ### 2026-12-17
 
+- **技术** 修复 `develop`→`main` 发布合并的历史冲突问题：`v0.1.0` 发布时用 squash merge 把 `develop` 的历史压成了 `main` 上的一个提交，导致两条分支的祖先关系断开；`v0.2.0` 发布时再次合并 `develop` 触发了 18+ 个文件的虚假 add/add 冲突。处理方式：关闭 `main` 分支的"线性历史"限制、开启仓库级"允许 merge commit"，发布 PR 改用普通 merge commit 保留祖先关系（`develop` 自身的分支保护规则未改动）；用一次性的 `release/v0.2.0` 分支解决冲突，验证合并后的文件树和 `develop` 实际内容逐字节一致。第一次合并（PR #35）实际落地的还是单亲提交——仓库设置开放了 merge commit 选项后，网页合并按钮默认选中的仍是 squash，没有达到保留祖先关系的目的；发现后又提交了一个内容无变化、只接血缘关系的 merge commit（PR #36，合并时在命令行显式指定 `--merge` 而不是用网页按钮），确认 `develop` 当前提交已经成为 `main` 的祖先。更新 [`docs/development/git-workflow.md`](development/git-workflow.md) 的合并策略：feature/fix/docs 分支合并进 `develop` 继续用 squash merge，`develop` 合并进 `main` 的发布 PR 改用普通 merge commit，且要在命令行里明确选择合并方式，不依赖网页按钮的默认选项。此后的发布不再需要这个一次性分支。
 - **产品** `PHASE-02`（扩大种族/职业范围）正式验收通过：`TASK-012`~`TASK-019` 全部完成，`AC-014`~`AC-017` 全部已验收。`PHASE-02` 文档状态改为"已验收"（版本 1.0），`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。下一步：规划后续 Phase 方向（完整法术机制、等级范围等待评审问题）。详见 [Phase 02](development/phase-02-expand-race-class.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
 - **产品** 完成 `TASK-019`（执行验收场景并记录证据）：用 3 个代表性样例（龙裔+术士+贵族、精灵+游侠+信徒、半身人+法师+贵族）在浏览器里实际走完建卡→核对→打印流程，`AC-014`~`AC-017` 全部"已验收"。`PHASE-02` 的 `TASK-012`~`TASK-019` 全部完成，Phase 状态改为"待验收"，等待维护角色确认是否正式标记为"已验收"。详见 [Phase 02 验收场景和验证方法](development/phase-02-expand-race-class.md#验收场景和验证方法)。
 - **开发** 人工核对 `TASK-017` 版式后发现并修复两处真实缺陷：（1）打印预览/导出 PDF 时技能检定表格整段跳到第 2 页、其余栏在第 1 页留出大片空白——CSS Grid 在打印分页时的已知缺陷，修复为打印时把分区容器降级成普通块级流式布局，屏幕核对仍保留网格分区；（2）核对页面（屏幕）"属性值"栏和"豁免检定"栏文字互相穿插——表格默认按内容自然宽度分配列宽，数值输入框+计算依据文字超出了窄列的网格轨道宽度导致横向溢出，修复为给表格加 `table-layout: fixed` 并给输入框限定固定宽度。两轮都是先经人工核对发现问题、确认修复后才算完成，延续 `PHASE-01` `TASK-009`"没有人工验证就不能认为'修好了'"的教训。`TASK-017` 状态改为"已完成"。详见 [Phase 02 实际交付](development/phase-02-expand-race-class.md#实际交付)。
