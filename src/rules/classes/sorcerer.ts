@@ -24,4 +24,5 @@ export const sorcerer: CharacterClass = {
     'Dragon Ancestor (from Draconic Bloodline)',
     'Draconic Resilience (from Draconic Bloodline)',
   ],
+  spellcastingAbility: 'CHA',
 }

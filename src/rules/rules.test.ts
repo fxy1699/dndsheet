@@ -154,6 +154,34 @@ describe('PHASE-02 class data (REQ-008)', () => {
   })
 })
 
+describe('PHASE-02 spellcasting flag (REQ-009)', () => {
+  it('only classes with Spellcasting/Pact Magic at level 1 carry a spellcastingAbility', () => {
+    const level1Casters = [bard, cleric, druid, sorcerer, warlock, wizard]
+    const level1NonCasters = [barbarian, fighter, monk, paladin, ranger, rogue]
+
+    for (const item of level1Casters) {
+      expect(item.spellcastingAbility).toBeDefined()
+    }
+    for (const item of level1NonCasters) {
+      expect(item.spellcastingAbility).toBeUndefined()
+    }
+  })
+
+  it('paladin and ranger have no spellcastingAbility because Spellcasting is a 2nd-level feature in the 2014 rules', () => {
+    expect(paladin.spellcastingAbility).toBeUndefined()
+    expect(ranger.spellcastingAbility).toBeUndefined()
+  })
+
+  it('each caster uses the SRD 5.1 spellcasting ability for its class', () => {
+    expect(bard.spellcastingAbility).toBe('CHA')
+    expect(cleric.spellcastingAbility).toBe('WIS')
+    expect(druid.spellcastingAbility).toBe('WIS')
+    expect(sorcerer.spellcastingAbility).toBe('CHA')
+    expect(warlock.spellcastingAbility).toBe('CHA')
+    expect(wizard.spellcastingAbility).toBe('INT')
+  })
+})
+
 describe('first acceptance sample data (human bard noble, level 1)', () => {
   it('human grants +1 to all six ability scores', () => {
     const total = Object.values(human.abilityScoreIncrease).reduce((sum, n) => sum + n, 0)

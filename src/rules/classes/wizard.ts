@@ -18,4 +18,5 @@ export const wizard: CharacterClass = {
     options: ['Arcana', 'History', 'Insight', 'Investigation', 'Medicine', 'Religion'],
   },
   level1Features: ['Spellcasting', 'Arcane Recovery'],
+  spellcastingAbility: 'INT',
 }

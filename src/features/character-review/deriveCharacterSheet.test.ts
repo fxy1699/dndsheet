@@ -48,4 +48,26 @@ describe('deriveCharacterSheet', () => {
     expect(sheet.skills.Persuasion.proficient).toBe(false)
     expect(sheet.skills.Arcana.proficient).toBe(true) // chosen by the player
   })
+
+  it('reports the spellcasting flag and its derived values for a caster (REQ-009)', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      classId: 'wizard',
+      baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 16, WIS: 10, CHA: 10 },
+    }
+
+    const sheet = deriveCharacterSheet(draft)
+
+    expect(sheet.spellcasting).not.toBeNull()
+    expect(sheet.spellcasting?.ability).toBe('INT')
+    expect(sheet.spellcasting?.saveDC.total).toBe(13) // 8 + 2 proficiency + 3 INT modifier
+    expect(sheet.spellcasting?.attackBonus.total).toBe(5) // 2 proficiency + 3 INT modifier
+  })
+
+  it('reports no spellcasting for a non-caster, and for paladin/ranger at level 1 (REQ-009)', () => {
+    for (const classId of ['fighter', 'paladin', 'ranger']) {
+      const sheet = deriveCharacterSheet({ ...createDefaultDraft(), classId })
+      expect(sheet.spellcasting).toBeNull()
+    }
+  })
 })

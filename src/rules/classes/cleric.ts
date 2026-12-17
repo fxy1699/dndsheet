@@ -23,4 +23,5 @@ export const cleric: CharacterClass = {
     'Bonus Proficiency (heavy armor, from Life Domain)',
     'Disciple of Life (from Life Domain)',
   ],
+  spellcastingAbility: 'WIS',
 }
