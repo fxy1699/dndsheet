@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { bard, human, noble } from '../../rules'
 import styles from './CharacterCreationForm.module.css'
 import { ABILITY_KEYS, type CharacterDraft } from './types'
+import { validateDraft } from './validation'
 
 interface CharacterCreationFormProps {
   value: CharacterDraft
@@ -13,8 +14,12 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
   const chosenSkillOptions = bard.skillChoices.options.filter(
     (skill) => !noble.skillProficiencies.includes(skill),
   )
+  const validation = validateDraft(value)
 
-  function setAbilityScore(key: (typeof ABILITY_KEYS)[number], score: number) {
+  function setAbilityScore(key: (typeof ABILITY_KEYS)[number], rawValue: string) {
+    // An empty field is a missing required value (NaN), not 0 — clearing the
+    // input must not silently turn into a valid-looking score.
+    const score = rawValue === '' ? NaN : Number(rawValue)
     onChange({
       ...value,
       baseAbilityScores: { ...value.baseAbilityScores, [key]: score },
@@ -69,17 +74,26 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
       <fieldset className={styles.field}>
         <legend>{t('characterCreation.abilityScoresTitle')}</legend>
         <div className={styles.abilityGrid}>
-          {ABILITY_KEYS.map((key) => (
-            <label key={key}>
-              {key}
-              <input
-                className={styles.abilityInput}
-                type="number"
-                value={value.baseAbilityScores[key]}
-                onChange={(event) => setAbilityScore(key, Number(event.target.value))}
-              />
-            </label>
-          ))}
+          {ABILITY_KEYS.map((key) => {
+            const score = value.baseAbilityScores[key]
+            const isMissing = validation.missingAbilityScores.includes(key)
+            return (
+              <label key={key}>
+                {key}
+                <input
+                  className={styles.abilityInput}
+                  type="number"
+                  value={Number.isNaN(score) ? '' : score}
+                  onChange={(event) => setAbilityScore(key, event.target.value)}
+                />
+                {isMissing ? (
+                  <span className={styles.fieldError}>
+                    {t('characterCreation.abilityScoreRequired')}
+                  </span>
+                ) : null}
+              </label>
+            )
+          })}
         </div>
       </fieldset>
 
@@ -91,6 +105,13 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
           })}
         </p>
         <p>{t('characterCreation.skillsChooseHint', { count: value.chosenSkills.length })}</p>
+        {validation.missingSkillCount > 0 ? (
+          <p className={styles.fieldError}>
+            {t('characterCreation.skillSelectionIncomplete', {
+              count: validation.missingSkillCount,
+            })}
+          </p>
+        ) : null}
         <div className={styles.skillList}>
           {chosenSkillOptions.map((skill) => {
             const checked = value.chosenSkills.includes(skill)
