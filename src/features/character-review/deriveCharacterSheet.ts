@@ -7,6 +7,7 @@ import {
   calculateProficiencyBonus,
   calculateSavingThrow,
   calculateSkillCheck,
+  calculateSpeed,
   type CalculatedValue,
 } from '../../calculator'
 import { ANCESTRY_BY_ID, BACKGROUND_BY_ID, CLASS_BY_ID, bard, human, noble } from '../../rules'
@@ -30,6 +31,13 @@ export interface CharacterSheetCalculations {
   armorClass: CalculatedValue
   initiative: CalculatedValue
   passivePerception: CalculatedValue
+  speed: CalculatedValue
+  /**
+   * Non-numeric ancestry/class traits (REQ-011): plain descriptive text, not
+   * part of the calculation basis above. Shown as-is in a features section.
+   */
+  ancestryTraits: string[]
+  classFeatures: string[]
 }
 
 export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalculations {
@@ -79,5 +87,8 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
     armorClass: calculateArmorClass(finalScores.DEX),
     initiative: calculateInitiative(finalScores.DEX),
     passivePerception: calculatePassivePerception(skills.Perception.value),
+    speed: calculateSpeed(ancestry.speed),
+    ancestryTraits: ancestry.traits,
+    classFeatures: characterClass.level1Features,
   }
 }

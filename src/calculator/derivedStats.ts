@@ -41,3 +41,10 @@ export function calculatePassivePerception(perceptionCheck: CalculatedValue): Ca
     { sourceKey: 'perceptionCheckModifier', value: perceptionCheck.total },
   ])
 }
+
+// Speed is a flat per-ancestry value (REQ-011: numeric ancestry traits feed
+// the calculation basis); PHASE-02 has no speed-altering equipment or
+// conditions yet, so the ancestry's base speed is the only step.
+export function calculateSpeed(ancestrySpeed: number): CalculatedValue {
+  return sumSteps([{ sourceKey: 'ancestrySpeed', value: ancestrySpeed }])
+}

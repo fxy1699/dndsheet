@@ -7,5 +7,6 @@ export {
   calculateArmorClass,
   calculateInitiative,
   calculatePassivePerception,
+  calculateSpeed,
 } from './derivedStats'
 export type { CalculatedValue, CalculationStep } from './types'
