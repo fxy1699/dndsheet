@@ -1,3 +1,10 @@
+/* Bounded so the input's intrinsic width doesn't force a narrow table
+   column (e.g. the ability score table) wider than its grid track, which
+   made the table overflow into the next column instead of wrapping. */
+.screenOnlyInput {
+  width: 4rem;
+}
+
 .breakdown {
   opacity: 0.7;
   font-size: 0.85em;
