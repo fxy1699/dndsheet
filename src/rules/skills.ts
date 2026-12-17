@@ -23,3 +23,5 @@ export const SKILL_ABILITY: Record<string, AbilityKey> = {
   Stealth: 'DEX',
   Survival: 'WIS',
 }
+
+export const ALL_SKILLS = Object.keys(SKILL_ABILITY)
