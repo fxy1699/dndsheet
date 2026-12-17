@@ -1,5 +1,13 @@
 import { useTranslation } from 'react-i18next'
-import { bard, human, noble } from '../../rules'
+import {
+  ANCESTRIES,
+  BACKGROUNDS,
+  BACKGROUND_BY_ID,
+  CLASSES,
+  CLASS_BY_ID,
+  bard,
+  noble,
+} from '../../rules'
 import styles from './CharacterCreationForm.module.css'
 import { ABILITY_KEYS, type CharacterDraft } from './types'
 import { validateDraft } from './validation'
@@ -11,8 +19,10 @@ interface CharacterCreationFormProps {
 
 export function CharacterCreationForm({ value, onChange }: CharacterCreationFormProps) {
   const { t } = useTranslation()
-  const chosenSkillOptions = bard.skillChoices.options.filter(
-    (skill) => !noble.skillProficiencies.includes(skill),
+  const selectedClass = CLASS_BY_ID[value.classId] ?? bard
+  const selectedBackground = BACKGROUND_BY_ID[value.backgroundId] ?? noble
+  const chosenSkillOptions = selectedClass.skillChoices.options.filter(
+    (skill) => !selectedBackground.skillProficiencies.includes(skill),
   )
   const validation = validateDraft(value)
 
@@ -26,13 +36,28 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
     })
   }
 
+  function setAncestry(ancestryId: string) {
+    onChange({ ...value, ancestryId })
+  }
+
+  function setCharacterClass(classId: string) {
+    // The previous skill selection may no longer fit the new class's
+    // skillChoices (different count, different options), so it resets
+    // rather than carrying over a now-invalid partial selection.
+    onChange({ ...value, classId, chosenSkills: [] })
+  }
+
+  function setBackground(backgroundId: string) {
+    onChange({ ...value, backgroundId, chosenSkills: [] })
+  }
+
   function toggleSkill(skill: string) {
     const isChosen = value.chosenSkills.includes(skill)
     if (isChosen) {
       onChange({ ...value, chosenSkills: value.chosenSkills.filter((s) => s !== skill) })
       return
     }
-    if (value.chosenSkills.length >= bard.skillChoices.count) {
+    if (value.chosenSkills.length >= selectedClass.skillChoices.count) {
       return
     }
     onChange({ ...value, chosenSkills: [...value.chosenSkills, skill] })
@@ -59,16 +84,46 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
         <span className={styles.fixedValue}>1</span>
       </div>
       <div className={styles.field}>
-        <span>{t('characterCreation.ancestryLabel')}</span>
-        <span className={styles.fixedValue}>{t(`contentNames.${human.name}`)}</span>
+        <label htmlFor="ancestry">{t('characterCreation.ancestryLabel')}</label>
+        <select
+          id="ancestry"
+          value={value.ancestryId}
+          onChange={(event) => setAncestry(event.target.value)}
+        >
+          {ANCESTRIES.map((ancestry) => (
+            <option key={ancestry.id} value={ancestry.id}>
+              {t(`contentNames.${ancestry.name}`)}
+            </option>
+          ))}
+        </select>
       </div>
       <div className={styles.field}>
-        <span>{t('characterCreation.classLabel')}</span>
-        <span className={styles.fixedValue}>{t(`contentNames.${bard.name}`)}</span>
+        <label htmlFor="class">{t('characterCreation.classLabel')}</label>
+        <select
+          id="class"
+          value={value.classId}
+          onChange={(event) => setCharacterClass(event.target.value)}
+        >
+          {CLASSES.map((characterClass) => (
+            <option key={characterClass.id} value={characterClass.id}>
+              {t(`contentNames.${characterClass.name}`)}
+            </option>
+          ))}
+        </select>
       </div>
       <div className={styles.field}>
-        <span>{t('characterCreation.backgroundLabel')}</span>
-        <span className={styles.fixedValue}>{t(`contentNames.${noble.name}`)}</span>
+        <label htmlFor="background">{t('characterCreation.backgroundLabel')}</label>
+        <select
+          id="background"
+          value={value.backgroundId}
+          onChange={(event) => setBackground(event.target.value)}
+        >
+          {BACKGROUNDS.map((background) => (
+            <option key={background.id} value={background.id}>
+              {t(`contentNames.${background.name}`)}
+            </option>
+          ))}
+        </select>
       </div>
 
       <fieldset className={styles.field}>
@@ -101,10 +156,18 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
         <legend>{t('characterCreation.skillsTitle')}</legend>
         <p>
           {t('characterCreation.skillsGrantedByBackground', {
-            skills: noble.skillProficiencies.map((skill) => t(`skillNames.${skill}`)).join('、'),
+            skills: selectedBackground.skillProficiencies
+              .map((skill) => t(`skillNames.${skill}`))
+              .join('、'),
           })}
         </p>
-        <p>{t('characterCreation.skillsChooseHint', { count: value.chosenSkills.length })}</p>
+        <p>
+          {t('characterCreation.skillsChooseHint', {
+            className: t(`contentNames.${selectedClass.name}`),
+            total: selectedClass.skillChoices.count,
+            count: value.chosenSkills.length,
+          })}
+        </p>
         {validation.missingSkillCount > 0 ? (
           <p className={styles.fieldError}>
             {t('characterCreation.skillSelectionIncomplete', {
@@ -115,7 +178,8 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
         <div className={styles.skillList}>
           {chosenSkillOptions.map((skill) => {
             const checked = value.chosenSkills.includes(skill)
-            const disabled = !checked && value.chosenSkills.length >= bard.skillChoices.count
+            const disabled =
+              !checked && value.chosenSkills.length >= selectedClass.skillChoices.count
             return (
               <label key={skill}>
                 <input

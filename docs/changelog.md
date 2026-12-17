@@ -21,6 +21,7 @@
 
 ### 2026-12-17
 
+- **开发** 完成 `TASK-014`（扩展填卡表单支持种族/职业选择）：种族、职业、背景从固定文字展示改为 `<select>` 下拉选择，覆盖全部 9 种族/12 职业，对应 `REQ-008`、`REQ-010`。实施前发现一个遗留的文档-代码不一致：PRD 和 `ADR-0001` 都假设 Acolyte 背景数据已经存在，但 `PHASE-01` 实际只实现了 Noble，Acolyte 从未真正写过数据文件；顺带补上 `src/rules/backgrounds/acolyte.ts`（SRD 5.1，`CC-BY-4.0`），不算需求变化。`CharacterDraft` 新增 `ancestryId`/`classId`/`backgroundId` 字段并处理旧版本存档的兼容默认值。详见 [Phase 02 实际交付](development/phase-02-expand-race-class.md#实际交付)和[计划偏差](development/phase-02-expand-race-class.md#计划偏差与延期事项)。
 - **开发** 完成 `TASK-013`（整理新增职业规则数据）：新增野蛮人、牧师、德鲁伊、战士、武僧、圣骑士、游侠、盗贼、术士、邪术师、法师 11 个职业数据（`src/rules/classes/`），对应 `REQ-008`。发现一个规则细节：2014 规则里大多数职业的子职业要到 2~3 级才选择，只有牧师、术士、邪术师在 1 级就选定子职业；因此 `REQ-008` 列出的"唯一子职业"在 1 级角色卡上只对这三个职业可见，其余职业的子职业效果本来就不会在 1 级出现，不算需求冲突，详见 [Phase 02 计划偏差](development/phase-02-expand-race-class.md#计划偏差与延期事项)。详见 [Phase 02](development/phase-02-expand-race-class.md)。
 - **开发** 完成 `TASK-012`（整理新增种族规则数据）：新增龙裔、矮人（山地矮人）、精灵（高等精灵）、侏儒（石巧侏儒）、半精灵、半兽人、半身人（轻足半身人）、提夫林 8 个种族数据（`src/rules/ancestries/`），对应 `REQ-008`。发现一个数据模型缺口：半精灵"任选两项属性各 +1"和"任选两项技能熟练"是玩家选择项，当前数据模型无法表达，暂时只记保底加值，选择类加成留给玩家通过房规手动覆盖功能自行计入，详见 [Phase 02 已知缺陷与后续工作](development/phase-02-expand-race-class.md#已知缺陷与后续工作)。`PHASE-02` 状态改为"进行中"。详见 [Phase 02](development/phase-02-expand-race-class.md)。
 - **产品** 建立 `PHASE-02` 文档（[Phase 02](development/phase-02-expand-race-class.md)），拆解 `TASK-012`~`TASK-019`：整理新增种族/职业规则数据、扩展填卡表单和计算引擎、实现施法标记、重做核对/交付页面版式、确定代表性验收样例、执行 `AC-014`~`AC-017` 验收。`docs/development/timeline.md`、`roadmap.md` 同步链接到新文档。

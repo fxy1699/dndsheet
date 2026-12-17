@@ -22,10 +22,16 @@ export function loadDraft(): CharacterDraft | null {
     if (!isCharacterDraft(parsed)) {
       return null
     }
-    // Drafts saved before REQ-007 (house-rule overrides) won't have this
-    // field; treat a missing one as "no overrides yet" instead of rejecting
-    // the whole draft.
-    return { ...parsed, overrides: parsed.overrides ?? {} }
+    // Drafts saved before REQ-007 (house-rule overrides) or REQ-008
+    // (selectable ancestry/class) won't have these fields; default them to
+    // the PHASE-01 fixed combination instead of rejecting the whole draft.
+    return {
+      ...parsed,
+      overrides: parsed.overrides ?? {},
+      ancestryId: parsed.ancestryId ?? 'human',
+      classId: parsed.classId ?? 'bard',
+      backgroundId: parsed.backgroundId ?? 'noble',
+    }
   } catch (error) {
     console.error('Failed to load character draft', error)
     return null
