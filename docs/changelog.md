@@ -21,6 +21,7 @@
 
 ### 2026-12-17
 
+- **产品** `PHASE-01` 任务全部完成：`TASK-001`~`TASK-011`，`AC-009`~`AC-013` 全部已验收（`AC-009`/`AC-010`/`AC-012`/`AC-013` 由维护角色在浏览器里按验收步骤实际核对，`AC-011` 另有人工打印预览和导出 PDF 的证据）。`PHASE-01` 状态改为"待验收"，等待维护角色确认 Phase 整体是否可以正式标记为"已验收"；已知缺口：文档规范验收清单里"检查必填项缺失提示"首版没有对应场景，记为后续事项。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)、[需求与验收追踪表](traceability.md) 和 [Roadmap](development/roadmap.md)。
 - **开发** 完成 `TASK-010`（Fan Content Policy 法律声明）：新增 `src/LegalNotice.tsx`，在填卡和核对页面常驻展示"本产品为非官方内容……未经 Wizards of the Coast 认可或赞助"，不随导航按钮一起在打印时隐藏（落实 [ADR-0001](architecture/decisions/0001-dnd-rule-content-sourcing.md)）。详见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)。
 
 ### 2026-12-16
