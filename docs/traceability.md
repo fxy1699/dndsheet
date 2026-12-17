@@ -1,7 +1,7 @@
 # 需求与验收追踪表
 
 状态：维护中
-版本：0.5
+版本：0.6
 基线日期：2026-12-10
 维护角色：需求与验收追踪维护人
 状态确认日期：待定
@@ -40,11 +40,11 @@
 | --- | --- | --- | --- | --- | --- |
 | `AC-007` | 从需求到交付的文档流程可执行 | 已验收 | `PHASE-00` | 项目文档规范 | [Phase 00 验收](development/phase-00-project-foundation.md#验收场景与证据) |
 | `AC-008` | 文档内容可以追踪到唯一事实来源 | 已验收 | `PHASE-00` | 项目文档规范 | [Phase 00 验收](development/phase-00-project-foundation.md#验收场景与证据) |
-| `AC-009` | 用首轮验收样例完成建卡，规则版本/等级/数据范围符合要求 | 待验收 | `PHASE-01` | `REQ-001`、`REQ-002`、`REQ-003` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
-| `AC-010` | 核对环节展示计算依据，计算覆盖通用计算项 | 待验收 | `PHASE-01` | `REQ-004` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
+| `AC-009` | 用首轮验收样例完成建卡，规则版本/等级/数据范围符合要求 | 已验收 | `PHASE-01` | `REQ-001`、`REQ-002`、`REQ-003` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
+| `AC-010` | 核对环节展示计算依据，计算覆盖通用计算项 | 已验收 | `PHASE-01` | `REQ-004` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
 | `AC-011` | 通过浏览器打印完成交付 | 已验收 | `PHASE-01` | `REQ-005` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
-| `AC-012` | 中途关闭页面后自动恢复未完成草稿 | 待验收 | `PHASE-01` | `REQ-006` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
-| `AC-013` | 手动覆盖计算数值后标记为手动调整 | 待验收 | `PHASE-01` | `REQ-007` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
+| `AC-012` | 中途关闭页面后自动恢复未完成草稿 | 已验收 | `PHASE-01` | `REQ-006` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
+| `AC-013` | 手动覆盖计算数值后标记为手动调整 | 已验收 | `PHASE-01` | `REQ-007` | [Phase 01 验收](development/phase-01-character-sheet-mvp.md#验收场景与证据) |
 
 ## 更新时机
 
