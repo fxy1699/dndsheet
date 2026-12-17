@@ -23,4 +23,29 @@ describe('deriveCharacterSheet', () => {
     expect(sheet.initiative.total).toBe(2)
     expect(sheet.passivePerception.total).toBe(9)
   })
+
+  it('uses the selected ancestry/class/background instead of the PHASE-01 fixed combination (REQ-008)', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      ancestryId: 'dragonborn',
+      classId: 'wizard',
+      backgroundId: 'acolyte',
+      baseAbilityScores: { STR: 14, DEX: 10, CON: 12, INT: 15, WIS: 10, CHA: 8 },
+      chosenSkills: ['Arcana', 'History'],
+    }
+
+    const sheet = deriveCharacterSheet(draft)
+
+    // dragonborn: +2 STR
+    expect(sheet.abilityScores.STR.total).toBe(16)
+    // wizard hit die is d6, not bard's d8
+    expect(sheet.hitPoints.total).toBe(7)
+    // wizard saves are INT/WIS, not bard's DEX/CHA
+    expect(sheet.savingThrows.INT.proficient).toBe(true)
+    expect(sheet.savingThrows.CHA.proficient).toBe(false)
+    // acolyte grants Insight/Religion, not noble's History/Persuasion
+    expect(sheet.skills.Religion.proficient).toBe(true)
+    expect(sheet.skills.Persuasion.proficient).toBe(false)
+    expect(sheet.skills.Arcana.proficient).toBe(true) // chosen by the player
+  })
 })

@@ -9,7 +9,7 @@ import {
   calculateSkillCheck,
   type CalculatedValue,
 } from '../../calculator'
-import { bard, human, noble } from '../../rules'
+import { ANCESTRY_BY_ID, BACKGROUND_BY_ID, CLASS_BY_ID, bard, human, noble } from '../../rules'
 import { SKILL_ABILITY } from '../../rules/skills'
 import type { AbilityKey } from '../../rules/types'
 import type { CharacterDraft } from '../character-creation/types'
@@ -33,12 +33,15 @@ export interface CharacterSheetCalculations {
 }
 
 export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalculations {
+  const ancestry = ANCESTRY_BY_ID[draft.ancestryId] ?? human
+  const characterClass = CLASS_BY_ID[draft.classId] ?? bard
+  const background = BACKGROUND_BY_ID[draft.backgroundId] ?? noble
   const proficiencyBonus = calculateProficiencyBonus(LEVEL)
 
   const abilityScores = Object.fromEntries(
     ABILITY_KEYS.map((ability) => [
       ability,
-      calculateAbilityScore(ability, draft.baseAbilityScores[ability], human),
+      calculateAbilityScore(ability, draft.baseAbilityScores[ability], ancestry),
     ]),
   ) as Record<AbilityKey, CalculatedValue>
 
@@ -48,7 +51,7 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
 
   const savingThrows = Object.fromEntries(
     ABILITY_KEYS.map((ability) => {
-      const proficient = bard.savingThrowProficiencies.includes(ability)
+      const proficient = characterClass.savingThrowProficiencies.includes(ability)
       const value = calculateSavingThrow(
         ability,
         finalScores[ability],
@@ -59,7 +62,7 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
     }),
   ) as Record<AbilityKey, ProficientValue>
 
-  const proficientSkills = new Set([...noble.skillProficiencies, ...draft.chosenSkills])
+  const proficientSkills = new Set([...background.skillProficiencies, ...draft.chosenSkills])
   const skills = Object.fromEntries(
     Object.keys(SKILL_ABILITY).map((skill) => {
       const proficient = proficientSkills.has(skill)
@@ -72,7 +75,7 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
     abilityScores,
     savingThrows,
     skills,
-    hitPoints: calculateHitPoints(bard.hitDie, finalScores.CON),
+    hitPoints: calculateHitPoints(characterClass.hitDie, finalScores.CON),
     armorClass: calculateArmorClass(finalScores.DEX),
     initiative: calculateInitiative(finalScores.DEX),
     passivePerception: calculatePassivePerception(skills.Perception.value),

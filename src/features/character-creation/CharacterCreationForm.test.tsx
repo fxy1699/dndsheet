@@ -11,12 +11,24 @@ function Harness() {
 }
 
 describe('CharacterCreationForm', () => {
-  it('fixes ancestry, class, background and level to the first acceptance sample', () => {
+  it('defaults to the PHASE-01 sample combination and fixes level to 1', () => {
     render(<Harness />)
-    expect(screen.getByText(zhCNCommon.contentNames.Human)).toBeInTheDocument()
-    expect(screen.getByText(zhCNCommon.contentNames.Bard)).toBeInTheDocument()
-    expect(screen.getByText(zhCNCommon.contentNames.Noble)).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: '种族' })).toHaveValue('human')
+    expect(screen.getByRole('combobox', { name: '职业' })).toHaveValue('bard')
+    expect(screen.getByRole('combobox', { name: '背景' })).toHaveValue('noble')
     expect(screen.getByText('1')).toBeInTheDocument()
+  })
+
+  it('offers all 9 SRD ancestries and 12 SRD classes as real choices (REQ-008)', () => {
+    render(<Harness />)
+    const ancestryOptions = screen
+      .getByRole('combobox', { name: '种族' })
+      .querySelectorAll('option')
+    const classOptions = screen.getByRole('combobox', { name: '职业' }).querySelectorAll('option')
+    expect(ancestryOptions).toHaveLength(9)
+    expect(classOptions).toHaveLength(12)
+    expect(screen.getByText(zhCNCommon.contentNames.Dragonborn)).toBeInTheDocument()
+    expect(screen.getByText(zhCNCommon.contentNames.Wizard)).toBeInTheDocument()
   })
 
   it('disables the 2024 rule version option (REQ-001/REQ-003)', () => {
@@ -43,6 +55,37 @@ describe('CharacterCreationForm', () => {
     ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('checkbox', { name: zhCNCommon.skillNames.Persuasion }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('switching class resets the skill choice to fit the new class (REQ-008)', () => {
+    render(<Harness />)
+    const checkboxes = screen.getAllByRole('checkbox')
+    fireEvent.click(checkboxes[0])
+    expect(screen.getByText(/1\/3/)).toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
+      target: { value: 'wizard' },
+    })
+
+    expect(screen.getByText(/0\/2/)).toBeInTheDocument()
+  })
+
+  it('switching background updates the granted skills and reopens background-granted options', () => {
+    render(<Harness />)
+    expect(
+      screen.queryByRole('checkbox', { name: zhCNCommon.skillNames.Religion }),
+    ).toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('combobox', { name: '背景' }), {
+      target: { value: 'acolyte' },
+    })
+
+    expect(
+      screen.queryByRole('checkbox', { name: zhCNCommon.skillNames.History }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('checkbox', { name: zhCNCommon.skillNames.Religion }),
     ).not.toBeInTheDocument()
   })
 })

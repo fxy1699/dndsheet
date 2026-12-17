@@ -32,4 +32,19 @@ describe('characterDraft storage', () => {
     localStorage.setItem('dndsheet:character-draft', JSON.stringify({ foo: 'bar' }))
     expect(loadDraft()).toBeNull()
   })
+
+  it('defaults a pre-REQ-008 draft (no ancestryId/classId/backgroundId) to the PHASE-01 combination', () => {
+    const legacyDraft = {
+      ruleVersion: '2014',
+      baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+      chosenSkills: [],
+    }
+    localStorage.setItem('dndsheet:character-draft', JSON.stringify(legacyDraft))
+
+    const loaded = loadDraft()
+
+    expect(loaded?.ancestryId).toBe('human')
+    expect(loaded?.classId).toBe('bard')
+    expect(loaded?.backgroundId).toBe('noble')
+  })
 })
