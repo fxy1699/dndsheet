@@ -21,6 +21,7 @@
 
 ### 2026-12-18
 
+- **产品** 建立 `PHASE-03` 文档（[Phase 03](development/phase-03-full-spellcasting.md)），拆解 `TASK-020`~`TASK-026`：设计法术数据类型并整理戏法数据、整理 1 环法术数据、扩展职业数据支持法术池与选择数量、实现法术选择的抽屉浮层交互、核对页面展示已选法术、确定代表性验收样例、执行 `AC-018`~`AC-020` 验收。`docs/development/timeline.md`、`roadmap.md` 同步链接到新文档。
 - **产品** 正式评审确认 `PHASE-03` PRD：分配 `REQ-012`（法术清单范围）、`REQ-013`（施法机制与法术位范围）、`REQ-014`（法术选择填卡交互），登记到[需求与验收追踪表](traceability.md)（新增 `AC-018`~`AC-020`，状态"待验收"）。法术清单对照官方 SRD 5.1 原文核实为 71 条（24 戏法 + 47 条 1 环法术）；施法机制统一简化成"从法术池子选 N 个"；法术选择用抽屉浮层交互（参考 Daggerheart 社区车卡器 `RidRisR/DaggerHeart-CharacterSheet` 的"领域卡抽屉"设计）；验收样例选定法师、吟游诗人、牧师。PRD 状态改为"已确认"（版本 3.0）。详见 [PRD](PRD.md#phase-03-已确认的评审结论)。
 - **产品** 建立 `PHASE-03` 的 PRD 草稿：在 `PHASE-02` 已有的"会施法"标记基础上，开放完整的法术选择，范围限定 1 级（戏法 + 1 环法术，覆盖全部 6 个 1 级施法职业）。讨论结论：收录 SRD 1 级法术全集（不做精简清单）；施法方式参考 Foundry VTT `dnd5e` 系统的建模思路，统一简化成"从法术池子选 N 个"，复用 `SkillChoice` 模式，不照搬法术书/已知/全清单三套机制；法术位只做静态展示，不做动态消耗/重置追踪；验收样例挑 3 个代表覆盖三种法术池子来源。`docs/development/roadmap.md` 登记 `PHASE-03`（状态"待做"）。详见 [PRD](PRD.md#phase-03-已确认的评审结论) 和 [Roadmap](development/roadmap.md)。
 - **开发** 登记 [`BUG-001`](development/buglist.md#bug-001)（`Deferred`，P1）：半精灵（Half-Elf）"任选两项不同属性各 +1"和"任选两项技能熟练"这两项选择类加成未计入自动计算，`TASK-012` 期间已发现，讨论后决定延期到后续 Phase 集中扩展规则数据模型时一并处理，当前通过房规手动覆盖功能（`REQ-007`）兜底。`PHASE-02` 文档同步补充链接（版本 1.1）。详见 [`docs/development/buglist.md`](development/buglist.md)。
