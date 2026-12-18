@@ -11,10 +11,13 @@ interface SpellDrawerProps {
   onChange: (next: string[]) => void
 }
 
-// REQ-014: spell selection uses a drawer overlay (filter buttons + a
+// REQ-014: spell selection uses a centered modal overlay (filter buttons + a
 // checkbox list, no free-text search), the first overlay UI in this project
 // — every other selection (ancestry/class/background/skills) is laid out
-// directly on the page instead.
+// directly on the page instead. Originally a bottom-anchored drawer
+// (modeled after Daggerheart's card drawer); switched to a centered dialog
+// after trying both — the component/file name kept its original "Drawer"
+// name to avoid an unrelated rename.
 export function SpellDrawer({ title, spells, count, selected, onChange }: SpellDrawerProps) {
   const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
