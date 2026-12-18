@@ -14,7 +14,8 @@ import {
 } from '../../calculator'
 import { ANCESTRY_BY_ID, BACKGROUND_BY_ID, CLASS_BY_ID, bard, human, noble } from '../../rules'
 import { SKILL_ABILITY } from '../../rules/skills'
-import type { AbilityKey } from '../../rules/types'
+import { SPELL_BY_ID } from '../../rules/spells'
+import type { AbilityKey, Spell } from '../../rules/types'
 import type { CharacterDraft } from '../character-creation/types'
 
 const ABILITY_KEYS: AbilityKey[] = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']
@@ -49,6 +50,9 @@ export interface CharacterSheetCalculations {
     ability: AbilityKey
     saveDC: CalculatedValue
     attackBonus: CalculatedValue
+    /** Spells picked in the drawer (REQ-013/REQ-014), resolved from ids to full Spell records. */
+    cantrips: Spell[]
+    level1Spells: Spell[]
   } | null
 }
 
@@ -115,6 +119,8 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
             finalScores[characterClass.spellcastingAbility],
             proficiencyBonus,
           ),
+          cantrips: draft.chosenCantrips.map((id) => SPELL_BY_ID[id]).filter(Boolean),
+          level1Spells: draft.chosenLevel1Spells.map((id) => SPELL_BY_ID[id]).filter(Boolean),
         }
       : null,
   }

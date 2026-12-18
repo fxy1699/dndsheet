@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { createDefaultDraft, type CharacterDraft } from '../character-creation/types'
@@ -137,6 +137,27 @@ describe('CharacterReview', () => {
       row.textContent?.startsWith(zhCNCommon.characterReview.spellcastingAbilityLabel),
     )
     expect(abilityRow?.textContent).toContain('INT')
+  })
+
+  it('shows chosen cantrips and 1st-level spells in the spellcasting block (REQ-013/REQ-014)', () => {
+    const draft: CharacterDraft = {
+      ...createDefaultDraft(),
+      chosenCantrips: ['mage-hand', 'light'],
+      chosenLevel1Spells: ['healing-word', 'sleep'],
+    }
+    render(<Harness initialDraft={draft} />)
+
+    const spellcastingTable = screen.getByRole('table', {
+      name: zhCNCommon.characterReview.spellcastingTitle,
+    })
+    expect(
+      within(spellcastingTable).getByText(zhCNCommon.spellNames['Mage Hand']),
+    ).toBeInTheDocument()
+    expect(within(spellcastingTable).getByText(zhCNCommon.spellNames.Light)).toBeInTheDocument()
+    expect(
+      within(spellcastingTable).getByText(zhCNCommon.spellNames['Healing Word']),
+    ).toBeInTheDocument()
+    expect(within(spellcastingTable).getByText(zhCNCommon.spellNames.Sleep)).toBeInTheDocument()
   })
 
   it('hides the spellcasting block for a non-caster and for paladin/ranger at level 1 (REQ-009)', () => {

@@ -147,4 +147,35 @@ describe('PHASE-02 representative acceptance samples (TASK-018)', () => {
     expect(sheet.classFeatures).not.toContain('Arcane Tradition') // chosen at level 2, not here
     expect(sheet.ancestryTraits.some((t) => t.includes('Lucky'))).toBe(true)
   })
+
+  it('resolves chosen spell ids to full Spell records for display (REQ-013/REQ-014)', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      chosenCantrips: ['mage-hand', 'light'],
+      chosenLevel1Spells: ['healing-word', 'sleep', 'charm-person', 'cure-wounds'],
+    }
+
+    const sheet = deriveCharacterSheet(draft)
+
+    expect(sheet.spellcasting?.cantrips.map((s) => s.id)).toEqual(['mage-hand', 'light'])
+    expect(sheet.spellcasting?.level1Spells.map((s) => s.id)).toEqual([
+      'healing-word',
+      'sleep',
+      'charm-person',
+      'cure-wounds',
+    ])
+  })
+
+  it('reports empty spell lists for a non-caster, even if the draft somehow carries spell ids', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      classId: 'fighter',
+      chosenCantrips: ['light'],
+      chosenLevel1Spells: ['sleep'],
+    }
+
+    const sheet = deriveCharacterSheet(draft)
+
+    expect(sheet.spellcasting).toBeNull()
+  })
 })
