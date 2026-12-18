@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { useState } from 'react'
 import { CharacterCreationForm } from './CharacterCreationForm'
@@ -87,5 +87,50 @@ describe('CharacterCreationForm', () => {
     expect(
       screen.queryByRole('checkbox', { name: zhCNCommon.skillNames.Religion }),
     ).not.toBeInTheDocument()
+  })
+
+  it('shows spell selection drawers for a spellcasting class with the expected counts (REQ-013/REQ-014)', () => {
+    render(<Harness />)
+    // default class is Bard: 2 cantrips, 4 1st-level spells, both fixed counts
+    expect(screen.getByRole('button', { name: /选择戏法.*0\/2/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /选择 1 环法术.*0\/4/ })).toBeInTheDocument()
+  })
+
+  it('lets the player pick spells from the cantrip drawer up to the allowed count', () => {
+    render(<Harness />)
+    fireEvent.click(screen.getByRole('button', { name: /选择戏法/ }))
+    const dialog = screen.getByRole('dialog', { name: zhCNCommon.characterCreation.cantripsLabel })
+    const checkboxes = within(dialog).getAllByRole('checkbox')
+    fireEvent.click(checkboxes[0])
+    fireEvent.click(checkboxes[1])
+    expect(within(dialog).getByText(/2\/2/)).toBeInTheDocument()
+    // a 3rd cantrip should stay disabled rather than selectable
+    expect(checkboxes[2]).toBeDisabled()
+  })
+
+  it('does not show a spell section for a non-spellcasting class', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
+      target: { value: 'fighter' },
+    })
+    expect(screen.queryByRole('button', { name: /选择戏法/ })).not.toBeInTheDocument()
+  })
+
+  it('switching class resets the spell choice to fit the new class (REQ-013)', () => {
+    render(<Harness />)
+    fireEvent.click(screen.getByRole('button', { name: /选择戏法/ }))
+    const dialog = screen.getByRole('dialog', { name: zhCNCommon.characterCreation.cantripsLabel })
+    fireEvent.click(within(dialog).getAllByRole('checkbox')[0])
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: zhCNCommon.characterCreation.spellDrawerClose }),
+    )
+    expect(screen.getByRole('button', { name: /选择戏法.*1\/2/ })).toBeInTheDocument()
+
+    // sorcerer has a different cantrip count (4) from bard (2)
+    fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
+      target: { value: 'sorcerer' },
+    })
+
+    expect(screen.getByRole('button', { name: /选择戏法.*0\/4/ })).toBeInTheDocument()
   })
 })

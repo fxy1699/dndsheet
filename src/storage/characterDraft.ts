@@ -25,12 +25,16 @@ export function loadDraft(): CharacterDraft | null {
     // Drafts saved before REQ-007 (house-rule overrides) or REQ-008
     // (selectable ancestry/class) won't have these fields; default them to
     // the PHASE-01 fixed combination instead of rejecting the whole draft.
+    // Drafts saved before REQ-013 (spell selection) won't have these fields
+    // either; default to "nothing chosen yet" rather than rejecting the draft.
     return {
       ...parsed,
       overrides: parsed.overrides ?? {},
       ancestryId: parsed.ancestryId ?? 'human',
       classId: parsed.classId ?? 'bard',
       backgroundId: parsed.backgroundId ?? 'noble',
+      chosenCantrips: parsed.chosenCantrips ?? [],
+      chosenLevel1Spells: parsed.chosenLevel1Spells ?? [],
     }
   } catch (error) {
     console.error('Failed to load character draft', error)

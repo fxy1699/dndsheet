@@ -1,4 +1,6 @@
-import { CLASS_BY_ID, bard } from '../../rules'
+import { abilityModifier, calculateAbilityScore } from '../../calculator'
+import { ANCESTRY_BY_ID, CLASS_BY_ID, bard, human } from '../../rules'
+import { resolveSpellCount } from '../../rules/spells'
 import { ABILITY_KEYS, type CharacterDraft } from './types'
 
 export interface DraftValidation {
@@ -7,6 +9,9 @@ export interface DraftValidation {
   missingAbilityScores: (typeof ABILITY_KEYS)[number][]
   /** The chosen class requires choosing exactly `skillChoices.count` skills (REQ-008 generalizes REQ-003). */
   missingSkillCount: number
+  /** The chosen class's `spellSelection` counts (REQ-013); 0 for non-spellcasting classes. */
+  missingCantripCount: number
+  missingLevel1SpellCount: number
 }
 
 export function validateDraft(draft: CharacterDraft): DraftValidation {
@@ -15,9 +20,33 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
   )
   const chosenClass = CLASS_BY_ID[draft.classId] ?? bard
   const missingSkillCount = Math.max(0, chosenClass.skillChoices.count - draft.chosenSkills.length)
+
+  let missingCantripCount = 0
+  let missingLevel1SpellCount = 0
+  const ability = chosenClass.spellcastingAbility
+  if (chosenClass.spellSelection && ability && !missingAbilityScores.includes(ability)) {
+    const ancestry = ANCESTRY_BY_ID[draft.ancestryId] ?? human
+    const finalScore = calculateAbilityScore(
+      ability,
+      draft.baseAbilityScores[ability],
+      ancestry,
+    ).total
+    const modifier = abilityModifier(finalScore)
+    const cantripCount = resolveSpellCount(chosenClass.spellSelection.cantrips, modifier)
+    const level1Count = resolveSpellCount(chosenClass.spellSelection.level1, modifier)
+    missingCantripCount = Math.max(0, cantripCount - draft.chosenCantrips.length)
+    missingLevel1SpellCount = Math.max(0, level1Count - draft.chosenLevel1Spells.length)
+  }
+
   return {
-    isValid: missingAbilityScores.length === 0 && missingSkillCount === 0,
+    isValid:
+      missingAbilityScores.length === 0 &&
+      missingSkillCount === 0 &&
+      missingCantripCount === 0 &&
+      missingLevel1SpellCount === 0,
     missingAbilityScores,
     missingSkillCount,
+    missingCantripCount,
+    missingLevel1SpellCount,
   }
 }

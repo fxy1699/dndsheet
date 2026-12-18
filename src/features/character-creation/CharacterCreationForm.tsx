@@ -1,13 +1,18 @@
 import { useTranslation } from 'react-i18next'
+import { abilityModifier, calculateAbilityScore } from '../../calculator'
 import {
   ANCESTRIES,
+  ANCESTRY_BY_ID,
   BACKGROUNDS,
   BACKGROUND_BY_ID,
   CLASSES,
   CLASS_BY_ID,
   bard,
+  human,
   noble,
 } from '../../rules'
+import { SPELL_BY_ID, resolveSpellCount } from '../../rules/spells'
+import { SpellDrawer } from './SpellDrawer'
 import styles from './CharacterCreationForm.module.css'
 import { ABILITY_KEYS, type CharacterDraft } from './types'
 import { validateDraft } from './validation'
@@ -19,12 +24,31 @@ interface CharacterCreationFormProps {
 
 export function CharacterCreationForm({ value, onChange }: CharacterCreationFormProps) {
   const { t } = useTranslation()
+  const selectedAncestry = ANCESTRY_BY_ID[value.ancestryId] ?? human
   const selectedClass = CLASS_BY_ID[value.classId] ?? bard
   const selectedBackground = BACKGROUND_BY_ID[value.backgroundId] ?? noble
   const chosenSkillOptions = selectedClass.skillChoices.options.filter(
     (skill) => !selectedBackground.skillProficiencies.includes(skill),
   )
   const validation = validateDraft(value)
+
+  // REQ-013: the spellcasting ability modifier drives the "N" in prepared-
+  // caster/spellbook classes' "choose N spells" count (see resolveSpellCount).
+  // Falls back to +0 while that ability score is still missing/invalid,
+  // rather than showing "选择 NaN 个法术" until the player fills it in.
+  const spellAbilityScore = selectedClass.spellcastingAbility
+    ? value.baseAbilityScores[selectedClass.spellcastingAbility]
+    : 0
+  const spellAbilityModifier =
+    selectedClass.spellcastingAbility && !Number.isNaN(spellAbilityScore)
+      ? abilityModifier(
+          calculateAbilityScore(
+            selectedClass.spellcastingAbility,
+            spellAbilityScore,
+            selectedAncestry,
+          ).total,
+        )
+      : 0
 
   function setAbilityScore(key: (typeof ABILITY_KEYS)[number], rawValue: string) {
     // An empty field is a missing required value (NaN), not 0 — clearing the
@@ -41,10 +65,10 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
   }
 
   function setCharacterClass(classId: string) {
-    // The previous skill selection may no longer fit the new class's
-    // skillChoices (different count, different options), so it resets
-    // rather than carrying over a now-invalid partial selection.
-    onChange({ ...value, classId, chosenSkills: [] })
+    // The previous skill/spell selections may no longer fit the new class's
+    // skillChoices/spellSelection (different counts, different pools), so
+    // they reset rather than carrying over a now-invalid partial selection.
+    onChange({ ...value, classId, chosenSkills: [], chosenCantrips: [], chosenLevel1Spells: [] })
   }
 
   function setBackground(backgroundId: string) {
@@ -194,6 +218,40 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
           })}
         </div>
       </fieldset>
+
+      {selectedClass.spellSelection ? (
+        <fieldset className={styles.field}>
+          <legend>{t('characterCreation.spellsTitle')}</legend>
+          {validation.missingCantripCount > 0 ? (
+            <p className={styles.fieldError}>
+              {t('characterCreation.spellSelectionIncomplete', {
+                count: validation.missingCantripCount,
+              })}
+            </p>
+          ) : null}
+          <SpellDrawer
+            title={t('characterCreation.cantripsLabel')}
+            spells={selectedClass.spellSelection.cantrips.pool.map((id) => SPELL_BY_ID[id])}
+            count={resolveSpellCount(selectedClass.spellSelection.cantrips, spellAbilityModifier)}
+            selected={value.chosenCantrips}
+            onChange={(next) => onChange({ ...value, chosenCantrips: next })}
+          />
+          {validation.missingLevel1SpellCount > 0 ? (
+            <p className={styles.fieldError}>
+              {t('characterCreation.spellSelectionIncomplete', {
+                count: validation.missingLevel1SpellCount,
+              })}
+            </p>
+          ) : null}
+          <SpellDrawer
+            title={t('characterCreation.level1SpellsLabel')}
+            spells={selectedClass.spellSelection.level1.pool.map((id) => SPELL_BY_ID[id])}
+            count={resolveSpellCount(selectedClass.spellSelection.level1, spellAbilityModifier)}
+            selected={value.chosenLevel1Spells}
+            onChange={(next) => onChange({ ...value, chosenLevel1Spells: next })}
+          />
+        </fieldset>
+      ) : null}
     </form>
   )
 }
