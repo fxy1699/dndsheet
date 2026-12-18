@@ -16,7 +16,7 @@ Roadmap 基于 PRD 草稿建立，用于描述项目基础和产品阶段的里�
 | `PHASE-00` 项目文档与开发基础 | 建立需求、开发、验收和维护的文档基础 | 已验收 | Roadmap、文档规范和 Phase 00 验收已完成 | [Phase 00](phase-00-project-foundation.md) |
 | `PHASE-01` 首版车卡 | 完成开团前角色卡创建流程的首版交付 | 已验收 | `PHASE-00` 验收完成，PRD 已确认（版本 1.0），`TASK-001`~`TASK-011` 全部完成，`AC-009`~`AC-013` 全部已验收，已于 2026-12-17 正式验收 | [Phase 01](phase-01-character-sheet-mvp.md) |
 | `PHASE-02` 扩大种族/职业范围 | 在首版固定组合基础上，开放 2014 规则 SRD 范围内的全部种族和职业；背景范围不扩大 | 已验收 | `PHASE-01` 已验收，PRD 已正式评审确认（`REQ-008`~`REQ-011`，版本 2.0），`TASK-012`~`TASK-019` 全部完成，`AC-014`~`AC-017` 全部已验收，已于 2026-12-17 正式验收 | [Phase 02](phase-02-expand-race-class.md) |
-| `PHASE-03` 完整法术机制 | 为 6 个 1 级施法职业开放完整的法术选择（法术位静态展示），范围限定 1 级 | 进行中 | `PHASE-02` 已验收，PRD 已正式评审确认（`REQ-012`~`REQ-014`，版本 3.0），`PHASE-03` 文档已建立，`TASK-020`~`TASK-026` 已拆解，`TASK-020`~`TASK-022` 已完成，`TASK-023` 代码部分已完成（待人工验收） | [Phase 03](phase-03-full-spellcasting.md) |
+| `PHASE-03` 完整法术机制 | 为 6 个 1 级施法职业开放完整的法术选择（法术位静态展示），范围限定 1 级 | 进行中 | `PHASE-02` 已验收，PRD 已正式评审确认（`REQ-012`~`REQ-014`，版本 3.0），`PHASE-03` 文档已建立，`TASK-020`~`TASK-026` 已拆解，`TASK-020`~`TASK-022`、`TASK-024` 已完成，`TASK-023` 代码部分已完成（待人工验收） | [Phase 03](phase-03-full-spellcasting.md) |
 
 ## Roadmap 评审出口
 

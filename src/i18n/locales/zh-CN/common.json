@@ -47,6 +47,8 @@
     "spellcastingAbilityLabel": "施法关键属性",
     "spellSaveDCLabel": "施法豁免 DC",
     "spellAttackBonusLabel": "施法攻击加值",
+    "cantripsKnownLabel": "已选戏法",
+    "level1SpellsKnownLabel": "已选 1 环法术",
     "backButton": "返回填卡",
     "manualAdjustmentMarker": "（手动调整，系统计算为 {{original}}）",
     "abilityInputLabel": "{{ability}} 最终值",

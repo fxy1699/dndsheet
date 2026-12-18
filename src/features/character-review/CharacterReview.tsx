@@ -230,6 +230,28 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
                     />
                   </td>
                 </tr>
+                {/* REQ-014: chosen spells are plain text, like the features
+                    list below — not part of the calculation basis above. */}
+                <tr>
+                  <th>{t('characterReview.cantripsKnownLabel')}</th>
+                  <td>
+                    <ul>
+                      {sheet.spellcasting.cantrips.map((spell) => (
+                        <li key={spell.id}>{t(`spellNames.${spell.name}`)}</li>
+                      ))}
+                    </ul>
+                  </td>
+                </tr>
+                <tr>
+                  <th>{t('characterReview.level1SpellsKnownLabel')}</th>
+                  <td>
+                    <ul>
+                      {sheet.spellcasting.level1Spells.map((spell) => (
+                        <li key={spell.id}>{t(`spellNames.${spell.name}`)}</li>
+                      ))}
+                    </ul>
+                  </td>
+                </tr>
               </tbody>
             </table>
           ) : null}
