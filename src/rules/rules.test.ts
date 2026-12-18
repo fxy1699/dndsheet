@@ -23,6 +23,7 @@ import {
   warlock,
   wizard,
 } from './index'
+import { SPELL_BY_ID, resolveSpellCount } from './spells'
 
 const allAncestries = [human, dragonborn, dwarf, elf, gnome, halfElf, halfOrc, halfling, tiefling]
 const allClasses = [
@@ -195,5 +196,59 @@ describe('first acceptance sample data (human bard noble, level 1)', () => {
 
   it('noble grants History and Persuasion proficiency', () => {
     expect(noble.skillProficiencies).toEqual(['History', 'Persuasion'])
+  })
+})
+
+describe('PHASE-03 spell selection data (REQ-013)', () => {
+  const level1Casters = [bard, cleric, druid, sorcerer, warlock, wizard]
+
+  it('every 1-level caster has a spellSelection with non-empty pools and every pool id resolves to a real spell', () => {
+    for (const item of level1Casters) {
+      expect(item.spellSelection).toBeDefined()
+      const { cantrips, level1 } = item.spellSelection!
+      expect(cantrips.pool.length).toBeGreaterThan(0)
+      expect(level1.pool.length).toBeGreaterThan(0)
+      for (const id of [...cantrips.pool, ...level1.pool]) {
+        expect(SPELL_BY_ID[id]).toBeDefined()
+      }
+    }
+  })
+
+  it('cantrip and 1st-level pool sizes match the SRD 5.1 per-class counts', () => {
+    expect(bard.spellSelection!.cantrips.pool).toHaveLength(9)
+    expect(bard.spellSelection!.level1.pool).toHaveLength(20)
+    expect(cleric.spellSelection!.cantrips.pool).toHaveLength(7)
+    expect(cleric.spellSelection!.level1.pool).toHaveLength(15)
+    expect(druid.spellSelection!.cantrips.pool).toHaveLength(7)
+    expect(druid.spellSelection!.level1.pool).toHaveLength(16)
+    expect(sorcerer.spellSelection!.cantrips.pool).toHaveLength(14)
+    expect(sorcerer.spellSelection!.level1.pool).toHaveLength(17)
+    expect(warlock.spellSelection!.cantrips.pool).toHaveLength(7)
+    expect(warlock.spellSelection!.level1.pool).toHaveLength(7)
+    expect(wizard.spellSelection!.cantrips.pool).toHaveLength(14)
+    expect(wizard.spellSelection!.level1.pool).toHaveLength(27)
+  })
+
+  it('known-casters (bard/sorcerer/warlock) use a fixed count', () => {
+    expect(bard.spellSelection!.cantrips.count).toBe(2)
+    expect(bard.spellSelection!.level1.count).toBe(4)
+    expect(sorcerer.spellSelection!.cantrips.count).toBe(4)
+    expect(sorcerer.spellSelection!.level1.count).toBe(2)
+    expect(warlock.spellSelection!.cantrips.count).toBe(2)
+    expect(warlock.spellSelection!.level1.count).toBe(2)
+  })
+
+  it('prepared-casters and the spellbook class (cleric/druid/wizard) scale their 1st-level count with ability modifier', () => {
+    for (const item of [cleric, druid, wizard]) {
+      const rule = item.spellSelection!.level1.count
+      expect(typeof rule).toBe('object')
+      expect(resolveSpellCount(item.spellSelection!.level1, -1)).toBe(1) // clamped to a minimum of 1
+      expect(resolveSpellCount(item.spellSelection!.level1, 3)).toBe(4) // base 1 + modifier 3
+    }
+  })
+
+  it('paladin and ranger have no spellSelection, consistent with having no spellcastingAbility at level 1', () => {
+    expect(paladin.spellSelection).toBeUndefined()
+    expect(ranger.spellSelection).toBeUndefined()
   })
 })
