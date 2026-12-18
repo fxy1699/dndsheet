@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-18
+
+- **开发** 登记 [`BUG-001`](development/buglist.md#bug-001)（`Deferred`，P1）：半精灵（Half-Elf）"任选两项不同属性各 +1"和"任选两项技能熟练"这两项选择类加成未计入自动计算，`TASK-012` 期间已发现，讨论后决定延期到后续 Phase 集中扩展规则数据模型时一并处理，当前通过房规手动覆盖功能（`REQ-007`）兜底。`PHASE-02` 文档同步补充链接（版本 1.1）。详见 [`docs/development/buglist.md`](development/buglist.md)。
+
 ### 2026-12-17
 
 - **技术** 修复 `develop`→`main` 发布合并的历史冲突问题：`v0.1.0` 发布时用 squash merge 把 `develop` 的历史压成了 `main` 上的一个提交，导致两条分支的祖先关系断开；`v0.2.0` 发布时再次合并 `develop` 触发了 18+ 个文件的虚假 add/add 冲突。处理方式：关闭 `main` 分支的"线性历史"限制、开启仓库级"允许 merge commit"，发布 PR 改用普通 merge commit 保留祖先关系（`develop` 自身的分支保护规则未改动）；用一次性的 `release/v0.2.0` 分支解决冲突，验证合并后的文件树和 `develop` 实际内容逐字节一致。第一次合并（PR #35）实际落地的还是单亲提交——仓库设置开放了 merge commit 选项后，网页合并按钮默认选中的仍是 squash，没有达到保留祖先关系的目的；发现后又提交了一个内容无变化、只接血缘关系的 merge commit（PR #36，合并时在命令行显式指定 `--merge` 而不是用网页按钮），确认 `develop` 当前提交已经成为 `main` 的祖先。更新 [`docs/development/git-workflow.md`](development/git-workflow.md) 的合并策略：feature/fix/docs 分支合并进 `develop` 继续用 squash merge，`develop` 合并进 `main` 的发布 PR 改用普通 merge commit，且要在命令行里明确选择合并方式，不依赖网页按钮的默认选项。此后的发布不再需要这个一次性分支。
