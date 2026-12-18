@@ -179,3 +179,94 @@ describe('PHASE-02 representative acceptance samples (TASK-018)', () => {
     expect(sheet.spellcasting).toBeNull()
   })
 })
+
+// PHASE-03 representative acceptance samples (TASK-025), covering the three
+// spell-pool mechanisms unified under REQ-013: spellbook-style (Wizard),
+// known-spells (Bard), and full-list-prepared (Cleric). Distinct from the
+// PHASE-02 samples (Dragonborn Sorcerer, Elf Ranger, Halfling Wizard) except
+// where noted.
+describe('PHASE-03 representative acceptance samples (TASK-025)', () => {
+  it('sample D: elf (high elf) wizard acolyte — spellbook-style caster', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      ancestryId: 'elf',
+      classId: 'wizard',
+      backgroundId: 'acolyte',
+      baseAbilityScores: { STR: 8, DEX: 12, CON: 13, INT: 16, WIS: 10, CHA: 10 },
+      chosenSkills: ['Arcana', 'Investigation'],
+      chosenCantrips: ['fire-bolt', 'mage-hand', 'minor-illusion'],
+      chosenLevel1Spells: ['magic-missile', 'mage-armor', 'shield', 'detect-magic'],
+    }
+
+    const sheet = deriveCharacterSheet(draft)
+
+    expect(sheet.abilityScores.DEX.total).toBe(14) // elf +2 DEX
+    expect(sheet.abilityScores.INT.total).toBe(17) // elf +1 INT
+    expect(sheet.hitPoints.total).toBe(7) // d6 + CON modifier +1
+    expect(sheet.armorClass.total).toBe(12) // 10 + DEX modifier +2
+    expect(sheet.spellcasting?.ability).toBe('INT')
+    expect(sheet.spellcasting?.saveDC.total).toBe(13) // 8 + 2 proficiency + 3 INT modifier
+    expect(sheet.spellcasting?.attackBonus.total).toBe(5)
+    expect(sheet.spellcasting?.cantrips.map((s) => s.id)).toEqual([
+      'fire-bolt',
+      'mage-hand',
+      'minor-illusion',
+    ])
+    expect(sheet.spellcasting?.level1Spells).toHaveLength(4)
+    expect(sheet.skills.Insight.proficient).toBe(true) // acolyte background
+    expect(sheet.skills.Arcana.proficient).toBe(true) // chosen by the player
+  })
+
+  it('sample E: dragonborn bard acolyte — known-spells caster', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      ancestryId: 'dragonborn',
+      classId: 'bard',
+      backgroundId: 'acolyte',
+      baseAbilityScores: { STR: 10, DEX: 12, CON: 13, INT: 10, WIS: 10, CHA: 16 },
+      chosenSkills: ['Performance', 'Persuasion', 'Deception'],
+      chosenCantrips: ['vicious-mockery', 'dancing-lights'],
+      chosenLevel1Spells: ['healing-word', 'charm-person', 'faerie-fire', 'sleep'],
+    }
+
+    const sheet = deriveCharacterSheet(draft)
+
+    expect(sheet.abilityScores.STR.total).toBe(12) // dragonborn +2 STR
+    expect(sheet.abilityScores.CHA.total).toBe(17) // dragonborn +1 CHA
+    expect(sheet.hitPoints.total).toBe(9) // d8 + CON modifier +1
+    expect(sheet.armorClass.total).toBe(11) // 10 + DEX modifier +1
+    expect(sheet.spellcasting?.ability).toBe('CHA')
+    expect(sheet.spellcasting?.saveDC.total).toBe(13) // 8 + 2 proficiency + 3 CHA modifier
+    expect(sheet.spellcasting?.cantrips).toHaveLength(2) // fixed count, doesn't scale with modifier
+    expect(sheet.spellcasting?.level1Spells).toHaveLength(4) // fixed count
+    expect(sheet.skills.Religion.proficient).toBe(true) // acolyte background
+    expect(sheet.skills.Performance.proficient).toBe(true) // chosen by the player
+  })
+
+  it('sample F: dwarf (hill dwarf) cleric noble — full-list-prepared caster', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      ancestryId: 'dwarf',
+      classId: 'cleric',
+      backgroundId: 'noble',
+      baseAbilityScores: { STR: 12, DEX: 10, CON: 13, INT: 10, WIS: 15, CHA: 10 },
+      chosenSkills: ['Insight', 'Medicine'],
+      chosenCantrips: ['sacred-flame', 'guidance', 'spare-the-dying'],
+      chosenLevel1Spells: ['bless', 'cure-wounds', 'guiding-bolt', 'shield-of-faith'],
+    }
+
+    const sheet = deriveCharacterSheet(draft)
+
+    expect(sheet.abilityScores.CON.total).toBe(15) // dwarf +2 CON
+    expect(sheet.abilityScores.WIS.total).toBe(16) // dwarf +1 WIS
+    expect(sheet.hitPoints.total).toBe(10) // d8 + CON modifier +2
+    expect(sheet.armorClass.total).toBe(10) // 10 + DEX modifier +0
+    expect(sheet.speed.total).toBe(25) // dwarf base speed
+    expect(sheet.spellcasting?.ability).toBe('WIS')
+    expect(sheet.spellcasting?.saveDC.total).toBe(13) // 8 + 2 proficiency + 3 WIS modifier
+    expect(sheet.spellcasting?.cantrips).toHaveLength(3) // fixed count
+    expect(sheet.spellcasting?.level1Spells).toHaveLength(4) // base 1 + WIS modifier 3
+    expect(sheet.skills.History.proficient).toBe(true) // noble background
+    expect(sheet.skills.Insight.proficient).toBe(true) // chosen by the player
+  })
+})
