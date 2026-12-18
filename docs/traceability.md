@@ -1,8 +1,8 @@
 # 需求与验收追踪表
 
 状态：维护中
-版本：1.1
-基线日期：2026-12-10
+版本：1.2
+基线日期：2026-12-18
 维护角色：需求与验收追踪维护人
 状态确认日期：待定
 
@@ -58,7 +58,7 @@
 | `AC-017` | 代表性组合的数值类特性计算依据正确，非数值特性以文字展示 | 已验收 | `PHASE-02` | `REQ-011` | [Phase 02 验收](development/phase-02-expand-race-class.md#验收场景和验证方法) |
 | `AC-018` | 代表性施法职业能从 SRD 1 级法术全集中选出法术 | 待验收 | `PHASE-03` | `REQ-012` | [Phase 03 验收](development/phase-03-full-spellcasting.md#验收场景和验证方法) |
 | `AC-019` | 法术选择统一按"选 N 个"机制实现，法术位仅静态展示 | 待验收 | `PHASE-03` | `REQ-013` | [Phase 03 验收](development/phase-03-full-spellcasting.md#验收场景和验证方法) |
-| `AC-020` | 法术选择的抽屉浮层交互符合设计，不同池子大小的职业均可正常选择 | 待验收 | `PHASE-03` | `REQ-014` | [Phase 03 验收](development/phase-03-full-spellcasting.md#验收场景和验证方法) |
+| `AC-020` | 法术选择的居中弹窗交互符合设计，不同池子大小的职业均可正常选择 | 待验收 | `PHASE-03` | `REQ-014` | [Phase 03 验收](development/phase-03-full-spellcasting.md#验收场景和验证方法) |
 
 ## 更新时机
 
