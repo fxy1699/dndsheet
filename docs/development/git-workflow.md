@@ -1,7 +1,7 @@
 # Git 协作规范
 
 状态：维护中
-版本：0.13
+版本：0.14
 基线日期：2026-12-14
 维护角色：Git 协作规范维护人
 状态确认日期：待定
@@ -42,7 +42,9 @@ GitHub 仓库的默认分支设置为 `develop`（而不是 `main`），因为�
 
 ## 发布方式
 
-不单独设置 `release/*` 分支。`develop` 可以多次合并到 `main` 而不立即发布，`main` 的 HEAD 不要求始终等于最新 tag：合并和发布是两个独立的动作，由维护角色判断什么时候积累了足够有意义的内容再发布。
+不单独设置 `release/*` 分支：发布时直接发起 `develop` → `main` 的 Pull Request（合并方式见[合并策略](#合并策略)），`develop` 可以多次合并到 `main` 而不立即发布，`main` 的 HEAD 不要求始终等于最新 tag：合并和发布是两个独立的动作，由维护角色判断什么时候积累了足够有意义的内容再发布。
+
+`v0.2.0` 发布时例外地建立过一次性的 `release/v0.2.0` 分支，只是为了在本地解决 `main`/`develop` 历史不对齐导致的合并冲突（见[合并策略](#合并策略)），不是标准流程的一部分；修复后的发布不再需要这个分支。
 
 ### 版本号规则
 
@@ -146,12 +148,17 @@ Issue 模板按[需求、缺陷、技术债和待办的区分](../documentation-
 
 ## 合并策略
 
-Pull Request 合并到 `develop` 或 `main` 统一使用 **squash merge**：一个 PR 压缩成一条提交，提交信息遵循 Conventional Commits 格式，内容基于 PR 标题和描述整理。这样可以保持主干历史干净，同时便于后续按 `type` 生成变更摘要。
+按目标分支区分合并方式，两条规则不是同一回事，不能套用同一种合并方式：
+
+- **合并到 `develop`**（feature/fix/docs 等短期分支）：统一使用 **squash merge**，一个 PR 压缩成一条提交，提交信息遵循 Conventional Commits 格式，内容基于 PR 标题和描述整理。这些分支合并完就会被删除，不会再被合并第二次，squash 不会造成后续问题，还能保持 `develop` 的历史干净、便于按 `type` 生成变更摘要。
+- **合并到 `main`**（`develop` → `main` 的发布 PR）：必须使用 **Create a merge commit**（普通 merge，不 squash）。`develop` 和 `main` 是两条长期分支，发布会反复把 `develop` 合并进 `main`；squash merge 会把 `develop` 的提交历史压缩成 `main` 上的一个新提交（新 hash），导致两条分支的祖先关系被切断——下一次发布再合并时，git 会把上次已经发布过的内容也当成"双方各自独立新增的文件"，在大量文件上产生虚假的 add/add 冲突。这个问题在 `v0.2.0` 发布时真实出现过（`v0.1.0` 发布时把 `develop` squash 成了 `main` 上的一个提交，`v0.2.0` 再次合并 `develop` 时在 18+ 个文件上冲突，修复方式见 [changelog](../changelog.md) 2026-12-17 记录）。普通 merge commit 能保留两条分支的祖先关系，此后的发布才能持续走干净的 `develop` → `main` 合并。
 
 对应在 GitHub 仓库设置（Settings → General → Pull Requests）中：
 
-- 只开启 **Allow squash merging**，关闭 **Allow merge commits** 和 **Allow rebase merging**，避免误用其他合并方式。
-- 开启 **Automatically delete head branches**，PR 合并后自动清理分支。
+- 开启 **Allow squash merging**（给合并到 `develop` 的 PR 用）和 **Allow merge commits**（给合并到 `main` 的发布 PR 用），关闭 **Allow rebase merging**。
+- 开启 **Automatically delete head branches**，PR 合并后自动清理分支；发布 PR 如果需要保留 `develop` 供后续核对，合并时可以取消勾选"删除分支"覆盖这一次的默认行为。
+
+同时允许多种合并方式后，GitHub 网页合并按钮的下拉框默认选中哪一种不受这里的设置控制，且可能和期望的不一致。合并 `develop` → `main` 的发布 PR 时，必须手动确认选的是 **Create a merge commit**，或者用命令行明确指定（`gh pr merge --merge`），不要直接点网页按钮的默认选项——`v0.2.0` 发布时就因为点了默认选项实际落成了 squash，没达到保留祖先关系的目的，发现后又补了一次修复。
 
 ## 分支保护规则
 
@@ -163,13 +170,15 @@ Pull Request 合并到 `develop` 或 `main` 统一使用 **squash merge**：一�
 | Require approvals | 当前 0（个人阶段），团队协作后按需提高 | 当前 0，团队协作后按需提高 |
 | Require status checks to pass before merging | 开启，勾选 `check-docs`、`build`、`dco` | 开启，勾选 `check-docs`、`build`、`dco` |
 | Require branches to be up to date before merging | 开启 | 开启 |
-| Require linear history | 开启（配合只允许 squash merge） | 开启 |
+| Require linear history | 关闭（发布 PR 需要用普通 merge commit，见[合并策略](#合并策略)） | 开启（配合只允许 squash merge） |
 | Require conversation resolution before merging | 开启 | 开启 |
 | Allow force pushes | 关闭 | 关闭 |
 | Allow deletions | 关闭 | 关闭 |
 | Do not allow bypassing the above settings | 开启，不豁免管理员 | 开启，不豁免管理员 |
 
 "不豁免管理员"是因为[Fork + Pull Request 流程](#fork-pull-request-流程)要求所有人（包括项目维护者）都走 PR，不直接推送到 `main` 或 `develop`。
+
+`main` 的 Require linear history 在 `v0.2.0` 发布时关闭，原因见[合并策略](#合并策略)：`develop` 合并进 `main` 必须保留普通 merge commit 才能让两条分支的祖先关系对得上，而"线性历史"规则恰好会禁止任何 merge commit（只允许 squash/rebase）。`develop` 自身的 Require linear history 保持不变，feature 分支继续用 squash merge。
 
 状态检查当前只包含 `scripts/check-docs.py` 对应的文档检查工作流；代码相关的测试、类型检查、构建验证待进入实现阶段补充后，一并加入必需状态检查列表。
 
