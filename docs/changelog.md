@@ -21,6 +21,7 @@
 
 ### 2026-12-18
 
+- **开发** 完成 `TASK-021`（整理 1 环法术数据）：新增 47 条去重后的 1 环法术数据（`src/rules/spells/level1.ts`），对照官方 SRD 5.1 PDF 原文核实字段，对应 `REQ-012`。详见 [Phase 03 实际交付](development/phase-03-full-spellcasting.md#实际交付)。
 - **开发** 完成 `TASK-020`（设计法术数据类型并整理戏法数据）：新增 `Spell` 类型（`src/rules/types.ts`），整理 24 条戏法数据（`src/rules/spells/cantrips.ts`），对照官方 SRD 5.1 PDF 原文核实字段，对应 `REQ-012`。法术数据改按"戏法/1 环"分文件存数组，不沿用种族/职业/背景"一个内容一个文件"的组织方式（法术数量大、字段结构统一，更接近 `skills.ts` 的组织方式）。`PHASE-03` 状态改为"进行中"。详见 [Phase 03 实际交付](development/phase-03-full-spellcasting.md#实际交付)。
 - **产品** 建立 `PHASE-03` 文档（[Phase 03](development/phase-03-full-spellcasting.md)），拆解 `TASK-020`~`TASK-026`：设计法术数据类型并整理戏法数据、整理 1 环法术数据、扩展职业数据支持法术池与选择数量、实现法术选择的抽屉浮层交互、核对页面展示已选法术、确定代表性验收样例、执行 `AC-018`~`AC-020` 验收。`docs/development/timeline.md`、`roadmap.md` 同步链接到新文档。
 - **产品** 正式评审确认 `PHASE-03` PRD：分配 `REQ-012`（法术清单范围）、`REQ-013`（施法机制与法术位范围）、`REQ-014`（法术选择填卡交互），登记到[需求与验收追踪表](traceability.md)（新增 `AC-018`~`AC-020`，状态"待验收"）。法术清单对照官方 SRD 5.1 原文核实为 71 条（24 戏法 + 47 条 1 环法术）；施法机制统一简化成"从法术池子选 N 个"；法术选择用抽屉浮层交互（参考 Daggerheart 社区车卡器 `RidRisR/DaggerHeart-CharacterSheet` 的"领域卡抽屉"设计）；验收样例选定法师、吟游诗人、牧师。PRD 状态改为"已确认"（版本 3.0）。详见 [PRD](PRD.md#phase-03-已确认的评审结论)。
