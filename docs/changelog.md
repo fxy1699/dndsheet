@@ -21,6 +21,7 @@
 
 ### 2026-12-18
 
+- **开发** 完成 `TASK-023`（实现法术选择的抽屉浮层交互）的代码部分：新增 `SpellDrawer` 组件（筛选按钮 + 勾选列表），`CharacterCreationForm.tsx` 为施法类职业渲染戏法/1 环法术两个抽屉，`CharacterDraft` 新增 `chosenCantrips`/`chosenLevel1Spells`，`validateDraft` 扩展法术数量校验，对应 `REQ-014`。新增 71 条法术名称和 8 个法术学派的中文翻译。状态标记"待验收"：本环境没有无头浏览器工具，浮层的真实视觉效果留给 `TASK-026` 执行 `AC-020` 验收时在浏览器里实际检查。详见 [Phase 03 已知缺陷](development/phase-03-full-spellcasting.md#已知缺陷与后续工作)。
 - **开发** 完成 `TASK-022`（扩展职业数据支持法术池与选择数量）：`CharacterClass` 新增 `spellSelection` 字段（`SpellPoolRule`：池子 + 数量，数量支持固定值或按施法属性调整值缩放），把 SRD 法术书/已知/全清单三种机制统一成"选 N 个"，对应 `REQ-013`。新增 `resolveSpellCount` 帮助函数处理缩放计算。6 个 1 级施法职业的法术池对照官方 SRD 每职业法术数量核对。详见 [Phase 03 实际交付](development/phase-03-full-spellcasting.md#实际交付)。
 - **开发** 完成 `TASK-021`（整理 1 环法术数据）：新增 47 条去重后的 1 环法术数据（`src/rules/spells/level1.ts`），对照官方 SRD 5.1 PDF 原文核实字段，对应 `REQ-012`。详见 [Phase 03 实际交付](development/phase-03-full-spellcasting.md#实际交付)。
 - **开发** 完成 `TASK-020`（设计法术数据类型并整理戏法数据）：新增 `Spell` 类型（`src/rules/types.ts`），整理 24 条戏法数据（`src/rules/spells/cantrips.ts`），对照官方 SRD 5.1 PDF 原文核实字段，对应 `REQ-012`。法术数据改按"戏法/1 环"分文件存数组，不沿用种族/职业/背景"一个内容一个文件"的组织方式（法术数量大、字段结构统一，更接近 `skills.ts` 的组织方式）。`PHASE-03` 状态改为"进行中"。详见 [Phase 03 实际交付](development/phase-03-full-spellcasting.md#实际交付)。

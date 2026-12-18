@@ -14,6 +14,9 @@ export interface CharacterDraft {
   baseAbilityScores: Record<AbilityKey, number>
   /** The chosen class's skill-choice count (REQ-008 generalizes PHASE-01's bard-only "choose any three skills"). */
   chosenSkills: string[]
+  /** Spell ids picked from the chosen class's `spellSelection` pools (REQ-013). Empty for non-spellcasting classes. */
+  chosenCantrips: string[]
+  chosenLevel1Spells: string[]
   /**
    * House-rule manual overrides (REQ-007): keyed by a field id such as
    * `ability.STR`, `savingThrow.DEX`, `skill.History`, `hitPoints`. A value
@@ -33,6 +36,8 @@ export function createDefaultDraft(): CharacterDraft {
     backgroundId: 'noble',
     baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
     chosenSkills: [],
+    chosenCantrips: [],
+    chosenLevel1Spells: [],
     overrides: {},
   }
 }
