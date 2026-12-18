@@ -1,8 +1,8 @@
 # 文档与项目变更记录
 
 状态：维护中
-版本：0.6
-基线日期：2026-12-10
+版本：0.7
+基线日期：2026-12-18
 维护角色：变更记录维护人
 状态确认日期：待定
 
@@ -21,6 +21,7 @@
 
 ### 2026-12-18
 
+- **产品** 修订 `REQ-014`：`TASK-023` 的法术选择浮层人工核对后，从参考 Daggerheart 社区车卡器做的贴底部抽屉改成居中弹窗（筛选按钮 + 勾选列表的交互机制不变，只改外层容器定位和动画）。PRD 对应小节文字同步更新（版本 3.0 → 3.1），不新增 `REQ-NNN` 编号。详见 [PRD](PRD.md#phase-03-已确认的评审结论) 和 [Phase 03 计划偏差](development/phase-03-full-spellcasting.md#计划偏差与延期事项)。
 - **开发** 完成 `TASK-025`（确定并实现代表性验收样例）：确定 3 个覆盖 `REQ-013` 三种法术池子机制的样例（精灵法师/法术书型、龙裔吟游诗人/已知型、矮人牧师/全清单型），与 `PHASE-02` 用过的组合不重复，新增对应单元测试逐项核对计算结果，并把样例写入 `AC-018`/`AC-019`/`AC-020` 的验收场景定义。详见 [Phase 03 验收场景和验证方法](development/phase-03-full-spellcasting.md#验收场景和验证方法)。
 - **开发** 完成 `TASK-024`（核对页面展示已选法术）：`deriveCharacterSheet` 的 `spellcasting` 字段新增 `cantrips`/`level1Spells`，把已选法术 id 解析成完整记录，并入核对页面已有的"施法"区块纯文字展示，对应 `REQ-013`/`REQ-014` 的讨论结论（具体位置不强制，留到后续 UI 重新设计时再调整）。详见 [Phase 03 实际交付](development/phase-03-full-spellcasting.md#实际交付)。
 - **开发** 完成 `TASK-023`（实现法术选择的抽屉浮层交互）的代码部分：新增 `SpellDrawer` 组件（筛选按钮 + 勾选列表），`CharacterCreationForm.tsx` 为施法类职业渲染戏法/1 环法术两个抽屉，`CharacterDraft` 新增 `chosenCantrips`/`chosenLevel1Spells`，`validateDraft` 扩展法术数量校验，对应 `REQ-014`。新增 71 条法术名称和 8 个法术学派的中文翻译。状态标记"待验收"：本环境没有无头浏览器工具，浮层的真实视觉效果留给 `TASK-026` 执行 `AC-020` 验收时在浏览器里实际检查。详见 [Phase 03 已知缺陷](development/phase-03-full-spellcasting.md#已知缺陷与后续工作)。
