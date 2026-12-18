@@ -1,11 +1,10 @@
 import { cantrips } from './cantrips'
+import { level1Spells } from './level1'
 import type { Spell } from '../types'
 
-export { cantrips }
+export { cantrips, level1Spells }
 
-// TASK-021 adds `level1Spells` here once the 47 1st-level spells are
-// transcribed; until then this barrel only covers cantrips (REQ-012).
-export const SPELLS: Spell[] = [...cantrips]
+export const SPELLS: Spell[] = [...cantrips, ...level1Spells]
 
 export const SPELL_BY_ID: Record<string, Spell> = Object.fromEntries(
   SPELLS.map((spell) => [spell.id, spell]),
