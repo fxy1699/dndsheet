@@ -52,6 +52,33 @@ export interface CharacterClass extends RuleSource {
   spellcastingAbility?: AbilityKey
 }
 
+export type SpellSchool =
+  | 'Abjuration'
+  | 'Conjuration'
+  | 'Divination'
+  | 'Enchantment'
+  | 'Evocation'
+  | 'Illusion'
+  | 'Necromancy'
+  | 'Transmutation'
+
+/**
+ * A single spell (REQ-012). PHASE-03 only models 1-level-range spells
+ * (level 0 = cantrip, level 1 = 1st-level); there is no field reserved for
+ * higher levels since the product doesn't support them yet (REQ-002).
+ */
+export interface Spell extends RuleSource {
+  id: string
+  name: string
+  level: 0 | 1
+  school: SpellSchool
+  castingTime: string
+  range: string
+  components: string
+  duration: string
+  description: string
+}
+
 export interface Background extends RuleSource {
   id: string
   name: string
