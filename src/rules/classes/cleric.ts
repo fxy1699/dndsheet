@@ -24,4 +24,38 @@ export const cleric: CharacterClass = {
     'Disciple of Life (from Life Domain)',
   ],
   spellcastingAbility: 'WIS',
+  spellSelection: {
+    cantrips: {
+      count: 3,
+      pool: [
+        'guidance',
+        'light',
+        'mending',
+        'resistance',
+        'sacred-flame',
+        'spare-the-dying',
+        'thaumaturgy',
+      ],
+    },
+    level1: {
+      count: { base: 1, scalesWithAbilityModifier: true },
+      pool: [
+        'bane',
+        'bless',
+        'command',
+        'create-or-destroy-water',
+        'cure-wounds',
+        'detect-evil-and-good',
+        'detect-magic',
+        'detect-poison-and-disease',
+        'guiding-bolt',
+        'healing-word',
+        'inflict-wounds',
+        'protection-from-evil-and-good',
+        'purify-food-and-drink',
+        'sanctuary',
+        'shield-of-faith',
+      ],
+    },
+  },
 }

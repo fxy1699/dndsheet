@@ -45,7 +45,7 @@
 | --- | --- | --- | --- | --- |
 | `TASK-020` | 设计法术数据类型并整理戏法数据 | 新增 `Spell` 类型定义（含 `RuleSource`），整理 24 条戏法数据，对应 `REQ-012` | 对照 SRD 5.1 人工核对字段，单元测试覆盖唯一 id 和关键字段 | 已完成 |
 | `TASK-021` | 整理 1 环法术数据 | 47 条 1 环法术数据，对应 `REQ-012` | 对照 SRD 5.1 人工核对字段，单元测试覆盖唯一 id 和关键字段 | 已完成 |
-| `TASK-022` | 扩展职业数据支持法术池与选择数量 | `CharacterClass` 扩展法术池引用和 1 级已知/已准备数量，统一成"选 N 个"机制，对应 `REQ-013` | 单元测试覆盖 6 个职业的法术池和数量是否符合 SRD（见上表） | 待做 |
+| `TASK-022` | 扩展职业数据支持法术池与选择数量 | `CharacterClass` 扩展法术池引用和 1 级已知/已准备数量，统一成"选 N 个"机制，对应 `REQ-013` | 单元测试覆盖 6 个职业的法术池和数量是否符合 SRD（见上表） | 已完成 |
 | `TASK-023` | 实现法术选择的抽屉浮层交互 | 填卡表单新增法术选择抽屉组件（筛选按钮 + 勾选列表），对应 `REQ-014` | 人工测试：不同池子大小的职业都能正常选够数量的法术 | 待做 |
 | `TASK-024` | 核对页面展示已选法术 | 核对视图展示已选戏法和法术列表（具体版式位置不强制） | 人工测试：核对样例角色的已选法术展示内容 | 待做 |
 | `TASK-025` | 确定并实现代表性验收样例 | 法师、吟游诗人、牧师三个样例的法术选择数据，补充对应测试 | 单元测试覆盖选定样例的法术选择结果 | 待做 |
@@ -93,6 +93,8 @@
 - `TASK-020`：完成法术数据类型设计和 24 条戏法数据整理。新增 `Spell` 类型（`src/rules/types.ts`，含 `RuleSource`、`level`、`school`、`castingTime`、`range`、`components`、`duration`、`description`）。法术数据没有沿用种族/职业/背景那种"一个内容一个文件"的组织方式——法术数量大（本任务 24 条，`TASK-021` 还有 47 条）且字段结构统一，改成按"戏法/1 环"分文件存一个数组（`src/rules/spells/cantrips.ts`），更接近 `skills.ts` 的组织方式而不是 `ancestries/`/`classes/` 那种。数据对照官方 SRD 5.1 原文（`media.wizards.com` 发布的 `SRD-OGL_V5.1.pdf`）逐条核实法术等级、学派、施法时间、距离、法术成分、持续时间；描述改写为自己的措辞，不照搬 SRD 原文（SRD 5.1 本身是 CC BY 4.0，逐字引用本来也不违反授权，但延续项目一贯的改写惯例，保持和种族/背景特性描述风格一致）。新增 `src/rules/spells/index.ts`（`SPELLS`/`SPELL_BY_ID` 聚合导出）和测试（`spells.test.ts`）覆盖唯一 id、必填字段非空、几个知名戏法的关键字段抽查。验证：`pnpm build`/`lint`/`format:check`/`test` 均通过（80 个用例）。
 
 - `TASK-021`：完成 47 条 1 环法术数据整理（`src/rules/spells/level1.ts`），延续 `TASK-020` 的组织方式（按"1 环"分文件存一个数组）。数据同样对照官方 SRD 5.1 PDF 原文逐条核实，描述改写为自己的措辞。`src/rules/spells/index.ts` 的 `SPELLS`/`SPELL_BY_ID` 聚合导出同步包含戏法和 1 环法术，测试覆盖唯一 id（全局不冲突）、必填字段非空、几个知名法术的关键字段抽查。验证：`pnpm build`/`lint`/`format:check`/`test` 均通过（84 个用例）。
+
+- `TASK-022`：完成职业数据的法术池与选择数量扩展。`CharacterClass` 新增可选字段 `spellSelection: { cantrips: SpellPoolRule, level1: SpellPoolRule }`，`SpellPoolRule` 是 `{ pool: string[], count: number | { base, scalesWithAbilityModifier: true } }`——法术书型/已知型/全清单型三种 SRD 机制统一成这一套结构，已知型职业（吟游诗人/术士/邪术师）用固定 `count`，法术书型/全清单型职业（法师/牧师/德鲁伊）用按施法关键属性调整值缩放的 `count`（因为调整值要等玩家选定属性值才知道，不能写死在规则数据里，缩放逻辑放进新增的 `resolveSpellCount` 函数，调用时传入调整值求出实际数量，并把结果夹到最小 1）。6 个 1 级施法职业的 `pool` 对照本任务整理出的官方 SRD 每职业法术数量表逐一核对（吟游诗人 9 戏法/20 一环、牧师 7/15、德鲁伊 7/16、术士 14/17、邪术师 7/7、法师 14/27，与[原始需求和关联决策](#原始需求和关联决策)表格一致）。新增测试覆盖：每个职业的池子非空且池子里的 id 都能在 `SPELL_BY_ID` 里查到、池子大小对照 SRD 数字、已知型职业的固定数量、法术书型/全清单型职业的缩放数量（含夹到最小 1 的情况）、圣骑士/游侠没有 `spellSelection`（与它们没有 `spellcastingAbility` 一致）。验证：`pnpm build`/`lint`/`format:check`/`test` 均通过（89 个用例）。
 
 （后续任务执行后逐项补充，格式参照 [`PHASE-02`](phase-02-expand-race-class.md#实际交付)）
 

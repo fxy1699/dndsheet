@@ -32,4 +32,30 @@ export const warlock: CharacterClass = {
     'Pact Magic',
   ],
   spellcastingAbility: 'CHA',
+  spellSelection: {
+    cantrips: {
+      count: 2,
+      pool: [
+        'chill-touch',
+        'eldritch-blast',
+        'mage-hand',
+        'minor-illusion',
+        'poison-spray',
+        'prestidigitation',
+        'true-strike',
+      ],
+    },
+    level1: {
+      count: 2,
+      pool: [
+        'charm-person',
+        'comprehend-languages',
+        'expeditious-retreat',
+        'hellish-rebuke',
+        'illusory-script',
+        'protection-from-evil-and-good',
+        'unseen-servant',
+      ],
+    },
+  },
 }
