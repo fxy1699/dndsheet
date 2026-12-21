@@ -1,16 +1,41 @@
 import { abilityModifier } from './abilityScore'
-import { sumSteps, type CalculatedValue } from './types'
+import { sumSteps, type CalculatedValue, type CalculationStep } from './types'
 
 // Level 1 hit points use the hit die's maximum, not a roll (SRD 5.1/5.2).
-export function calculateHitPoints(hitDie: number, finalConScore: number): CalculatedValue {
-  return sumSteps([
+// Levels 2~5 (REQ-016) each add a fixed average instead of a roll: the SRD's
+// "fixed value" option, floor(hitDie / 2) + 1, aggregated across all the
+// levels above 1 into a single step rather than one step per level.
+export function calculateHitPoints(
+  hitDie: number,
+  finalConScore: number,
+  level: number,
+): CalculatedValue {
+  const conModifier = abilityModifier(finalConScore)
+  const extraLevels = level - 1
+  const steps: CalculationStep[] = [
     { sourceKey: 'hitDieMax', sourceParams: { die: hitDie }, value: hitDie },
-    {
-      sourceKey: 'abilityModifier',
-      sourceParams: { ability: 'CON' },
-      value: abilityModifier(finalConScore),
-    },
-  ])
+  ]
+
+  if (extraLevels > 0) {
+    const perLevelAverage = Math.floor(hitDie / 2) + 1
+    steps.push({
+      sourceKey: 'hitDieAverage',
+      sourceParams: { die: hitDie, levels: extraLevels },
+      value: perLevelAverage * extraLevels,
+    })
+  }
+
+  steps.push(
+    level === 1
+      ? { sourceKey: 'abilityModifier', sourceParams: { ability: 'CON' }, value: conModifier }
+      : {
+          sourceKey: 'abilityModifierPerLevel',
+          sourceParams: { ability: 'CON', level },
+          value: conModifier * level,
+        },
+  )
+
+  return sumSteps(steps)
 }
 
 // Unarmored AC only; PHASE-01 has no equipment system yet.

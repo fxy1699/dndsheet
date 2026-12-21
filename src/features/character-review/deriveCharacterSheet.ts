@@ -19,7 +19,6 @@ import type { AbilityKey, Spell } from '../../rules/types'
 import type { CharacterDraft } from '../character-creation/types'
 
 const ABILITY_KEYS: AbilityKey[] = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']
-const LEVEL = 1 // REQ-002: PHASE-01 only supports level 1 characters.
 
 export interface ProficientValue {
   value: CalculatedValue
@@ -60,7 +59,7 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
   const ancestry = ANCESTRY_BY_ID[draft.ancestryId] ?? human
   const characterClass = CLASS_BY_ID[draft.classId] ?? bard
   const background = BACKGROUND_BY_ID[draft.backgroundId] ?? noble
-  const proficiencyBonus = calculateProficiencyBonus(LEVEL)
+  const proficiencyBonus = calculateProficiencyBonus(draft.level)
 
   const abilityScores = Object.fromEntries(
     ABILITY_KEYS.map((ability) => [
@@ -99,7 +98,7 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
     abilityScores,
     savingThrows,
     skills,
-    hitPoints: calculateHitPoints(characterClass.hitDie, finalScores.CON),
+    hitPoints: calculateHitPoints(characterClass.hitDie, finalScores.CON, draft.level),
     armorClass: calculateArmorClass(finalScores.DEX),
     initiative: calculateInitiative(finalScores.DEX),
     passivePerception: calculatePassivePerception(skills.Perception.value),
