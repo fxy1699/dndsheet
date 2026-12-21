@@ -27,9 +27,12 @@ export function loadDraft(): CharacterDraft | null {
     // the PHASE-01 fixed combination instead of rejecting the whole draft.
     // Drafts saved before REQ-013 (spell selection) won't have these fields
     // either; default to "nothing chosen yet" rather than rejecting the draft.
+    // Drafts saved before REQ-015 (level 2~5) won't have `level`; default to
+    // the level every earlier Phase was fixed at.
     return {
       ...parsed,
       overrides: parsed.overrides ?? {},
+      level: parsed.level ?? 1,
       ancestryId: parsed.ancestryId ?? 'human',
       classId: parsed.classId ?? 'bard',
       backgroundId: parsed.backgroundId ?? 'noble',

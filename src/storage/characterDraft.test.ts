@@ -47,4 +47,18 @@ describe('characterDraft storage', () => {
     expect(loaded?.classId).toBe('bard')
     expect(loaded?.backgroundId).toBe('noble')
   })
+
+  it('defaults a pre-REQ-015 draft (no level field) to level 1', () => {
+    const legacyDraft = {
+      ruleVersion: '2014',
+      ancestryId: 'human',
+      classId: 'bard',
+      backgroundId: 'noble',
+      baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+      chosenSkills: [],
+    }
+    localStorage.setItem('dndsheet:character-draft', JSON.stringify(legacyDraft))
+
+    expect(loadDraft()?.level).toBe(1)
+  })
 })

@@ -13,11 +13,6 @@
   gap: 0.25rem;
 }
 
-.fixedValue {
-  color: var(--text);
-  opacity: 0.8;
-}
-
 .abilityGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

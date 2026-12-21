@@ -7,6 +7,8 @@ export type RuleVersion = '2014' | '2024'
 
 export interface CharacterDraft {
   ruleVersion: RuleVersion
+  /** Character level (REQ-015): 1~5. Defaults to 1 for backward compatibility with drafts saved before PHASE-04. */
+  level: number
   /** Ids into ANCESTRY_BY_ID / CLASS_BY_ID / BACKGROUND_BY_ID (REQ-008: all SRD 5.1 ancestries/classes, background range unchanged). */
   ancestryId: string
   classId: string
@@ -28,9 +30,14 @@ export interface CharacterDraft {
 
 export const ABILITY_KEYS: AbilityKey[] = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']
 
+// REQ-015: selectable character levels (1, the PHASE-01~03 fixed level, through
+// the 5-level cap this Phase opens up to).
+export const LEVELS = [1, 2, 3, 4, 5]
+
 export function createDefaultDraft(): CharacterDraft {
   return {
     ruleVersion: '2014',
+    level: 1,
     ancestryId: 'human',
     classId: 'bard',
     backgroundId: 'noble',
