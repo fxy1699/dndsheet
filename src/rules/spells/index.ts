@@ -1,10 +1,12 @@
 import { cantrips } from './cantrips'
 import { level1Spells } from './level1'
+import { level2Spells } from './level2'
+import { level3Spells } from './level3'
 import type { Spell, SpellPoolRule } from '../types'
 
-export { cantrips, level1Spells }
+export { cantrips, level1Spells, level2Spells, level3Spells }
 
-export const SPELLS: Spell[] = [...cantrips, ...level1Spells]
+export const SPELLS: Spell[] = [...cantrips, ...level1Spells, ...level2Spells, ...level3Spells]
 
 export const SPELL_BY_ID: Record<string, Spell> = Object.fromEntries(
   SPELLS.map((spell) => [spell.id, spell]),
