@@ -64,7 +64,7 @@
   font-size: 0.85em;
 }
 
-.filterActive {
+.filterRow button.filterActive {
   background: var(--accent, #aa3bff);
   color: #fff;
   border-color: var(--accent, #aa3bff);
