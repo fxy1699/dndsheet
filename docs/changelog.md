@@ -21,6 +21,7 @@
 
 ### 2026-12-21
 
+- **开发** 完成 `TASK-029`（实现 4 级属性加值提升 ASI 交互）：`CharacterDraft` 新增 `abilityScoreImprovement` 字段（2 个槽位，支持"同一属性 +2"或"两项属性各 +1"），填卡表单在等级 ≥ 4 时渲染 ASI 选择区，选项按属性最终值不超过 20 的规则禁用，`validateDraft` 新增 `missingASICount` 校验，对应 `REQ-016`。详见 [Phase 04 实际交付](development/phase-04-level-range-2-5.md#实际交付)。
 - **开发** 完成 `TASK-028`（生命值与熟练加值随等级计算）：`calculateHitPoints` 新增 `level` 参数，2~5 级按 SRD 固定值选项（生命骰平均数向上取整）逐级增长；`deriveCharacterSheet` 删掉写死的 1 级常量，改用角色实际等级驱动熟练加值和生命值计算，对应 `REQ-016`。详见 [Phase 04 实际交付](development/phase-04-level-range-2-5.md#实际交付)。
 - **开发** 完成 `TASK-027`（开放等级选择，扩展角色草稿数据结构）：`CharacterDraft` 新增 `level` 字段（默认 1 级，向后兼容旧存档），填卡表单的等级从固定展示"1"改成 1~5 的下拉选择，对应 `REQ-015`。本任务只开放选等级和存草稿，生命值/熟练加值/ASI/法术随等级变化留给后续任务。详见 [Phase 04 实际交付](development/phase-04-level-range-2-5.md#实际交付)。
 - **产品** 建立 `PHASE-04` 文档（[Phase 04](development/phase-04-level-range-2-5.md)），拆解 `TASK-027`~`TASK-034`：开放等级选择、生命值与熟练加值随等级计算、4 级 ASI 交互、整理 2/3 环法术数据、扩展法术池数据模型（含游侠/圣骑士新增为施法职业）、填卡表单接入等级相关法术选择、梳理职业特性计算范围并确定验收样例、执行验收。`docs/development/timeline.md`、`roadmap.md` 同步链接到新文档。

@@ -12,6 +12,7 @@ import {
   noble,
 } from '../../rules'
 import { SPELL_BY_ID, resolveSpellCount } from '../../rules/spells'
+import type { AbilityKey } from '../../rules/types'
 import { SpellDrawer } from './SpellDrawer'
 import styles from './CharacterCreationForm.module.css'
 import { ABILITY_KEYS, LEVELS, type CharacterDraft } from './types'
@@ -64,6 +65,21 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
     onChange({ ...value, ancestryId })
   }
 
+  function setLevel(rawLevel: string) {
+    const level = Number(rawLevel)
+    // Dropping below level 4 makes any chosen ASI points irrelevant, so they
+    // reset rather than silently staying applied at a level that no longer
+    // grants them.
+    const abilityScoreImprovement = level >= 4 ? value.abilityScoreImprovement : [null, null]
+    onChange({ ...value, level, abilityScoreImprovement })
+  }
+
+  function setASISlot(slotIndex: number, ability: AbilityKey | '') {
+    const abilityScoreImprovement = [...value.abilityScoreImprovement]
+    abilityScoreImprovement[slotIndex] = ability === '' ? null : ability
+    onChange({ ...value, abilityScoreImprovement })
+  }
+
   function setCharacterClass(classId: string) {
     // The previous skill/spell selections may no longer fit the new class's
     // skillChoices/spellSelection (different counts, different pools), so
@@ -105,11 +121,7 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
 
       <div className={styles.field}>
         <label htmlFor="level">{t('characterCreation.levelLabel')}</label>
-        <select
-          id="level"
-          value={value.level}
-          onChange={(event) => onChange({ ...value, level: Number(event.target.value) })}
-        >
+        <select id="level" value={value.level} onChange={(event) => setLevel(event.target.value)}>
           {LEVELS.map((level) => (
             <option key={level} value={level}>
               {level}
@@ -228,6 +240,51 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
           })}
         </div>
       </fieldset>
+
+      {value.level >= 4 ? (
+        <fieldset className={styles.field}>
+          <legend>{t('characterCreation.asiTitle')}</legend>
+          <p>{t('characterCreation.asiHint')}</p>
+          {validation.missingASICount > 0 ? (
+            <p className={styles.fieldError}>
+              {t('characterCreation.asiIncomplete', { count: validation.missingASICount })}
+            </p>
+          ) : null}
+          <div className={styles.abilityGrid}>
+            {[0, 1].map((slotIndex) => (
+              <label key={slotIndex}>
+                {t('characterCreation.asiPointLabel', { index: slotIndex + 1 })}
+                <select
+                  value={value.abilityScoreImprovement[slotIndex] ?? ''}
+                  onChange={(event) => setASISlot(slotIndex, event.target.value as AbilityKey | '')}
+                >
+                  <option value="">{t('characterCreation.asiPointPlaceholder')}</option>
+                  {ABILITY_KEYS.map((ability) => {
+                    const otherSlotCount = value.abilityScoreImprovement.filter(
+                      (picked, index) => index !== slotIndex && picked === ability,
+                    ).length
+                    const scoreBeforeASI = calculateAbilityScore(
+                      ability,
+                      value.baseAbilityScores[ability],
+                      selectedAncestry,
+                    ).total
+                    // REQ-016: no ability's final score (base + ancestry + ASI)
+                    // can exceed 20, so an option that would push past it is
+                    // disabled rather than allowed and flagged afterward.
+                    const disabled =
+                      !Number.isNaN(scoreBeforeASI) && scoreBeforeASI + otherSlotCount + 1 > 20
+                    return (
+                      <option key={ability} value={ability} disabled={disabled}>
+                        {ability}
+                      </option>
+                    )
+                  })}
+                </select>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
 
       {selectedClass.spellSelection ? (
         <fieldset className={styles.field}>

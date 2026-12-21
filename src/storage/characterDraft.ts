@@ -38,6 +38,8 @@ export function loadDraft(): CharacterDraft | null {
       backgroundId: parsed.backgroundId ?? 'noble',
       chosenCantrips: parsed.chosenCantrips ?? [],
       chosenLevel1Spells: parsed.chosenLevel1Spells ?? [],
+      // Drafts saved before REQ-016 (ASI) won't have this field either.
+      abilityScoreImprovement: parsed.abilityScoreImprovement ?? [null, null],
     }
   } catch (error) {
     console.error('Failed to load character draft', error)

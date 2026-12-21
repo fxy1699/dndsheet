@@ -20,6 +20,13 @@ export interface CharacterDraft {
   chosenCantrips: string[]
   chosenLevel1Spells: string[]
   /**
+   * 4th-level Ability Score Improvement (REQ-016): exactly 2 entries once
+   * level reaches 4. Both entries naming the same ability means "+2 to one
+   * ability"; two different abilities means "+1 to two abilities". `null`
+   * entries are unfilled slots. Unused (stays `[null, null]`) below level 4.
+   */
+  abilityScoreImprovement: (AbilityKey | null)[]
+  /**
    * House-rule manual overrides (REQ-007): keyed by a field id such as
    * `ability.STR`, `savingThrow.DEX`, `skill.History`, `hitPoints`. A value
    * present here replaces the calculated total for that field and is shown
@@ -34,6 +41,12 @@ export const ABILITY_KEYS: AbilityKey[] = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'C
 // the 5-level cap this Phase opens up to).
 export const LEVELS = [1, 2, 3, 4, 5]
 
+// REQ-016: how many of the 2 level-4 ASI points landed on `ability` (0, 1, or
+// both, i.e. 2).
+export function asiBonusFor(abilityScoreImprovement: (AbilityKey | null)[], ability: AbilityKey) {
+  return abilityScoreImprovement.filter((picked) => picked === ability).length
+}
+
 export function createDefaultDraft(): CharacterDraft {
   return {
     ruleVersion: '2014',
@@ -45,6 +58,7 @@ export function createDefaultDraft(): CharacterDraft {
     chosenSkills: [],
     chosenCantrips: [],
     chosenLevel1Spells: [],
+    abilityScoreImprovement: [null, null],
     overrides: {},
   }
 }

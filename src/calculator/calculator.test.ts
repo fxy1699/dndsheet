@@ -54,6 +54,23 @@ describe('ability scores', () => {
     expect(abilityModifier(15)).toBe(2)
     expect(abilityModifier(9)).toBe(-1)
   })
+
+  it('adds a level-4 ASI bonus as its own basis step (REQ-016)', () => {
+    const withoutASI = calculateAbilityScore('STR', 12, human)
+    expect(withoutASI.total).toBe(13)
+    expect(withoutASI.steps).toHaveLength(2) // no abilityScoreImprovement step when asiBonus is 0
+
+    const plusOne = calculateAbilityScore('STR', 12, human, 1)
+    expect(plusOne.total).toBe(14)
+    expect(plusOne.steps).toEqual([
+      { sourceKey: 'baseScore', value: 12 },
+      { sourceKey: 'ancestryBonus', sourceParams: { name: 'Human' }, value: 1 },
+      { sourceKey: 'abilityScoreImprovement', value: 1 },
+    ])
+
+    const plusTwo = calculateAbilityScore('STR', 12, human, 2)
+    expect(plusTwo.total).toBe(15)
+  })
 })
 
 describe('level 1 proficiency bonus', () => {

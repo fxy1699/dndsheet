@@ -12,6 +12,8 @@ export interface DraftValidation {
   /** The chosen class's `spellSelection` counts (REQ-013); 0 for non-spellcasting classes. */
   missingCantripCount: number
   missingLevel1SpellCount: number
+  /** REQ-016: 0 below level 4, otherwise how many of the 2 ASI points still need an ability picked. */
+  missingASICount: number
 }
 
 export function validateDraft(draft: CharacterDraft): DraftValidation {
@@ -38,15 +40,20 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
     missingLevel1SpellCount = Math.max(0, level1Count - draft.chosenLevel1Spells.length)
   }
 
+  const missingASICount =
+    draft.level >= 4 ? draft.abilityScoreImprovement.filter((picked) => picked === null).length : 0
+
   return {
     isValid:
       missingAbilityScores.length === 0 &&
       missingSkillCount === 0 &&
       missingCantripCount === 0 &&
-      missingLevel1SpellCount === 0,
+      missingLevel1SpellCount === 0 &&
+      missingASICount === 0,
     missingAbilityScores,
     missingSkillCount,
     missingCantripCount,
     missingLevel1SpellCount,
+    missingASICount,
   }
 }
