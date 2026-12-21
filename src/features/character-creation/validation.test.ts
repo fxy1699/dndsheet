@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { AbilityKey } from '../../rules/types'
 import { createDefaultDraft } from './types'
 import { validateDraft } from './validation'
 
@@ -54,5 +55,43 @@ describe('validateDraft spell selection (REQ-013)', () => {
     expect(validation.missingCantripCount).toBe(0)
     expect(validation.missingLevel1SpellCount).toBe(0)
     expect(validation.isValid).toBe(false) // still invalid overall because of the missing ability score
+  })
+})
+
+describe('validateDraft ability score improvement (REQ-016)', () => {
+  it('does not require ASI picks below level 4', () => {
+    const draft = { ...createDefaultDraft(), level: 3 }
+    expect(validateDraft(draft).missingASICount).toBe(0)
+  })
+
+  it('requires both ASI points to be picked once level reaches 4', () => {
+    const draft = { ...createDefaultDraft(), level: 4 }
+    expect(validateDraft(draft).missingASICount).toBe(2)
+  })
+
+  it('is satisfied once both ASI slots are picked (same ability twice, i.e. +2)', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      level: 4,
+      abilityScoreImprovement: ['STR', 'STR'] as (AbilityKey | null)[],
+      chosenSkills: ['Performance', 'Insight', 'Arcana'],
+      chosenCantrips: ['dancing-lights', 'light'],
+      chosenLevel1Spells: ['animal-friendship', 'bane', 'charm-person', 'comprehend-languages'],
+    }
+    const validation = validateDraft(draft)
+    expect(validation.missingASICount).toBe(0)
+    expect(validation.isValid).toBe(true)
+  })
+
+  it('is satisfied once both ASI slots are picked (two different abilities, i.e. +1 each)', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      level: 4,
+      abilityScoreImprovement: ['STR', 'DEX'] as (AbilityKey | null)[],
+      chosenSkills: ['Performance', 'Insight', 'Arcana'],
+      chosenCantrips: ['dancing-lights', 'light'],
+      chosenLevel1Spells: ['animal-friendship', 'bane', 'charm-person', 'comprehend-languages'],
+    }
+    expect(validateDraft(draft).missingASICount).toBe(0)
   })
 })

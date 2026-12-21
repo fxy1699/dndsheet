@@ -16,7 +16,7 @@ import { ANCESTRY_BY_ID, BACKGROUND_BY_ID, CLASS_BY_ID, bard, human, noble } fro
 import { SKILL_ABILITY } from '../../rules/skills'
 import { SPELL_BY_ID } from '../../rules/spells'
 import type { AbilityKey, Spell } from '../../rules/types'
-import type { CharacterDraft } from '../character-creation/types'
+import { asiBonusFor, type CharacterDraft } from '../character-creation/types'
 
 const ABILITY_KEYS: AbilityKey[] = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']
 
@@ -64,7 +64,12 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
   const abilityScores = Object.fromEntries(
     ABILITY_KEYS.map((ability) => [
       ability,
-      calculateAbilityScore(ability, draft.baseAbilityScores[ability], ancestry),
+      calculateAbilityScore(
+        ability,
+        draft.baseAbilityScores[ability],
+        ancestry,
+        asiBonusFor(draft.abilityScoreImprovement, ability),
+      ),
     ]),
   ) as Record<AbilityKey, CalculatedValue>
 

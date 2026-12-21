@@ -61,4 +61,19 @@ describe('characterDraft storage', () => {
 
     expect(loadDraft()?.level).toBe(1)
   })
+
+  it('defaults a pre-REQ-016 draft (no abilityScoreImprovement field) to no ASI picks', () => {
+    const legacyDraft = {
+      ruleVersion: '2014',
+      level: 4,
+      ancestryId: 'human',
+      classId: 'bard',
+      backgroundId: 'noble',
+      baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+      chosenSkills: [],
+    }
+    localStorage.setItem('dndsheet:character-draft', JSON.stringify(legacyDraft))
+
+    expect(loadDraft()?.abilityScoreImprovement).toEqual([null, null])
+  })
 })

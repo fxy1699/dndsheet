@@ -31,6 +31,72 @@ describe('CharacterCreationForm', () => {
     expect(levelSelect).toHaveValue('3')
   })
 
+  it('hides the ASI section below level 4 (REQ-016)', () => {
+    render(<Harness />)
+    expect(screen.queryByRole('group', { name: '属性加值提升（ASI）' })).not.toBeInTheDocument()
+  })
+
+  it('shows two ASI point pickers at level 4 and lets each pick an ability', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '等级' }), { target: { value: '4' } })
+    const asiGroup = screen.getByRole('group', { name: '属性加值提升（ASI）' })
+    const pointSelects = within(asiGroup).getAllByRole('combobox')
+    expect(pointSelects).toHaveLength(2)
+
+    fireEvent.change(pointSelects[0], { target: { value: 'STR' } })
+    fireEvent.change(pointSelects[1], { target: { value: 'STR' } }) // same ability twice = +2
+    expect(pointSelects[0]).toHaveValue('STR')
+    expect(pointSelects[1]).toHaveValue('STR')
+  })
+
+  it('shows and clears the "still need to pick" hint as ASI points are assigned', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '等级' }), { target: { value: '4' } })
+    expect(screen.getByText('还需要分配 2 点属性加值')).toBeInTheDocument()
+
+    const asiGroup = screen.getByRole('group', { name: '属性加值提升（ASI）' })
+    const pointSelects = within(asiGroup).getAllByRole('combobox')
+    fireEvent.change(pointSelects[0], { target: { value: 'STR' } })
+    fireEvent.change(pointSelects[1], { target: { value: 'DEX' } })
+    expect(screen.queryByText(/还需要分配/)).not.toBeInTheDocument()
+  })
+
+  it('disables an ability option in the other slot once picking it would exceed the 20 cap', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '等级' }), { target: { value: '4' } })
+    // Human gives +1 to every ability; base 18 -> final 19 before ASI, so a
+    // second +1 on top of a first would reach 20 (fine) but a third point
+    // would exceed it. Push STR to 19 (base 18) so one ASI point is still
+    // fine but using STR for *both* slots (+2) would reach 21 and must be
+    // blocked on the second slot once the first already picked STR.
+    fireEvent.change(screen.getByLabelText('STR'), { target: { value: '18' } })
+
+    const asiGroup = screen.getByRole('group', { name: '属性加值提升（ASI）' })
+    const pointSelects = within(asiGroup).getAllByRole('combobox')
+    fireEvent.change(pointSelects[0], { target: { value: 'STR' } })
+
+    const strOptionInSecondSelect = within(pointSelects[1]).getByRole('option', { name: 'STR' })
+    expect(strOptionInSecondSelect).toBeDisabled()
+  })
+
+  it('resets ASI picks when the level drops back below 4', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '等级' }), { target: { value: '4' } })
+    const firstSelects = within(
+      screen.getByRole('group', { name: '属性加值提升（ASI）' }),
+    ).getAllByRole('combobox')
+    fireEvent.change(firstSelects[0], { target: { value: 'STR' } })
+
+    fireEvent.change(screen.getByRole('combobox', { name: '等级' }), { target: { value: '2' } })
+    expect(screen.queryByRole('group', { name: '属性加值提升（ASI）' })).not.toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('combobox', { name: '等级' }), { target: { value: '4' } })
+    const secondSelects = within(
+      screen.getByRole('group', { name: '属性加值提升（ASI）' }),
+    ).getAllByRole('combobox')
+    expect(secondSelects[0]).toHaveValue('')
+  })
+
   it('offers all 9 SRD ancestries and 12 SRD classes as real choices (REQ-008)', () => {
     render(<Harness />)
     const ancestryOptions = screen
