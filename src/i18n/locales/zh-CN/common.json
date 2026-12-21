@@ -61,6 +61,8 @@
     "abilityModifier": "{{ability}} 调整值",
     "proficiencyBonus": "熟练加值",
     "hitDieMax": "生命骰（d{{die}}，1 级取最大值）",
+    "hitDieAverage": "生命骰（d{{die}} 固定平均值，{{levels}} 级）",
+    "abilityModifierPerLevel": "{{ability}} 调整值 × {{level}} 级",
     "unarmoredBase": "基础值（无护甲）",
     "passiveBase": "基础值",
     "perceptionCheckModifier": "察觉检定调整值",

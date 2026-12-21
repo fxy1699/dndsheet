@@ -82,7 +82,7 @@ describe('sample character: level 1 human bard', () => {
   })
 
   it('has 10 hit points at level 1 (d8 max + CON modifier)', () => {
-    expect(calculateHitPoints(bard.hitDie, scores.CON).total).toBe(10)
+    expect(calculateHitPoints(bard.hitDie, scores.CON, 1).total).toBe(10)
   })
 
   it('has unarmored AC of 12', () => {
@@ -100,6 +100,47 @@ describe('sample character: level 1 human bard', () => {
 
   it('has a speed of 30 ft (human base speed, REQ-011)', () => {
     expect(calculateSpeed(human.speed).total).toBe(30)
+  })
+})
+
+describe('level-based hit points and proficiency bonus (REQ-016)', () => {
+  it('proficiency bonus is +2 at levels 2~4 and +3 at level 5', () => {
+    expect(calculateProficiencyBonus(2)).toBe(2)
+    expect(calculateProficiencyBonus(3)).toBe(2)
+    expect(calculateProficiencyBonus(4)).toBe(2)
+    expect(calculateProficiencyBonus(5)).toBe(3)
+  })
+
+  it('adds a fixed average per level above 1 (d8 bard, CON modifier +1)', () => {
+    // Level 1: 8 (max) + 1 = 9. Each extra level: floor(8/2)+1 = 5, +1 CON.
+    expect(calculateHitPoints(8, 12, 1).total).toBe(9)
+    expect(calculateHitPoints(8, 12, 2).total).toBe(9 + 6)
+    expect(calculateHitPoints(8, 12, 5).total).toBe(9 + 6 * 4)
+  })
+
+  it('scales the fixed average by hit die size (d6 wizard, d12 barbarian)', () => {
+    // d6: floor(6/2)+1 = 4 per extra level. d12: floor(12/2)+1 = 7 per extra level.
+    expect(calculateHitPoints(6, 10, 3).total).toBe(6 + 4 * 2)
+    expect(calculateHitPoints(12, 10, 3).total).toBe(12 + 7 * 2)
+  })
+
+  it('reports per-level basis steps distinct from the level-1 breakdown', () => {
+    const level1 = calculateHitPoints(8, 14, 1)
+    expect(level1.steps).toEqual([
+      { sourceKey: 'hitDieMax', sourceParams: { die: 8 }, value: 8 },
+      { sourceKey: 'abilityModifier', sourceParams: { ability: 'CON' }, value: 2 },
+    ])
+
+    const level3 = calculateHitPoints(8, 14, 3)
+    expect(level3.steps).toEqual([
+      { sourceKey: 'hitDieMax', sourceParams: { die: 8 }, value: 8 },
+      { sourceKey: 'hitDieAverage', sourceParams: { die: 8, levels: 2 }, value: 10 },
+      {
+        sourceKey: 'abilityModifierPerLevel',
+        sourceParams: { ability: 'CON', level: 3 },
+        value: 6,
+      },
+    ])
   })
 })
 
