@@ -11,12 +11,24 @@ function Harness() {
 }
 
 describe('CharacterCreationForm', () => {
-  it('defaults to the PHASE-01 sample combination and fixes level to 1', () => {
+  it('defaults to the PHASE-01 sample combination and level 1', () => {
     render(<Harness />)
     expect(screen.getByRole('combobox', { name: '种族' })).toHaveValue('human')
     expect(screen.getByRole('combobox', { name: '职业' })).toHaveValue('bard')
     expect(screen.getByRole('combobox', { name: '背景' })).toHaveValue('noble')
-    expect(screen.getByText('1')).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: '等级' })).toHaveValue('1')
+  })
+
+  it('offers levels 1~5 as real choices (REQ-015)', () => {
+    render(<Harness />)
+    const levelSelect = screen.getByRole('combobox', { name: '等级' })
+    const levelOptions = Array.from(levelSelect.querySelectorAll('option')).map(
+      (option) => option.textContent,
+    )
+    expect(levelOptions).toEqual(['1', '2', '3', '4', '5'])
+
+    fireEvent.change(levelSelect, { target: { value: '3' } })
+    expect(levelSelect).toHaveValue('3')
   })
 
   it('offers all 9 SRD ancestries and 12 SRD classes as real choices (REQ-008)', () => {

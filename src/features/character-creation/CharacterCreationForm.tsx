@@ -14,7 +14,7 @@ import {
 import { SPELL_BY_ID, resolveSpellCount } from '../../rules/spells'
 import { SpellDrawer } from './SpellDrawer'
 import styles from './CharacterCreationForm.module.css'
-import { ABILITY_KEYS, type CharacterDraft } from './types'
+import { ABILITY_KEYS, LEVELS, type CharacterDraft } from './types'
 import { validateDraft } from './validation'
 
 interface CharacterCreationFormProps {
@@ -104,8 +104,18 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
       </div>
 
       <div className={styles.field}>
-        <span>{t('characterCreation.levelLabel')}</span>
-        <span className={styles.fixedValue}>1</span>
+        <label htmlFor="level">{t('characterCreation.levelLabel')}</label>
+        <select
+          id="level"
+          value={value.level}
+          onChange={(event) => onChange({ ...value, level: Number(event.target.value) })}
+        >
+          {LEVELS.map((level) => (
+            <option key={level} value={level}>
+              {level}
+            </option>
+          ))}
+        </select>
       </div>
       <div className={styles.field}>
         <label htmlFor="ancestry">{t('characterCreation.ancestryLabel')}</label>

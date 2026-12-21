@@ -21,6 +21,7 @@
 
 ### 2026-12-21
 
+- **开发** 完成 `TASK-027`（开放等级选择，扩展角色草稿数据结构）：`CharacterDraft` 新增 `level` 字段（默认 1 级，向后兼容旧存档），填卡表单的等级从固定展示"1"改成 1~5 的下拉选择，对应 `REQ-015`。本任务只开放选等级和存草稿，生命值/熟练加值/ASI/法术随等级变化留给后续任务。详见 [Phase 04 实际交付](development/phase-04-level-range-2-5.md#实际交付)。
 - **产品** 建立 `PHASE-04` 文档（[Phase 04](development/phase-04-level-range-2-5.md)），拆解 `TASK-027`~`TASK-034`：开放等级选择、生命值与熟练加值随等级计算、4 级 ASI 交互、整理 2/3 环法术数据、扩展法术池数据模型（含游侠/圣骑士新增为施法职业）、填卡表单接入等级相关法术选择、梳理职业特性计算范围并确定验收样例、执行验收。`docs/development/timeline.md`、`roadmap.md` 同步链接到新文档。
 - **产品** 正式评审确认 `PHASE-04` PRD：分配 `REQ-015`（等级范围开放，取代 `REQ-002` 的等级限制）、`REQ-016`（等级相关数值计算范围：生命值/熟练加值/ASI）、`REQ-017`（法术环阶与法术位扩展，含游侠/圣骑士从 2 级起纳入施法职业）、`REQ-018`（职业特性计算范围：自动数值型接入计算，选择型延期登记缺陷），登记到[需求与验收追踪表](traceability.md)（新增 `AC-021`~`AC-024`，状态"待验收"）。范围限定 2~5 级、单一职业模型，不做多重职业和专长替代 ASI。PRD 状态保持"已确认"（版本 4.0）。详见 [PRD](PRD.md#phase-04-已确认的评审结论)。
 - **产品** `PHASE-03`（完整法术机制）正式验收通过：用户复核 `TASK-026` 的 Agent 自测证据（三个样例职业在真实浏览器里走完建卡→核对流程的截图）后确认，`AC-018`~`AC-020` 状态改为"已验收"，`PHASE-03` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-03` 全部验收完成，下一步是规划后续 Phase 方向。详见 [Phase 03](development/phase-03-full-spellcasting.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
