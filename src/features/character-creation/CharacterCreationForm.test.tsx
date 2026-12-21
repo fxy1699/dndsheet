@@ -5,8 +5,8 @@ import { CharacterCreationForm } from './CharacterCreationForm'
 import { createDefaultDraft, type CharacterDraft } from './types'
 import zhCNCommon from '../../i18n/locales/zh-CN/common.json'
 
-function Harness() {
-  const [draft, setDraft] = useState<CharacterDraft>(createDefaultDraft())
+function Harness({ initialDraft }: { initialDraft?: CharacterDraft } = {}) {
+  const [draft, setDraft] = useState<CharacterDraft>(initialDraft ?? createDefaultDraft())
   return <CharacterCreationForm value={draft} onChange={setDraft} />
 }
 
@@ -169,9 +169,9 @@ describe('CharacterCreationForm', () => {
 
   it('shows spell selection drawers for a spellcasting class with the expected counts (REQ-013/REQ-014)', () => {
     render(<Harness />)
-    // default class is Bard: 2 cantrips, 4 1st-level spells, both fixed counts
+    // default class/level is level 1 Bard: 2 cantrips, 4 known spells
     expect(screen.getByRole('button', { name: /选择戏法.*0\/2/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /选择 1 环法术.*0\/4/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /选择法术.*0\/4/ })).toBeInTheDocument()
   })
 
   it('lets the player pick spells from the cantrip drawer up to the allowed count', () => {
@@ -210,5 +210,69 @@ describe('CharacterCreationForm', () => {
     })
 
     expect(screen.getByRole('button', { name: /选择戏法.*0\/4/ })).toBeInTheDocument()
+  })
+
+  it('hides the spell section for a half-caster (Paladin) below character level 2 (REQ-017)', () => {
+    const draft = { ...createDefaultDraft(), classId: 'paladin', level: 1 }
+    render(<Harness initialDraft={draft} />)
+    expect(screen.queryByRole('button', { name: /选择法术/ })).not.toBeInTheDocument()
+  })
+
+  it('shows the spell section for a half-caster (Paladin) once character level reaches 2 (REQ-017)', () => {
+    const draft = { ...createDefaultDraft(), classId: 'paladin', level: 2 }
+    render(<Harness initialDraft={draft} />)
+    // Paladin has no cantrips at all, only the combined spells pool. Default
+    // ability scores (10 + human's +1) give a CHA modifier of 0, so prepared
+    // = floor(2 / 2) + 0 = 1.
+    expect(screen.queryByRole('button', { name: /选择戏法/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /选择法术.*0\/1/ })).toBeInTheDocument()
+  })
+
+  it('increases a known-caster’s required spell count as character level rises (REQ-017)', () => {
+    const draft = { ...createDefaultDraft(), level: 1 } // bard
+    render(<Harness initialDraft={draft} />)
+    expect(screen.getByRole('button', { name: /选择法术.*0\/4/ })).toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('combobox', { name: '等级' }), { target: { value: '2' } })
+    expect(screen.getByRole('button', { name: /选择法术.*0\/5/ })).toBeInTheDocument()
+  })
+
+  it('offers higher-level spells once character level opens them up, filtered out below that level (REQ-017)', () => {
+    const draft = { ...createDefaultDraft(), classId: 'wizard', level: 1 }
+    render(<Harness initialDraft={draft} />)
+    fireEvent.click(screen.getByRole('button', { name: /选择法术/ }))
+    const dialogAtLevel1 = screen.getByRole('dialog', {
+      name: zhCNCommon.characterCreation.spellsLabel,
+    })
+    // Fireball is a 3rd-level spell, not selectable at character level 1.
+    expect(
+      within(dialogAtLevel1).queryByText(zhCNCommon.spellNames.Fireball),
+    ).not.toBeInTheDocument()
+    fireEvent.click(
+      within(dialogAtLevel1).getByRole('button', {
+        name: zhCNCommon.characterCreation.spellDrawerClose,
+      }),
+    )
+
+    fireEvent.change(screen.getByRole('combobox', { name: '等级' }), { target: { value: '5' } })
+    fireEvent.click(screen.getByRole('button', { name: /选择法术/ }))
+    const dialogAtLevel5 = screen.getByRole('dialog', {
+      name: zhCNCommon.characterCreation.spellsLabel,
+    })
+    expect(within(dialogAtLevel5).getByText(zhCNCommon.spellNames.Fireball)).toBeInTheDocument()
+  })
+
+  it('prunes a chosen spell that is no longer available after the level drops (REQ-017)', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      classId: 'wizard',
+      level: 5,
+      chosenSpells: ['fireball'],
+    }
+    render(<Harness initialDraft={draft} />)
+    expect(screen.getByRole('button', { name: /选择法术.*1\// })).toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('combobox', { name: '等级' }), { target: { value: '1' } })
+    expect(screen.getByRole('button', { name: /选择法术.*0\// })).toBeInTheDocument()
   })
 })

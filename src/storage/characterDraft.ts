@@ -29,6 +29,10 @@ export function loadDraft(): CharacterDraft | null {
     // either; default to "nothing chosen yet" rather than rejecting the draft.
     // Drafts saved before REQ-015 (level 2~5) won't have `level`; default to
     // the level every earlier Phase was fixed at.
+    // Drafts saved before REQ-017 had `chosenLevel1Spells` instead of the
+    // renamed `chosenSpells` (REQ-017 merged all non-cantrip spell levels
+    // into one combined pick); migrate the old field name forward.
+    const legacy = parsed as CharacterDraft & { chosenLevel1Spells?: string[] }
     return {
       ...parsed,
       overrides: parsed.overrides ?? {},
@@ -37,7 +41,7 @@ export function loadDraft(): CharacterDraft | null {
       classId: parsed.classId ?? 'bard',
       backgroundId: parsed.backgroundId ?? 'noble',
       chosenCantrips: parsed.chosenCantrips ?? [],
-      chosenLevel1Spells: parsed.chosenLevel1Spells ?? [],
+      chosenSpells: parsed.chosenSpells ?? legacy.chosenLevel1Spells ?? [],
       // Drafts saved before REQ-016 (ASI) won't have this field either.
       abilityScoreImprovement: parsed.abilityScoreImprovement ?? [null, null],
     }

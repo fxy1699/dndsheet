@@ -139,11 +139,11 @@ describe('CharacterReview', () => {
     expect(abilityRow?.textContent).toContain('INT')
   })
 
-  it('shows chosen cantrips and 1st-level spells in the spellcasting block (REQ-013/REQ-014)', () => {
+  it('shows chosen cantrips and spells in the spellcasting block (REQ-013/REQ-014/REQ-017)', () => {
     const draft: CharacterDraft = {
       ...createDefaultDraft(),
       chosenCantrips: ['mage-hand', 'light'],
-      chosenLevel1Spells: ['healing-word', 'sleep'],
+      chosenSpells: ['healing-word', 'sleep'],
     }
     render(<Harness initialDraft={draft} />)
 
@@ -154,10 +154,14 @@ describe('CharacterReview', () => {
       within(spellcastingTable).getByText(zhCNCommon.spellNames['Mage Hand']),
     ).toBeInTheDocument()
     expect(within(spellcastingTable).getByText(zhCNCommon.spellNames.Light)).toBeInTheDocument()
+    // Non-cantrip spells show their level alongside the name (REQ-017: the
+    // list can now mix 1st~3rd-level spells, unlike the cantrip-only list).
     expect(
-      within(spellcastingTable).getByText(zhCNCommon.spellNames['Healing Word']),
+      within(spellcastingTable).getByText(`${zhCNCommon.spellNames['Healing Word']}（1 环）`),
     ).toBeInTheDocument()
-    expect(within(spellcastingTable).getByText(zhCNCommon.spellNames.Sleep)).toBeInTheDocument()
+    expect(
+      within(spellcastingTable).getByText(`${zhCNCommon.spellNames.Sleep}（1 环）`),
+    ).toBeInTheDocument()
   })
 
   it('hides the spellcasting block for a non-caster and for paladin/ranger at level 1 (REQ-009)', () => {

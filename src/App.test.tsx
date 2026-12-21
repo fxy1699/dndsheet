@@ -31,17 +31,17 @@ function chooseRequiredSpells() {
     }),
   )
 
-  fireEvent.click(screen.getByRole('button', { name: /选择 1 环法术/ }))
-  const level1Dialog = screen.getByRole('dialog', {
-    name: zhCNCommon.characterCreation.level1SpellsLabel,
+  fireEvent.click(screen.getByRole('button', { name: /选择法术/ }))
+  const spellsDialog = screen.getByRole('dialog', {
+    name: zhCNCommon.characterCreation.spellsLabel,
   })
-  const level1Checkboxes = within(level1Dialog).getAllByRole('checkbox')
-  fireEvent.click(level1Checkboxes[0])
-  fireEvent.click(level1Checkboxes[1])
-  fireEvent.click(level1Checkboxes[2])
-  fireEvent.click(level1Checkboxes[3])
+  const spellCheckboxes = within(spellsDialog).getAllByRole('checkbox')
+  fireEvent.click(spellCheckboxes[0])
+  fireEvent.click(spellCheckboxes[1])
+  fireEvent.click(spellCheckboxes[2])
+  fireEvent.click(spellCheckboxes[3])
   fireEvent.click(
-    within(level1Dialog).getByRole('button', {
+    within(spellsDialog).getByRole('button', {
       name: zhCNCommon.characterCreation.spellDrawerClose,
     }),
   )

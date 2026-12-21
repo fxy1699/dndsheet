@@ -80,15 +80,21 @@ describe('PHASE-03/PHASE-04 1st-level spell data (REQ-012/REQ-017)', () => {
 })
 
 describe('PHASE-04 2nd-level spell data (REQ-017)', () => {
-  it('has 52 unique 2nd-level spells, all licensed as SRD 5.1 CC-BY-4.0', () => {
-    expect(level2Spells).toHaveLength(52)
+  it('has 54 unique 2nd-level spells (52 from the 6 original casters + 2 Paladin-only additions), all licensed as SRD 5.1 CC-BY-4.0', () => {
+    expect(level2Spells).toHaveLength(54)
     const ids = level2Spells.map((spell) => spell.id)
-    expect(new Set(ids).size).toBe(52)
+    expect(new Set(ids).size).toBe(54)
     for (const spell of level2Spells) {
       expect(spell.license).toBe('CC-BY-4.0')
       expect(spell.reference).toBe('SRD 5.1')
       expect(spell.level).toBe(2)
     }
+  })
+
+  it('spot-checks the 2 Paladin-only 2nd-level additions', () => {
+    const byId = Object.fromEntries(level2Spells.map((s) => [s.id, s]))
+    expect(byId['branding-smite'].school).toBe('Evocation')
+    expect(byId['find-steed'].school).toBe('Conjuration')
   })
 
   it('every 2nd-level spell has non-empty casting time, range, components and duration', () => {

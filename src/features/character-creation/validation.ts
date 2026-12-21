@@ -1,7 +1,7 @@
 import { abilityModifier, calculateAbilityScore } from '../../calculator'
 import { ANCESTRY_BY_ID, CLASS_BY_ID, bard, human } from '../../rules'
-import { resolveSpellCount } from '../../rules/spells'
-import { ABILITY_KEYS, type CharacterDraft } from './types'
+import { maxSpellLevelAvailable, resolveSpellCount, SPELL_BY_ID } from '../../rules/spells'
+import { ABILITY_KEYS, asiBonusFor, type CharacterDraft } from './types'
 
 export interface DraftValidation {
   isValid: boolean
@@ -9,9 +9,9 @@ export interface DraftValidation {
   missingAbilityScores: (typeof ABILITY_KEYS)[number][]
   /** The chosen class requires choosing exactly `skillChoices.count` skills (REQ-008 generalizes REQ-003). */
   missingSkillCount: number
-  /** The chosen class's `spellSelection` counts (REQ-013); 0 for non-spellcasting classes. */
+  /** The chosen class's `spellSelection` counts (REQ-013/REQ-017); 0 for non-spellcasting classes or when no spell level is available yet (half-casters below level 2). */
   missingCantripCount: number
-  missingLevel1SpellCount: number
+  missingSpellCount: number
   /** REQ-016: 0 below level 4, otherwise how many of the 2 ASI points still need an ability picked. */
   missingASICount: number
 }
@@ -24,20 +24,40 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
   const missingSkillCount = Math.max(0, chosenClass.skillChoices.count - draft.chosenSkills.length)
 
   let missingCantripCount = 0
-  let missingLevel1SpellCount = 0
+  let missingSpellCount = 0
   const ability = chosenClass.spellcastingAbility
-  if (chosenClass.spellSelection && ability && !missingAbilityScores.includes(ability)) {
+  const maxSpellLevel = maxSpellLevelAvailable(chosenClass.spellcasterType, draft.level)
+  if (
+    chosenClass.spellSelection &&
+    maxSpellLevel > 0 &&
+    ability &&
+    !missingAbilityScores.includes(ability)
+  ) {
     const ancestry = ANCESTRY_BY_ID[draft.ancestryId] ?? human
     const finalScore = calculateAbilityScore(
       ability,
       draft.baseAbilityScores[ability],
       ancestry,
+      asiBonusFor(draft.abilityScoreImprovement, ability),
     ).total
     const modifier = abilityModifier(finalScore)
-    const cantripCount = resolveSpellCount(chosenClass.spellSelection.cantrips, modifier)
-    const level1Count = resolveSpellCount(chosenClass.spellSelection.level1, modifier)
-    missingCantripCount = Math.max(0, cantripCount - draft.chosenCantrips.length)
-    missingLevel1SpellCount = Math.max(0, level1Count - draft.chosenLevel1Spells.length)
+    if (chosenClass.spellSelection.cantrips) {
+      const cantripCount = resolveSpellCount(
+        chosenClass.spellSelection.cantrips.count,
+        draft.level,
+        modifier,
+      )
+      missingCantripCount = Math.max(0, cantripCount - draft.chosenCantrips.length)
+    }
+    const spellCount = resolveSpellCount(
+      chosenClass.spellSelection.spells.count,
+      draft.level,
+      modifier,
+    )
+    const validChosenSpellCount = draft.chosenSpells.filter(
+      (id) => (SPELL_BY_ID[id]?.level ?? 0) <= maxSpellLevel,
+    ).length
+    missingSpellCount = Math.max(0, spellCount - validChosenSpellCount)
   }
 
   const missingASICount =
@@ -48,12 +68,12 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
       missingAbilityScores.length === 0 &&
       missingSkillCount === 0 &&
       missingCantripCount === 0 &&
-      missingLevel1SpellCount === 0 &&
+      missingSpellCount === 0 &&
       missingASICount === 0,
     missingAbilityScores,
     missingSkillCount,
     missingCantripCount,
-    missingLevel1SpellCount,
+    missingSpellCount,
     missingASICount,
   }
 }

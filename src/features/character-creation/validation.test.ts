@@ -4,10 +4,10 @@ import { createDefaultDraft } from './types'
 import { validateDraft } from './validation'
 
 describe('validateDraft spell selection (REQ-013)', () => {
-  it('flags a fixed-count caster (bard) as incomplete until both pools are filled', () => {
-    const validation = validateDraft(createDefaultDraft()) // bard: 2 cantrips, 4 1st-level, both fixed
+  it('flags a known-caster (bard) as incomplete until both pools are filled', () => {
+    const validation = validateDraft(createDefaultDraft()) // level 1 bard: 2 cantrips, 4 known spells
     expect(validation.missingCantripCount).toBe(2)
-    expect(validation.missingLevel1SpellCount).toBe(4)
+    expect(validation.missingSpellCount).toBe(4)
     expect(validation.isValid).toBe(false)
   })
 
@@ -16,7 +16,7 @@ describe('validateDraft spell selection (REQ-013)', () => {
       ...createDefaultDraft(),
       chosenSkills: ['Performance', 'Insight', 'Arcana'],
       chosenCantrips: ['dancing-lights', 'light'],
-      chosenLevel1Spells: ['animal-friendship', 'bane', 'charm-person', 'comprehend-languages'],
+      chosenSpells: ['animal-friendship', 'bane', 'charm-person', 'comprehend-languages'],
     }
     expect(validateDraft(draft).isValid).toBe(true)
   })
@@ -29,9 +29,9 @@ describe('validateDraft spell selection (REQ-013)', () => {
       baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 16, WIS: 10, CHA: 10 }, // human +1 -> 17, modifier +3
     }
     const validation = validateDraft(draft)
-    // base 1 + modifier 3 = 4 required 1st-level spells; 3 cantrips required (fixed)
+    // level 1 + modifier 3 = 4 required spells; 3 cantrips required (fixed)
     expect(validation.missingCantripCount).toBe(3)
-    expect(validation.missingLevel1SpellCount).toBe(4)
+    expect(validation.missingSpellCount).toBe(4)
   })
 
   it('does not require any spells for a non-spellcasting class', () => {
@@ -42,7 +42,7 @@ describe('validateDraft spell selection (REQ-013)', () => {
     }
     const validation = validateDraft(draft)
     expect(validation.missingCantripCount).toBe(0)
-    expect(validation.missingLevel1SpellCount).toBe(0)
+    expect(validation.missingSpellCount).toBe(0)
   })
 
   it('does not throw or produce NaN counts while the spellcasting ability score is missing', () => {
@@ -53,7 +53,7 @@ describe('validateDraft spell selection (REQ-013)', () => {
     }
     const validation = validateDraft(draft)
     expect(validation.missingCantripCount).toBe(0)
-    expect(validation.missingLevel1SpellCount).toBe(0)
+    expect(validation.missingSpellCount).toBe(0)
     expect(validation.isValid).toBe(false) // still invalid overall because of the missing ability score
   })
 })
@@ -75,8 +75,18 @@ describe('validateDraft ability score improvement (REQ-016)', () => {
       level: 4,
       abilityScoreImprovement: ['STR', 'STR'] as (AbilityKey | null)[],
       chosenSkills: ['Performance', 'Insight', 'Arcana'],
-      chosenCantrips: ['dancing-lights', 'light'],
-      chosenLevel1Spells: ['animal-friendship', 'bane', 'charm-person', 'comprehend-languages'],
+      // A level-4 bard needs 3 cantrips (2 base + 1 at level 4) and 7 known
+      // spells (the SRD "Spells Known" table value at level 4).
+      chosenCantrips: ['dancing-lights', 'light', 'mage-hand'],
+      chosenSpells: [
+        'animal-friendship',
+        'bane',
+        'charm-person',
+        'comprehend-languages',
+        'cure-wounds',
+        'detect-magic',
+        'disguise-self',
+      ],
     }
     const validation = validateDraft(draft)
     expect(validation.missingASICount).toBe(0)
@@ -89,8 +99,16 @@ describe('validateDraft ability score improvement (REQ-016)', () => {
       level: 4,
       abilityScoreImprovement: ['STR', 'DEX'] as (AbilityKey | null)[],
       chosenSkills: ['Performance', 'Insight', 'Arcana'],
-      chosenCantrips: ['dancing-lights', 'light'],
-      chosenLevel1Spells: ['animal-friendship', 'bane', 'charm-person', 'comprehend-languages'],
+      chosenCantrips: ['dancing-lights', 'light', 'mage-hand'],
+      chosenSpells: [
+        'animal-friendship',
+        'bane',
+        'charm-person',
+        'comprehend-languages',
+        'cure-wounds',
+        'detect-magic',
+        'disguise-self',
+      ],
     }
     expect(validateDraft(draft).missingASICount).toBe(0)
   })

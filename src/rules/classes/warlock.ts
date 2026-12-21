@@ -32,9 +32,15 @@ export const warlock: CharacterClass = {
     'Pact Magic',
   ],
   spellcastingAbility: 'CHA',
+  // 'full': Pact Magic's slot structure differs (all slots upgrade to the
+  // highest level instead of stacking per level), but its max-spell-level-
+  // by-character-level curve happens to match the full-caster curve within
+  // levels 1~5 (TASK-030 research), and this project doesn't track slots at
+  // all (REQ-013: static display only), so it needs no special-casing here.
+  spellcasterType: 'full',
   spellSelection: {
     cantrips: {
-      count: 2,
+      count: { kind: 'fixed', base: 2, levelFourBonus: 1 },
       pool: [
         'chill-touch',
         'eldritch-blast',
@@ -45,8 +51,9 @@ export const warlock: CharacterClass = {
         'true-strike',
       ],
     },
-    level1: {
-      count: 2,
+    spells: {
+      // REQ-017: SRD "Spells Known" table, levels 1~5.
+      count: { kind: 'knownByLevel', byLevel: [2, 3, 4, 5, 6] },
       pool: [
         'charm-person',
         'comprehend-languages',
@@ -55,6 +62,27 @@ export const warlock: CharacterClass = {
         'illusory-script',
         'protection-from-evil-and-good',
         'unseen-servant',
+        'darkness',
+        'enthrall',
+        'hold-person',
+        'invisibility',
+        'mirror-image',
+        'misty-step',
+        'ray-of-enfeeblement',
+        'shatter',
+        'spider-climb',
+        'suggestion',
+        'counterspell',
+        'dispel-magic',
+        'fear',
+        'fly',
+        'gaseous-form',
+        'hypnotic-pattern',
+        'magic-circle',
+        'major-image',
+        'remove-curse',
+        'tongues',
+        'vampiric-touch',
       ],
     },
   },

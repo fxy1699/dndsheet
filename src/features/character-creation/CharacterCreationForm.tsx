@@ -11,11 +11,11 @@ import {
   human,
   noble,
 } from '../../rules'
-import { SPELL_BY_ID, resolveSpellCount } from '../../rules/spells'
+import { SPELL_BY_ID, maxSpellLevelAvailable, resolveSpellCount } from '../../rules/spells'
 import type { AbilityKey } from '../../rules/types'
 import { SpellDrawer } from './SpellDrawer'
 import styles from './CharacterCreationForm.module.css'
-import { ABILITY_KEYS, LEVELS, type CharacterDraft } from './types'
+import { ABILITY_KEYS, LEVELS, asiBonusFor, type CharacterDraft } from './types'
 import { validateDraft } from './validation'
 
 interface CharacterCreationFormProps {
@@ -33,10 +33,11 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
   )
   const validation = validateDraft(value)
 
-  // REQ-013: the spellcasting ability modifier drives the "N" in prepared-
-  // caster/spellbook classes' "choose N spells" count (see resolveSpellCount).
-  // Falls back to +0 while that ability score is still missing/invalid,
-  // rather than showing "选择 NaN 个法术" until the player fills it in.
+  // REQ-013/REQ-016: the spellcasting ability modifier (including any level-4
+  // ASI points on it) drives the "N" in prepared-caster/spellbook classes'
+  // "choose N spells" count (see resolveSpellCount). Falls back to +0 while
+  // that ability score is still missing/invalid, rather than showing
+  // "选择 NaN 个法术" until the player fills it in.
   const spellAbilityScore = selectedClass.spellcastingAbility
     ? value.baseAbilityScores[selectedClass.spellcastingAbility]
     : 0
@@ -47,9 +48,15 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
             selectedClass.spellcastingAbility,
             spellAbilityScore,
             selectedAncestry,
+            asiBonusFor(value.abilityScoreImprovement, selectedClass.spellcastingAbility),
           ).total,
         )
       : 0
+
+  // REQ-017: the highest spell level currently available gates both which
+  // spells from the class's full (levels 1~3) pool can be picked and whether
+  // a half-caster (Paladin/Ranger) has any spell access yet at all.
+  const maxSpellLevel = maxSpellLevelAvailable(selectedClass.spellcasterType, value.level)
 
   function setAbilityScore(key: (typeof ABILITY_KEYS)[number], rawValue: string) {
     // An empty field is a missing required value (NaN), not 0 — clearing the
@@ -71,7 +78,15 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
     // reset rather than silently staying applied at a level that no longer
     // grants them.
     const abilityScoreImprovement = level >= 4 ? value.abilityScoreImprovement : [null, null]
-    onChange({ ...value, level, abilityScoreImprovement })
+    // REQ-017: dropping to a level with a lower max spell level can leave
+    // previously chosen spells above that cap (e.g. a 3rd-level pick made at
+    // level 5, then the level drops to 2) — prune them rather than keeping a
+    // selection the player could no longer have made from scratch.
+    const newMaxSpellLevel = maxSpellLevelAvailable(selectedClass.spellcasterType, level)
+    const chosenSpells = value.chosenSpells.filter(
+      (id) => (SPELL_BY_ID[id]?.level ?? 0) <= newMaxSpellLevel,
+    )
+    onChange({ ...value, level, abilityScoreImprovement, chosenSpells })
   }
 
   function setASISlot(slotIndex: number, ability: AbilityKey | '') {
@@ -84,7 +99,7 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
     // The previous skill/spell selections may no longer fit the new class's
     // skillChoices/spellSelection (different counts, different pools), so
     // they reset rather than carrying over a now-invalid partial selection.
-    onChange({ ...value, classId, chosenSkills: [], chosenCantrips: [], chosenLevel1Spells: [] })
+    onChange({ ...value, classId, chosenSkills: [], chosenCantrips: [], chosenSpells: [] })
   }
 
   function setBackground(backgroundId: string) {
@@ -286,36 +301,50 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
         </fieldset>
       ) : null}
 
-      {selectedClass.spellSelection ? (
+      {selectedClass.spellSelection && maxSpellLevel > 0 ? (
         <fieldset className={styles.field}>
           <legend>{t('characterCreation.spellsTitle')}</legend>
-          {validation.missingCantripCount > 0 ? (
+          {selectedClass.spellSelection.cantrips ? (
+            <>
+              {validation.missingCantripCount > 0 ? (
+                <p className={styles.fieldError}>
+                  {t('characterCreation.spellSelectionIncomplete', {
+                    count: validation.missingCantripCount,
+                  })}
+                </p>
+              ) : null}
+              <SpellDrawer
+                title={t('characterCreation.cantripsLabel')}
+                spells={selectedClass.spellSelection.cantrips.pool.map((id) => SPELL_BY_ID[id])}
+                count={resolveSpellCount(
+                  selectedClass.spellSelection.cantrips.count,
+                  value.level,
+                  spellAbilityModifier,
+                )}
+                selected={value.chosenCantrips}
+                onChange={(next) => onChange({ ...value, chosenCantrips: next })}
+              />
+            </>
+          ) : null}
+          {validation.missingSpellCount > 0 ? (
             <p className={styles.fieldError}>
               {t('characterCreation.spellSelectionIncomplete', {
-                count: validation.missingCantripCount,
+                count: validation.missingSpellCount,
               })}
             </p>
           ) : null}
           <SpellDrawer
-            title={t('characterCreation.cantripsLabel')}
-            spells={selectedClass.spellSelection.cantrips.pool.map((id) => SPELL_BY_ID[id])}
-            count={resolveSpellCount(selectedClass.spellSelection.cantrips, spellAbilityModifier)}
-            selected={value.chosenCantrips}
-            onChange={(next) => onChange({ ...value, chosenCantrips: next })}
-          />
-          {validation.missingLevel1SpellCount > 0 ? (
-            <p className={styles.fieldError}>
-              {t('characterCreation.spellSelectionIncomplete', {
-                count: validation.missingLevel1SpellCount,
-              })}
-            </p>
-          ) : null}
-          <SpellDrawer
-            title={t('characterCreation.level1SpellsLabel')}
-            spells={selectedClass.spellSelection.level1.pool.map((id) => SPELL_BY_ID[id])}
-            count={resolveSpellCount(selectedClass.spellSelection.level1, spellAbilityModifier)}
-            selected={value.chosenLevel1Spells}
-            onChange={(next) => onChange({ ...value, chosenLevel1Spells: next })}
+            title={t('characterCreation.spellsLabel')}
+            spells={selectedClass.spellSelection.spells.pool
+              .map((id) => SPELL_BY_ID[id])
+              .filter((spell) => spell.level <= maxSpellLevel)}
+            count={resolveSpellCount(
+              selectedClass.spellSelection.spells.count,
+              value.level,
+              spellAbilityModifier,
+            )}
+            selected={value.chosenSpells}
+            onChange={(next) => onChange({ ...value, chosenSpells: next })}
           />
         </fieldset>
       ) : null}
