@@ -655,4 +655,34 @@ export const level1Spells: Spell[] = [
     description:
       'Covers a 10-foot square in slick grease, turning it into difficult terrain and risking creatures falling prone.',
   },
+  // Paladin/Ranger-only additions (REQ-017): the rest of each class's 1st-level
+  // pool already exists above, shared with the 6 original casting classes.
+  {
+    license: 'CC-BY-4.0',
+    reference: 'SRD 5.1',
+    id: 'divine-favor',
+    name: 'Divine Favor',
+    level: 1,
+    school: 'Evocation',
+    castingTime: '1 bonus action',
+    range: 'Self',
+    components: 'V, S',
+    duration: 'Concentration, up to 1 minute',
+    description:
+      'Imbues your weapon strikes with divine energy, adding radiant damage to your attacks for the duration.',
+  },
+  {
+    license: 'CC-BY-4.0',
+    reference: 'SRD 5.1',
+    id: 'hunters-mark',
+    name: "Hunter's Mark",
+    level: 1,
+    school: 'Divination',
+    castingTime: '1 bonus action',
+    range: '90 feet',
+    components: 'V',
+    duration: 'Concentration, up to 1 hour',
+    description:
+      'Marks a creature you can see; your attacks against it deal extra damage and you gain a tracking benefit, for the duration.',
+  },
 ]

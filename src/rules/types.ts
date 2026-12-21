@@ -89,14 +89,15 @@ export type SpellSchool =
   | 'Transmutation'
 
 /**
- * A single spell (REQ-012). PHASE-03 only models 1-level-range spells
- * (level 0 = cantrip, level 1 = 1st-level); there is no field reserved for
- * higher levels since the product doesn't support them yet (REQ-002).
+ * A single spell. PHASE-03 modeled cantrips (0) and 1st-level (1) spells;
+ * PHASE-04 (REQ-017) extends this to 2nd- and 3rd-level spells to match the
+ * 2~5 character level range it opens up (REQ-015). Levels above 3 aren't
+ * reachable within that range, so there's no field for them yet.
  */
 export interface Spell extends RuleSource {
   id: string
   name: string
-  level: 0 | 1
+  level: 0 | 1 | 2 | 3
   school: SpellSchool
   castingTime: string
   range: string

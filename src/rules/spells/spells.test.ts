@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { cantrips } from './cantrips'
 import { level1Spells } from './level1'
+import { level2Spells } from './level2'
+import { level3Spells } from './level3'
 import { SPELLS, SPELL_BY_ID } from './index'
 
 describe('PHASE-03 cantrip data (REQ-012)', () => {
@@ -40,11 +42,11 @@ describe('PHASE-03 cantrip data (REQ-012)', () => {
   })
 })
 
-describe('PHASE-03 1st-level spell data (REQ-012)', () => {
-  it('has 47 unique 1st-level spells, all licensed as SRD 5.1 CC-BY-4.0', () => {
-    expect(level1Spells).toHaveLength(47)
+describe('PHASE-03/PHASE-04 1st-level spell data (REQ-012/REQ-017)', () => {
+  it('has 49 unique 1st-level spells (47 from REQ-012 + 2 Paladin/Ranger-only additions), all licensed as SRD 5.1 CC-BY-4.0', () => {
+    expect(level1Spells).toHaveLength(49)
     const ids = level1Spells.map((spell) => spell.id)
-    expect(new Set(ids).size).toBe(47)
+    expect(new Set(ids).size).toBe(49)
     for (const spell of level1Spells) {
       expect(spell.license).toBe('CC-BY-4.0')
       expect(spell.reference).toBe('SRD 5.1')
@@ -70,10 +72,81 @@ describe('PHASE-03 1st-level spell data (REQ-012)', () => {
     expect(byId['mage-armor'].duration).toBe('8 hours')
   })
 
-  it('SPELLS and SPELL_BY_ID combine cantrips and 1st-level spells with no id collisions', () => {
-    expect(SPELLS).toHaveLength(cantrips.length + level1Spells.length)
-    for (const spell of level1Spells) {
+  it('spot-checks the 2 Paladin/Ranger-only 1st-level additions', () => {
+    const byId = Object.fromEntries(level1Spells.map((s) => [s.id, s]))
+    expect(byId['divine-favor'].school).toBe('Evocation')
+    expect(byId['hunters-mark'].components).toBe('V')
+  })
+})
+
+describe('PHASE-04 2nd-level spell data (REQ-017)', () => {
+  it('has 52 unique 2nd-level spells, all licensed as SRD 5.1 CC-BY-4.0', () => {
+    expect(level2Spells).toHaveLength(52)
+    const ids = level2Spells.map((spell) => spell.id)
+    expect(new Set(ids).size).toBe(52)
+    for (const spell of level2Spells) {
+      expect(spell.license).toBe('CC-BY-4.0')
+      expect(spell.reference).toBe('SRD 5.1')
+      expect(spell.level).toBe(2)
+    }
+  })
+
+  it('every 2nd-level spell has non-empty casting time, range, components and duration', () => {
+    for (const spell of level2Spells) {
+      expect(spell.castingTime.length).toBeGreaterThan(0)
+      expect(spell.range.length).toBeGreaterThan(0)
+      expect(spell.components.length).toBeGreaterThan(0)
+      expect(spell.duration.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('spot-checks a few well-known 2nd-level spells against SRD 5.1', () => {
+    const byId = Object.fromEntries(level2Spells.map((s) => [s.id, s]))
+    expect(byId['invisibility'].school).toBe('Illusion')
+    expect(byId['invisibility'].duration).toBe('Concentration, up to 1 hour')
+    expect(byId['scorching-ray'].school).toBe('Evocation')
+    expect(byId['hold-person'].components).toBe('V, S, M')
+  })
+})
+
+describe('PHASE-04 3rd-level spell data (REQ-017)', () => {
+  it('has 42 unique 3rd-level spells, all licensed as SRD 5.1 CC-BY-4.0', () => {
+    expect(level3Spells).toHaveLength(42)
+    const ids = level3Spells.map((spell) => spell.id)
+    expect(new Set(ids).size).toBe(42)
+    for (const spell of level3Spells) {
+      expect(spell.license).toBe('CC-BY-4.0')
+      expect(spell.reference).toBe('SRD 5.1')
+      expect(spell.level).toBe(3)
+    }
+  })
+
+  it('every 3rd-level spell has non-empty casting time, range, components and duration', () => {
+    for (const spell of level3Spells) {
+      expect(spell.castingTime.length).toBeGreaterThan(0)
+      expect(spell.range.length).toBeGreaterThan(0)
+      expect(spell.components.length).toBeGreaterThan(0)
+      expect(spell.duration.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('spot-checks a few well-known 3rd-level spells against SRD 5.1', () => {
+    const byId = Object.fromEntries(level3Spells.map((s) => [s.id, s]))
+    expect(byId['fireball'].school).toBe('Evocation')
+    expect(byId['fireball'].range).toBe('150 feet')
+    expect(byId['counterspell'].components).toBe('S')
+    expect(byId['haste'].duration).toBe('Concentration, up to 1 minute')
+  })
+})
+
+describe('PHASE-03/PHASE-04 combined spell registry', () => {
+  it('SPELLS and SPELL_BY_ID combine all 4 pools with no id collisions', () => {
+    expect(SPELLS).toHaveLength(
+      cantrips.length + level1Spells.length + level2Spells.length + level3Spells.length,
+    )
+    for (const spell of SPELLS) {
       expect(SPELL_BY_ID[spell.id]).toBe(spell)
     }
+    expect(new Set(SPELLS.map((spell) => spell.id)).size).toBe(SPELLS.length)
   })
 })
