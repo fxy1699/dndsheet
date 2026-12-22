@@ -1,8 +1,8 @@
 # 文档与项目变更记录
 
 状态：维护中
-版本：1.4
-基线日期：2026-12-21
+版本：1.5
+基线日期：2026-12-22
 维护角色：变更记录维护人
 状态确认日期：待定
 
@@ -20,6 +20,8 @@
 ## 变更记录
 
 ### 2026-12-22
+
+- **产品** `PHASE-04`（等级范围开放，2~5 级）正式验收通过：用户复核 `TASK-033`/`TASK-034` 的 Agent 自测证据（4 个代表性样例在真实浏览器里走完建卡→核对流程的记录）后确认，`AC-021`~`AC-024` 状态改为"已验收"，`PHASE-04` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-04` 全部验收完成，下一步是规划后续 Phase 方向。详见 [Phase 04](development/phase-04-level-range-2-5.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
 
 - **开发** 确认 `TASK-034`（执行验收场景并记录证据）已随 `TASK-033` 一并交付：确定代表性验收样例后紧接着就用这些样例跑完了 `AC-021`~`AC-024` 的验收步骤，两者是同一次 Playwright 会话的产出，无法拆成两次独立提交。`AC-021`~`AC-024` 的实际结果、证据、日期已写入 Phase 文档，状态暂标"待验收"，等待用户/维护角色复核。`PHASE-04` 任务拆解表同步标记 `TASK-034` 为"已完成"。详见 [Phase 04 实际交付](development/phase-04-level-range-2-5.md#实际交付)。
 
