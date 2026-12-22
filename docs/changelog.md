@@ -1,7 +1,7 @@
 # 文档与项目变更记录
 
 状态：维护中
-版本：1.5
+版本：1.6
 基线日期：2026-12-22
 维护角色：变更记录维护人
 状态确认日期：待定
@@ -20,6 +20,9 @@
 ## 变更记录
 
 ### 2026-12-22
+
+- **产品** 建立 `PHASE-05` 文档（[Phase 05](development/phase-05-expand-backgrounds.md)），拆解 `TASK-035`~`TASK-037`：整理 11 个新背景数据、核对页面接入背景详情展示、确定并执行代表性验收样例。`docs/development/timeline.md`、`roadmap.md` 同步链接到新文档。
+- **产品** 正式评审确认 `PHASE-05` PRD：分配 `REQ-019`（背景范围扩大，新增 11 个 2014 PHB 标准背景，走 Fan Content Policy 授权）、`REQ-020`（背景详情展示：工具熟练/语言数/起始装备/背景特性接入核对页面，覆盖新老背景），登记到[需求与验收追踪表](traceability.md)（新增 `AC-025`~`AC-026`，状态"待验收"）。讨论中发现 2014 SRD 5.1 只收录 Acolyte 一个背景（`ADR-0001`），新背景和已有 Noble 一样走 Fan Content Policy；同时发现背景的工具熟练/语言数/起始装备/背景特性从 `PHASE-01` 起从未在核对页面展示过，本轮一并修复。PRD 状态保持"已确认"（版本 5.0）。详见 [PRD](PRD.md#phase-05-已确认的评审结论)。
 
 - **产品** `PHASE-04`（等级范围开放，2~5 级）正式验收通过：用户复核 `TASK-033`/`TASK-034` 的 Agent 自测证据（4 个代表性样例在真实浏览器里走完建卡→核对流程的记录）后确认，`AC-021`~`AC-024` 状态改为"已验收"，`PHASE-04` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-04` 全部验收完成，下一步是规划后续 Phase 方向。详见 [Phase 04](development/phase-04-level-range-2-5.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
 
