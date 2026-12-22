@@ -15,10 +15,33 @@ import {
 import { ANCESTRY_BY_ID, BACKGROUND_BY_ID, CLASS_BY_ID, bard, human, noble } from '../../rules'
 import { SKILL_ABILITY } from '../../rules/skills'
 import { maxSpellLevelAvailable, SPELL_BY_ID } from '../../rules/spells'
-import type { AbilityKey, Spell } from '../../rules/types'
+import type { AbilityKey, CharacterClass, Spell } from '../../rules/types'
 import { asiBonusFor, type CharacterDraft } from '../character-creation/types'
 
 const ABILITY_KEYS: AbilityKey[] = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']
+
+// REQ-018: combines level-1 features with every `higherLevelFeatures` entry
+// unlocked at or below the character's current level, plus two features the
+// SRD names explicitly as automatic/numeric (Rogue's Sneak Attack die size,
+// Monk's Ki point pool) that this project surfaces as a computed value
+// rather than a static class-data string, since their number depends on the
+// character's level.
+function resolveClassFeatures(characterClass: CharacterClass, level: number): string[] {
+  const unlocked = (characterClass.higherLevelFeatures ?? [])
+    .filter((entry) => entry.level <= level)
+    .flatMap((entry) => entry.features)
+  const features = [...characterClass.level1Features, ...unlocked]
+
+  if (characterClass.id === 'rogue') {
+    const dice = level >= 5 ? '3d6' : level >= 3 ? '2d6' : '1d6'
+    features.push(`Sneak Attack (${dice})`)
+  }
+  if (characterClass.id === 'monk' && level >= 2) {
+    features.push(`Ki (${level} points)`)
+  }
+
+  return features
+}
 
 export interface ProficientValue {
   value: CalculatedValue
@@ -90,14 +113,34 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
     }),
   ) as Record<AbilityKey, ProficientValue>
 
+  // REQ-018: Jack of All Trades (Bard, from a given level) adds half the
+  // proficiency bonus to checks the class isn't already proficient in.
+  const halfProficiencyBonus =
+    characterClass.jackOfAllTrades && draft.level >= characterClass.jackOfAllTrades.fromLevel
+      ? Math.floor(proficiencyBonus / 2)
+      : 0
+
   const proficientSkills = new Set([...background.skillProficiencies, ...draft.chosenSkills])
   const skills = Object.fromEntries(
     Object.keys(SKILL_ABILITY).map((skill) => {
       const proficient = proficientSkills.has(skill)
-      const value = calculateSkillCheck(skill, finalScores, proficient, proficiencyBonus)
+      const value = calculateSkillCheck(
+        skill,
+        finalScores,
+        proficient,
+        proficiencyBonus,
+        halfProficiencyBonus,
+      )
       return [skill, { value, proficient }]
     }),
   ) as Record<string, ProficientValue>
+
+  // REQ-018: an automatic, no-choice numeric speed bonus (e.g. Monk's
+  // Unarmored Movement, Barbarian's Fast Movement) from a given level on.
+  const classSpeedBonus =
+    characterClass.speedBonus && draft.level >= characterClass.speedBonus.fromLevel
+      ? { sourceKey: characterClass.speedBonus.sourceKey, amount: characterClass.speedBonus.amount }
+      : undefined
 
   return {
     abilityScores,
@@ -107,9 +150,9 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
     armorClass: calculateArmorClass(finalScores.DEX),
     initiative: calculateInitiative(finalScores.DEX),
     passivePerception: calculatePassivePerception(skills.Perception.value),
-    speed: calculateSpeed(ancestry.speed),
+    speed: calculateSpeed(ancestry.speed, classSpeedBonus),
     ancestryTraits: ancestry.traits,
-    classFeatures: characterClass.level1Features,
+    classFeatures: resolveClassFeatures(characterClass, draft.level),
     spellcasting:
       characterClass.spellcastingAbility &&
       maxSpellLevelAvailable(characterClass.spellcasterType, draft.level) > 0

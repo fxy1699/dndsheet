@@ -67,9 +67,21 @@ export function calculatePassivePerception(perceptionCheck: CalculatedValue): Ca
   ])
 }
 
+export interface ClassSpeedBonus {
+  sourceKey: string
+  amount: number
+}
+
 // Speed is a flat per-ancestry value (REQ-011: numeric ancestry traits feed
-// the calculation basis); PHASE-02 has no speed-altering equipment or
-// conditions yet, so the ancestry's base speed is the only step.
-export function calculateSpeed(ancestrySpeed: number): CalculatedValue {
-  return sumSteps([{ sourceKey: 'ancestrySpeed', value: ancestrySpeed }])
+// the calculation basis), plus an optional class feature bonus from a given
+// level on (REQ-018: e.g. Monk's Unarmored Movement, Barbarian's Fast
+// Movement) — an automatic, no-choice numeric feature, not just text.
+export function calculateSpeed(
+  ancestrySpeed: number,
+  classBonus?: ClassSpeedBonus,
+): CalculatedValue {
+  return sumSteps([
+    { sourceKey: 'ancestrySpeed', value: ancestrySpeed },
+    ...(classBonus ? [{ sourceKey: classBonus.sourceKey, value: classBonus.amount }] : []),
+  ])
 }

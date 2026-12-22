@@ -23,6 +23,12 @@ export const cleric: CharacterClass = {
     'Bonus Proficiency (heavy armor, from Life Domain)',
     'Disciple of Life (from Life Domain)',
   ],
+  // REQ-018: Channel Divinity isn't modeled (limited-use resource, no
+  // resource tracking); Destroy Undead isn't a numeric feature on this sheet.
+  higherLevelFeatures: [
+    { level: 2, features: ['Channel Divinity', 'Preserve Life (from Life Domain)'] },
+    { level: 5, features: ['Destroy Undead'] },
+  ],
   spellcastingAbility: 'WIS',
   spellcasterType: 'full',
   spellSelection: {

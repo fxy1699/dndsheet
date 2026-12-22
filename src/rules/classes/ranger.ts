@@ -29,6 +29,14 @@ export const ranger: CharacterClass = {
     ],
   },
   level1Features: ['Favored Enemy', 'Natural Explorer'],
+  // REQ-018: Fighting Style is a player choice that doesn't change any
+  // currently-tracked value (no attack-roll system to apply it to), so it
+  // stays plain text; Extra Attack isn't modeled either.
+  higherLevelFeatures: [
+    { level: 2, features: ['Spellcasting', 'Fighting Style'] },
+    { level: 3, features: ['Primeval Awareness'] },
+    { level: 5, features: ['Extra Attack'] },
+  ],
   spellcastingAbility: 'WIS',
   spellcasterType: 'half',
   spellSelection: {

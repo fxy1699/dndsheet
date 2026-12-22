@@ -19,4 +19,19 @@ export const monk: CharacterClass = {
   },
   toolChoices: { count: 1, options: ["artisan's tools", 'musical instrument'] },
   level1Features: ['Unarmored Defense', 'Martial Arts'],
+  // REQ-018: Unarmored Movement (+10 ft speed from level 2) is automatic and
+  // numeric, so it feeds `calculateSpeed` directly instead of only being
+  // mentioned as text here. Ki points (also automatic/numeric: equal to monk
+  // level from level 2) are surfaced as a computed value in
+  // `deriveCharacterSheet` instead of a static text entry. Deflect
+  // Missiles/Slow Fall/Extra Attack/Stunning Strike aren't modeled (no
+  // reaction/attack-roll tracking), same as every other unmodeled
+  // combat-action feature in this project.
+  higherLevelFeatures: [
+    { level: 2, features: ['Ki'] },
+    { level: 3, features: ['Deflect Missiles'] },
+    { level: 4, features: ['Slow Fall'] },
+    { level: 5, features: ['Extra Attack', 'Stunning Strike'] },
+  ],
+  speedBonus: { fromLevel: 2, amount: 10, sourceKey: 'unarmoredMovement' },
 }

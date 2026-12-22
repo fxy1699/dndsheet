@@ -161,11 +161,40 @@ describe('level-based hit points and proficiency bonus (REQ-016)', () => {
   })
 })
 
+describe('Jack of All Trades (REQ-018)', () => {
+  it('adds half the proficiency bonus (rounded down) to a non-proficient check', () => {
+    const value = calculateSkillCheck('Stealth', finalScores(), false, 2, 1)
+    expect(value.steps).toContainEqual({ sourceKey: 'jackOfAllTrades', value: 1 })
+  })
+
+  it('is ignored once the skill is already proficient (proficiency bonus is strictly better)', () => {
+    const value = calculateSkillCheck('Persuasion', finalScores(), true, 2, 1)
+    expect(value.steps).not.toContainEqual({ sourceKey: 'jackOfAllTrades', value: 1 })
+    expect(value.steps).toContainEqual({ sourceKey: 'proficiencyBonus', value: 2 })
+  })
+
+  it('adds nothing when the bonus is 0 (classes without Jack of All Trades)', () => {
+    const value = calculateSkillCheck('Stealth', finalScores(), false, 2)
+    expect(value.steps).not.toContainEqual(
+      expect.objectContaining({ sourceKey: 'jackOfAllTrades' }),
+    )
+  })
+})
+
 describe('speed (REQ-011: numeric ancestry trait feeds the calculation basis)', () => {
   it('reports the ancestry speed with a basis step, e.g. a dwarf at 25 ft', () => {
     const value = calculateSpeed(25)
     expect(value.total).toBe(25)
     expect(value.steps).toEqual([{ sourceKey: 'ancestrySpeed', value: 25 }])
+  })
+
+  it('adds an optional class speed bonus as its own basis step (REQ-018)', () => {
+    const value = calculateSpeed(30, { sourceKey: 'unarmoredMovement', amount: 10 })
+    expect(value.total).toBe(40)
+    expect(value.steps).toEqual([
+      { sourceKey: 'ancestrySpeed', value: 30 },
+      { sourceKey: 'unarmoredMovement', value: 10 },
+    ])
   })
 })
 

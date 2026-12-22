@@ -31,6 +31,15 @@ export const warlock: CharacterClass = {
     "Dark One's Blessing (from The Fiend)",
     'Pact Magic',
   ],
+  // REQ-018: Eldritch Invocations/Pact Boon are player choices, but neither
+  // changes any value this sheet currently tracks (e.g. Agonizing Blast adds
+  // a cantrip damage bonus this project doesn't display at all), so they
+  // stay plain text rather than being registered as a deferred calculation
+  // gap — there's no tracked field they're missing from.
+  higherLevelFeatures: [
+    { level: 2, features: ['Eldritch Invocations'] },
+    { level: 3, features: ['Pact Boon'] },
+  ],
   spellcastingAbility: 'CHA',
   // 'full': Pact Magic's slot structure differs (all slots upgrade to the
   // highest level instead of stacking per level), but its max-spell-level-

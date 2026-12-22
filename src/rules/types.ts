@@ -79,6 +79,30 @@ export interface CharacterClass extends RuleSource {
   toolChoices?: SkillChoice
   level1Features: string[]
   /**
+   * Core-class (non-subclass) features unlocked at 2~5 (REQ-018), shown
+   * alongside `level1Features` once the character reaches that level.
+   * Subclass features stay out of scope — every class whose subclass is
+   * chosen later than level 1 already omits it entirely (see each class's
+   * file comment), consistent with not picking a subclass anywhere in the
+   * product yet. Ability Score Improvement isn't listed here either; it has
+   * its own dedicated UI (REQ-016) instead of a text mention.
+   */
+  higherLevelFeatures?: { level: number; features: string[] }[]
+  /**
+   * An automatic (no player choice), numeric class feature that adds to
+   * speed from a given level on — e.g. Monk's Unarmored Movement, Barbarian's
+   * Fast Movement (REQ-018). Feeds `calculateSpeed`'s basis directly instead
+   * of only appearing as text.
+   */
+  speedBonus?: { fromLevel: number; amount: number; sourceKey: string }
+  /**
+   * Bard's Jack of All Trades (REQ-018): from level 2, adds half the
+   * proficiency bonus (rounded down) to ability checks that aren't already
+   * proficient. Feeds `calculateSkillCheck`'s basis for non-proficient
+   * skills directly instead of only appearing as text.
+   */
+  jackOfAllTrades?: { fromLevel: number }
+  /**
    * The ability used for spell save DC and spell attack bonus (REQ-009).
    * Undefined for non-spellcasting classes. PHASE-02 only derives this flag
    * and its two numeric values — no spell slots or spell list management.
