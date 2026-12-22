@@ -33,20 +33,38 @@ export interface SkillChoice {
 }
 
 /**
- * How many spells of a given level a class knows/prepares at level 1, and
- * which spell ids it can pick from (REQ-013). SRD 5.1 has three different
- * named mechanisms (spellbook, known spells, full-list preparation), but
- * they're unified into this one "pick N from a pool" shape:
- * - known-casters (e.g. Bard, Sorcerer, Warlock) use a fixed `count`.
- * - prepared-casters and the spellbook class (Cleric/Druid/Wizard) scale
- *   with their spellcasting ability modifier instead of a flat number; the
- *   modifier isn't known until a character's ability scores are chosen, so
- *   it's resolved later (see `resolveSpellCount`), not stored here.
+ * How many spells a class knows/prepares, and which spell ids it can pick
+ * from (REQ-013/REQ-017). SRD 5.1 doesn't split "spells known/prepared"
+ * by spell level — a 5th-level bard's 8 known spells can be any mix of 1st
+ * through 3rd level, not a fixed number per tier — so `pool` spans every
+ * spell level the class can reach within this Phase's 1~5 character level
+ * range, and the UI filters it down to spells at or below the character's
+ * current max spell level (see `maxSpellLevelAvailable`) before offering it.
  */
 export interface SpellPoolRule {
   pool: string[]
-  count: number | { base: number; scalesWithAbilityModifier: true }
+  count: SpellCountRule
 }
+
+/**
+ * Four shapes cover every class's known/prepared-spell math across the
+ * 1~5 character level range (REQ-016's level input feeds all but `fixed`):
+ * - `fixed`: a flat number, used for cantrips known; `levelFourBonus` adds
+ *   itself once level reaches 4 (every casting class gains +1 cantrip then).
+ * - `knownByLevel`: known-casters (Bard/Sorcerer/Warlock/Ranger) use a fixed
+ *   SRD table per level rather than a formula — `byLevel[level - 1]`.
+ * - `levelPlusAbilityModifier`: prepared-casters and the spellbook class
+ *   (Cleric/Druid/Wizard) prepare (character level + ability modifier,
+ *   minimum 1); this generalizes PHASE-03's level-1-only formula.
+ * - `halfLevelPlusAbilityModifier`: the half-caster formula (Paladin: floor
+ *   (level / 2) + ability modifier, minimum 1) — distinct from the full
+ *   formula above, confirmed directly from the SRD text.
+ */
+export type SpellCountRule =
+  | { kind: 'fixed'; base: number; levelFourBonus?: number }
+  | { kind: 'knownByLevel'; byLevel: number[] }
+  | { kind: 'levelPlusAbilityModifier' }
+  | { kind: 'halfLevelPlusAbilityModifier' }
 
 export interface CharacterClass extends RuleSource {
   id: string
@@ -67,14 +85,22 @@ export interface CharacterClass extends RuleSource {
    */
   spellcastingAbility?: AbilityKey
   /**
-   * Which spells this class can pick at level 1, and how many (REQ-013).
-   * Undefined for non-spellcasting classes and for Paladin/Ranger, which
-   * have `spellcastingAbility` unset too (no Spellcasting feature until
-   * level 2, see PHASE-02/PHASE-03 plan deviations).
+   * `full` casters (and Warlock, whose Pact Magic slot structure differs but
+   * happens to share the same max-spell-level-by-character-level curve
+   * within levels 1~5) reach 2nd level at character level 3 and 3rd level at
+   * 5; `half` casters (Paladin/Ranger) reach 1st level at character level 2
+   * and 2nd level at 5. Drives `maxSpellLevelAvailable`. Undefined for
+   * non-spellcasting classes.
+   */
+  spellcasterType?: 'full' | 'half'
+  /**
+   * Which spells this class can pick, and how many (REQ-013/REQ-017).
+   * Undefined for non-spellcasting classes.
    */
   spellSelection?: {
-    cantrips: SpellPoolRule
-    level1: SpellPoolRule
+    /** Undefined for Paladin/Ranger (half-casters get no cantrips). */
+    cantrips?: SpellPoolRule
+    spells: SpellPoolRule
   }
 }
 

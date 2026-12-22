@@ -25,12 +25,12 @@
     "asiIncomplete": "还需要分配 {{count}} 点属性加值",
     "spellsTitle": "法术",
     "cantripsLabel": "选择戏法",
-    "level1SpellsLabel": "选择 1 环法术",
     "spellSelectionIncomplete": "还需选择 {{count}} 条法术",
     "spellDrawerClose": "关闭",
     "spellFilterAll": "全部",
     "incompleteFormHint": "请先完成必填项再进入核对",
-    "reviewButton": "去核对"
+    "reviewButton": "去核对",
+    "spellsLabel": "选择法术"
   },
   "characterReview": {
     "title": "核对",
@@ -53,12 +53,13 @@
     "spellSaveDCLabel": "施法豁免 DC",
     "spellAttackBonusLabel": "施法攻击加值",
     "cantripsKnownLabel": "已选戏法",
-    "level1SpellsKnownLabel": "已选 1 环法术",
     "backButton": "返回填卡",
     "manualAdjustmentMarker": "（手动调整，系统计算为 {{original}}）",
     "abilityInputLabel": "{{ability}} 最终值",
     "savingThrowInputLabel": "{{ability}} 豁免",
-    "printButton": "打印"
+    "printButton": "打印",
+    "spellsKnownLabel": "已选法术",
+    "spellLevelSuffix": "（{{level}} 环）"
   },
   "calculationSource": {
     "baseScore": "基础值",
@@ -353,6 +354,8 @@
     "Water Walk": "水上行走",
     "Web": "蛛网术",
     "Wind Wall": "风墙术",
-    "Zone of Truth": "真言术"
+    "Zone of Truth": "真言术",
+    "Branding Smite": "烙印打击",
+    "Find Steed": "寻获坐骑"
   }
 }

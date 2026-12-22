@@ -70,6 +70,13 @@ describe('deriveCharacterSheet', () => {
       expect(sheet.spellcasting).toBeNull()
     }
   })
+
+  it('reports spellcasting for paladin/ranger once character level reaches 2 (REQ-017)', () => {
+    for (const classId of ['paladin', 'ranger']) {
+      const sheet = deriveCharacterSheet({ ...createDefaultDraft(), classId, level: 2 })
+      expect(sheet.spellcasting).not.toBeNull()
+    }
+  })
 })
 
 // PHASE-02 representative acceptance samples (TASK-018), used by AC-014/
@@ -152,13 +159,13 @@ describe('PHASE-02 representative acceptance samples (TASK-018)', () => {
     const draft = {
       ...createDefaultDraft(),
       chosenCantrips: ['mage-hand', 'light'],
-      chosenLevel1Spells: ['healing-word', 'sleep', 'charm-person', 'cure-wounds'],
+      chosenSpells: ['healing-word', 'sleep', 'charm-person', 'cure-wounds'],
     }
 
     const sheet = deriveCharacterSheet(draft)
 
     expect(sheet.spellcasting?.cantrips.map((s) => s.id)).toEqual(['mage-hand', 'light'])
-    expect(sheet.spellcasting?.level1Spells.map((s) => s.id)).toEqual([
+    expect(sheet.spellcasting?.spells.map((s) => s.id)).toEqual([
       'healing-word',
       'sleep',
       'charm-person',
@@ -171,7 +178,7 @@ describe('PHASE-02 representative acceptance samples (TASK-018)', () => {
       ...createDefaultDraft(),
       classId: 'fighter',
       chosenCantrips: ['light'],
-      chosenLevel1Spells: ['sleep'],
+      chosenSpells: ['sleep'],
     }
 
     const sheet = deriveCharacterSheet(draft)
@@ -195,7 +202,7 @@ describe('PHASE-03 representative acceptance samples (TASK-025)', () => {
       baseAbilityScores: { STR: 8, DEX: 12, CON: 13, INT: 16, WIS: 10, CHA: 10 },
       chosenSkills: ['Arcana', 'Investigation'],
       chosenCantrips: ['fire-bolt', 'mage-hand', 'minor-illusion'],
-      chosenLevel1Spells: ['magic-missile', 'mage-armor', 'shield', 'detect-magic'],
+      chosenSpells: ['magic-missile', 'mage-armor', 'shield', 'detect-magic'],
     }
 
     const sheet = deriveCharacterSheet(draft)
@@ -212,7 +219,7 @@ describe('PHASE-03 representative acceptance samples (TASK-025)', () => {
       'mage-hand',
       'minor-illusion',
     ])
-    expect(sheet.spellcasting?.level1Spells).toHaveLength(4)
+    expect(sheet.spellcasting?.spells).toHaveLength(4)
     expect(sheet.skills.Insight.proficient).toBe(true) // acolyte background
     expect(sheet.skills.Arcana.proficient).toBe(true) // chosen by the player
   })
@@ -226,7 +233,7 @@ describe('PHASE-03 representative acceptance samples (TASK-025)', () => {
       baseAbilityScores: { STR: 10, DEX: 12, CON: 13, INT: 10, WIS: 10, CHA: 16 },
       chosenSkills: ['Performance', 'Persuasion', 'Deception'],
       chosenCantrips: ['vicious-mockery', 'dancing-lights'],
-      chosenLevel1Spells: ['healing-word', 'charm-person', 'faerie-fire', 'sleep'],
+      chosenSpells: ['healing-word', 'charm-person', 'faerie-fire', 'sleep'],
     }
 
     const sheet = deriveCharacterSheet(draft)
@@ -238,7 +245,7 @@ describe('PHASE-03 representative acceptance samples (TASK-025)', () => {
     expect(sheet.spellcasting?.ability).toBe('CHA')
     expect(sheet.spellcasting?.saveDC.total).toBe(13) // 8 + 2 proficiency + 3 CHA modifier
     expect(sheet.spellcasting?.cantrips).toHaveLength(2) // fixed count, doesn't scale with modifier
-    expect(sheet.spellcasting?.level1Spells).toHaveLength(4) // fixed count
+    expect(sheet.spellcasting?.spells).toHaveLength(4) // fixed count
     expect(sheet.skills.Religion.proficient).toBe(true) // acolyte background
     expect(sheet.skills.Performance.proficient).toBe(true) // chosen by the player
   })
@@ -252,7 +259,7 @@ describe('PHASE-03 representative acceptance samples (TASK-025)', () => {
       baseAbilityScores: { STR: 12, DEX: 10, CON: 13, INT: 10, WIS: 15, CHA: 10 },
       chosenSkills: ['Insight', 'Medicine'],
       chosenCantrips: ['sacred-flame', 'guidance', 'spare-the-dying'],
-      chosenLevel1Spells: ['bless', 'cure-wounds', 'guiding-bolt', 'shield-of-faith'],
+      chosenSpells: ['bless', 'cure-wounds', 'guiding-bolt', 'shield-of-faith'],
     }
 
     const sheet = deriveCharacterSheet(draft)
@@ -265,7 +272,7 @@ describe('PHASE-03 representative acceptance samples (TASK-025)', () => {
     expect(sheet.spellcasting?.ability).toBe('WIS')
     expect(sheet.spellcasting?.saveDC.total).toBe(13) // 8 + 2 proficiency + 3 WIS modifier
     expect(sheet.spellcasting?.cantrips).toHaveLength(3) // fixed count
-    expect(sheet.spellcasting?.level1Spells).toHaveLength(4) // base 1 + WIS modifier 3
+    expect(sheet.spellcasting?.spells).toHaveLength(4) // base 1 + WIS modifier 3
     expect(sheet.skills.History.proficient).toBe(true) // noble background
     expect(sheet.skills.Insight.proficient).toBe(true) // chosen by the player
   })

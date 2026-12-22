@@ -4,6 +4,36 @@ import type { Spell } from '../types'
 // pools reach 2nd level within this Phase's 2~5 level range (REQ-017). Descriptions
 // are paraphrased, not copied from the SRD text.
 export const level2Spells: Spell[] = [
+  // Paladin-only addition: Ranger's 2nd-level list is fully covered by the
+  // entries below already (no Ranger-only spells to add).
+  {
+    license: 'CC-BY-4.0',
+    reference: 'SRD 5.1',
+    id: 'branding-smite',
+    name: 'Branding Smite',
+    level: 2,
+    school: 'Evocation',
+    castingTime: '1 bonus action',
+    range: 'Self',
+    components: 'V',
+    duration: 'Concentration, up to 1 minute',
+    description:
+      'Your next weapon hit before the spell ends deals extra radiant damage and makes the target glow, unable to turn invisible.',
+  },
+  {
+    license: 'CC-BY-4.0',
+    reference: 'SRD 5.1',
+    id: 'find-steed',
+    name: 'Find Steed',
+    level: 2,
+    school: 'Conjuration',
+    castingTime: '10 minutes',
+    range: '30 feet',
+    components: 'V, S',
+    duration: 'Instantaneous',
+    description:
+      'Summons a loyal spirit steed in a form you choose, bonded to you for as long as you keep it.',
+  },
   {
     license: 'CC-BY-4.0',
     reference: 'SRD 5.1',

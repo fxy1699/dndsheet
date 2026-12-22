@@ -243,11 +243,14 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
                   </td>
                 </tr>
                 <tr>
-                  <th>{t('characterReview.level1SpellsKnownLabel')}</th>
+                  <th>{t('characterReview.spellsKnownLabel')}</th>
                   <td>
                     <ul>
-                      {sheet.spellcasting.level1Spells.map((spell) => (
-                        <li key={spell.id}>{t(`spellNames.${spell.name}`)}</li>
+                      {sheet.spellcasting.spells.map((spell) => (
+                        <li key={spell.id}>
+                          {t(`spellNames.${spell.name}`) +
+                            t('characterReview.spellLevelSuffix', { level: spell.level })}
+                        </li>
                       ))}
                     </ul>
                   </td>

@@ -18,7 +18,8 @@ export interface CharacterDraft {
   chosenSkills: string[]
   /** Spell ids picked from the chosen class's `spellSelection` pools (REQ-013). Empty for non-spellcasting classes. */
   chosenCantrips: string[]
-  chosenLevel1Spells: string[]
+  /** Non-cantrip spells (levels 1~3, REQ-017); a single combined pick, not split per spell level (SRD doesn't split known/prepared counts that way either). */
+  chosenSpells: string[]
   /**
    * 4th-level Ability Score Improvement (REQ-016): exactly 2 entries once
    * level reaches 4. Both entries naming the same ability means "+2 to one
@@ -57,7 +58,7 @@ export function createDefaultDraft(): CharacterDraft {
     baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
     chosenSkills: [],
     chosenCantrips: [],
-    chosenLevel1Spells: [],
+    chosenSpells: [],
     abilityScoreImprovement: [null, null],
     overrides: {},
   }

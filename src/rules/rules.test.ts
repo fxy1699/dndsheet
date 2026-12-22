@@ -23,7 +23,7 @@ import {
   warlock,
   wizard,
 } from './index'
-import { SPELL_BY_ID, resolveSpellCount } from './spells'
+import { maxSpellLevelAvailable, SPELL_BY_ID, resolveSpellCount } from './spells'
 
 const allAncestries = [human, dragonborn, dwarf, elf, gnome, halfElf, halfOrc, halfling, tiefling]
 const allClasses = [
@@ -155,22 +155,24 @@ describe('PHASE-02 class data (REQ-008)', () => {
   })
 })
 
-describe('PHASE-02 spellcasting flag (REQ-009)', () => {
-  it('only classes with Spellcasting/Pact Magic at level 1 carry a spellcastingAbility', () => {
-    const level1Casters = [bard, cleric, druid, sorcerer, warlock, wizard]
-    const level1NonCasters = [barbarian, fighter, monk, paladin, ranger, rogue]
+describe('PHASE-02/PHASE-04 spellcasting flag (REQ-009/REQ-017)', () => {
+  it('only classes with a Spellcasting/Pact Magic feature at some level 1~5 carry a spellcastingAbility', () => {
+    const casters = [bard, cleric, druid, sorcerer, warlock, wizard, paladin, ranger]
+    const nonCasters = [barbarian, fighter, monk, rogue]
 
-    for (const item of level1Casters) {
+    for (const item of casters) {
       expect(item.spellcastingAbility).toBeDefined()
     }
-    for (const item of level1NonCasters) {
+    for (const item of nonCasters) {
       expect(item.spellcastingAbility).toBeUndefined()
     }
   })
 
-  it('paladin and ranger have no spellcastingAbility because Spellcasting is a 2nd-level feature in the 2014 rules', () => {
-    expect(paladin.spellcastingAbility).toBeUndefined()
-    expect(ranger.spellcastingAbility).toBeUndefined()
+  it('paladin and ranger carry a spellcastingAbility (PHASE-04 opens their level-2+ Spellcasting feature), but no actual spell access below character level 2 — see maxSpellLevelAvailable', () => {
+    expect(paladin.spellcastingAbility).toBe('CHA')
+    expect(ranger.spellcastingAbility).toBe('WIS')
+    expect(maxSpellLevelAvailable(paladin.spellcasterType, 1)).toBe(0)
+    expect(maxSpellLevelAvailable(ranger.spellcasterType, 1)).toBe(0)
   })
 
   it('each caster uses the SRD 5.1 spellcasting ability for its class', () => {
@@ -199,56 +201,104 @@ describe('first acceptance sample data (human bard noble, level 1)', () => {
   })
 })
 
-describe('PHASE-03 spell selection data (REQ-013)', () => {
-  const level1Casters = [bard, cleric, druid, sorcerer, warlock, wizard]
+describe('PHASE-03/PHASE-04 spell selection data (REQ-013/REQ-017)', () => {
+  const sixOriginalCasters = [bard, cleric, druid, sorcerer, warlock, wizard]
+  const halfCasters = [paladin, ranger]
 
-  it('every 1-level caster has a spellSelection with non-empty pools and every pool id resolves to a real spell', () => {
-    for (const item of level1Casters) {
+  it('every original caster has a spellSelection with non-empty cantrip and spells pools, every id resolving to a real spell', () => {
+    for (const item of sixOriginalCasters) {
       expect(item.spellSelection).toBeDefined()
-      const { cantrips, level1 } = item.spellSelection!
-      expect(cantrips.pool.length).toBeGreaterThan(0)
-      expect(level1.pool.length).toBeGreaterThan(0)
-      for (const id of [...cantrips.pool, ...level1.pool]) {
+      const { cantrips, spells } = item.spellSelection!
+      expect(cantrips!.pool.length).toBeGreaterThan(0)
+      expect(spells.pool.length).toBeGreaterThan(0)
+      for (const id of [...cantrips!.pool, ...spells.pool]) {
         expect(SPELL_BY_ID[id]).toBeDefined()
       }
     }
   })
 
-  it('cantrip and 1st-level pool sizes match the SRD 5.1 per-class counts', () => {
-    expect(bard.spellSelection!.cantrips.pool).toHaveLength(9)
-    expect(bard.spellSelection!.level1.pool).toHaveLength(20)
-    expect(cleric.spellSelection!.cantrips.pool).toHaveLength(7)
-    expect(cleric.spellSelection!.level1.pool).toHaveLength(15)
-    expect(druid.spellSelection!.cantrips.pool).toHaveLength(7)
-    expect(druid.spellSelection!.level1.pool).toHaveLength(16)
-    expect(sorcerer.spellSelection!.cantrips.pool).toHaveLength(14)
-    expect(sorcerer.spellSelection!.level1.pool).toHaveLength(17)
-    expect(warlock.spellSelection!.cantrips.pool).toHaveLength(7)
-    expect(warlock.spellSelection!.level1.pool).toHaveLength(7)
-    expect(wizard.spellSelection!.cantrips.pool).toHaveLength(14)
-    expect(wizard.spellSelection!.level1.pool).toHaveLength(27)
+  it('cantrip pool sizes match the SRD 5.1 per-class counts (unchanged by PHASE-04)', () => {
+    expect(bard.spellSelection!.cantrips!.pool).toHaveLength(9)
+    expect(cleric.spellSelection!.cantrips!.pool).toHaveLength(7)
+    expect(druid.spellSelection!.cantrips!.pool).toHaveLength(7)
+    expect(sorcerer.spellSelection!.cantrips!.pool).toHaveLength(14)
+    expect(warlock.spellSelection!.cantrips!.pool).toHaveLength(7)
+    expect(wizard.spellSelection!.cantrips!.pool).toHaveLength(14)
   })
 
-  it('known-casters (bard/sorcerer/warlock) use a fixed count', () => {
-    expect(bard.spellSelection!.cantrips.count).toBe(2)
-    expect(bard.spellSelection!.level1.count).toBe(4)
-    expect(sorcerer.spellSelection!.cantrips.count).toBe(4)
-    expect(sorcerer.spellSelection!.level1.count).toBe(2)
-    expect(warlock.spellSelection!.cantrips.count).toBe(2)
-    expect(warlock.spellSelection!.level1.count).toBe(2)
+  it('combined 1st~3rd-level spells pool sizes match the deduplicated per-class totals (REQ-017)', () => {
+    expect(bard.spellSelection!.spells.pool).toHaveLength(54) // 20 + 19 + 15
+    expect(cleric.spellSelection!.spells.pool).toHaveLength(51) // 15 + 17 + 19
+    expect(druid.spellSelection!.spells.pool).toHaveLength(45) // 16 + 17 + 12
+    expect(sorcerer.spellSelection!.spells.pool).toHaveLength(58) // 17 + 21 + 20
+    expect(warlock.spellSelection!.spells.pool).toHaveLength(28) // 7 + 10 + 11
+    expect(wizard.spellSelection!.spells.pool).toHaveLength(86) // 27 + 31 + 28
   })
 
-  it('prepared-casters and the spellbook class (cleric/druid/wizard) scale their 1st-level count with ability modifier', () => {
+  it('cantrips known use a fixed count with a +1 bonus at level 4', () => {
+    expect(resolveSpellCount(bard.spellSelection!.cantrips!.count, 1, 0)).toBe(2)
+    expect(resolveSpellCount(bard.spellSelection!.cantrips!.count, 4, 0)).toBe(3)
+    expect(resolveSpellCount(sorcerer.spellSelection!.cantrips!.count, 1, 0)).toBe(4)
+    expect(resolveSpellCount(sorcerer.spellSelection!.cantrips!.count, 4, 0)).toBe(5)
+    expect(resolveSpellCount(warlock.spellSelection!.cantrips!.count, 1, 0)).toBe(2)
+    expect(resolveSpellCount(warlock.spellSelection!.cantrips!.count, 4, 0)).toBe(3)
+    expect(resolveSpellCount(wizard.spellSelection!.cantrips!.count, 1, 0)).toBe(3)
+    expect(resolveSpellCount(wizard.spellSelection!.cantrips!.count, 4, 0)).toBe(4)
+  })
+
+  it('known-casters (bard/sorcerer/warlock) use the SRD "Spells Known" table by level, ignoring ability modifier', () => {
+    expect(resolveSpellCount(bard.spellSelection!.spells.count, 1, 5)).toBe(4)
+    expect(resolveSpellCount(bard.spellSelection!.spells.count, 5, 5)).toBe(8)
+    expect(resolveSpellCount(sorcerer.spellSelection!.spells.count, 3, 5)).toBe(4)
+    expect(resolveSpellCount(warlock.spellSelection!.spells.count, 3, 5)).toBe(4)
+  })
+
+  it('prepared-casters and the spellbook class (cleric/druid/wizard) prepare (character level + ability modifier), minimum 1', () => {
     for (const item of [cleric, druid, wizard]) {
-      const rule = item.spellSelection!.level1.count
-      expect(typeof rule).toBe('object')
-      expect(resolveSpellCount(item.spellSelection!.level1, -1)).toBe(1) // clamped to a minimum of 1
-      expect(resolveSpellCount(item.spellSelection!.level1, 3)).toBe(4) // base 1 + modifier 3
+      const rule = item.spellSelection!.spells.count
+      expect(rule.kind).toBe('levelPlusAbilityModifier')
+      expect(resolveSpellCount(rule, 1, -1)).toBe(1) // clamped to a minimum of 1
+      expect(resolveSpellCount(rule, 1, 3)).toBe(4) // level 1 + modifier 3
+      expect(resolveSpellCount(rule, 5, 3)).toBe(8) // level 5 + modifier 3
     }
   })
 
-  it('paladin and ranger have no spellSelection, consistent with having no spellcastingAbility at level 1', () => {
-    expect(paladin.spellSelection).toBeUndefined()
-    expect(ranger.spellSelection).toBeUndefined()
+  it('paladin and ranger have a spellSelection with no cantrips (half-casters get none)', () => {
+    for (const item of halfCasters) {
+      expect(item.spellSelection).toBeDefined()
+      expect(item.spellSelection!.cantrips).toBeUndefined()
+      expect(item.spellSelection!.spells.pool.length).toBeGreaterThan(0)
+      for (const id of item.spellSelection!.spells.pool) {
+        expect(SPELL_BY_ID[id]).toBeDefined()
+      }
+    }
+  })
+
+  it('paladin prepares (floor(level / 2) + CHA modifier), minimum 1 — distinct from the full-caster formula', () => {
+    const rule = paladin.spellSelection!.spells.count
+    expect(rule.kind).toBe('halfLevelPlusAbilityModifier')
+    expect(resolveSpellCount(rule, 2, -1)).toBe(1) // floor(2/2)=1, 1-1=0, clamped to 1
+    expect(resolveSpellCount(rule, 5, 2)).toBe(4) // floor(5/2)=2, 2+2=4
+  })
+
+  it('ranger known spells follow the SRD table by level, starting at 0 before level 2', () => {
+    const rule = ranger.spellSelection!.spells.count
+    expect(resolveSpellCount(rule, 1, 5)).toBe(0)
+    expect(resolveSpellCount(rule, 2, 5)).toBe(2)
+    expect(resolveSpellCount(rule, 5, 5)).toBe(4)
+  })
+
+  it('all full casters (and Warlock) use the same full-caster max-spell-level curve, half-casters a different one', () => {
+    for (const level of [1, 2, 3, 4, 5]) {
+      expect(maxSpellLevelAvailable(bard.spellcasterType, level)).toBe(
+        maxSpellLevelAvailable(warlock.spellcasterType, level),
+      )
+    }
+    expect(maxSpellLevelAvailable('full', 1)).toBe(1)
+    expect(maxSpellLevelAvailable('full', 3)).toBe(2)
+    expect(maxSpellLevelAvailable('full', 5)).toBe(3)
+    expect(maxSpellLevelAvailable('half', 1)).toBe(0)
+    expect(maxSpellLevelAvailable('half', 2)).toBe(1)
+    expect(maxSpellLevelAvailable('half', 5)).toBe(2)
   })
 })

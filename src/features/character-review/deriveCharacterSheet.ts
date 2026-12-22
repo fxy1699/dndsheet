@@ -14,7 +14,7 @@ import {
 } from '../../calculator'
 import { ANCESTRY_BY_ID, BACKGROUND_BY_ID, CLASS_BY_ID, bard, human, noble } from '../../rules'
 import { SKILL_ABILITY } from '../../rules/skills'
-import { SPELL_BY_ID } from '../../rules/spells'
+import { maxSpellLevelAvailable, SPELL_BY_ID } from '../../rules/spells'
 import type { AbilityKey, Spell } from '../../rules/types'
 import { asiBonusFor, type CharacterDraft } from '../character-creation/types'
 
@@ -41,17 +41,17 @@ export interface CharacterSheetCalculations {
   ancestryTraits: string[]
   classFeatures: string[]
   /**
-   * The "can cast spells" flag and its derived values (REQ-009): null for a
-   * class that has no spellcasting at level 1 (e.g. Paladin/Ranger gain
-   * Spellcasting at level 2 in the 2014 rules, so it doesn't apply yet here).
+   * The "can cast spells" flag and its derived values (REQ-009/REQ-017):
+   * null for a non-spellcasting class, and for a half-caster (Paladin/
+   * Ranger) below the character level where it gains Spellcasting.
    */
   spellcasting: {
     ability: AbilityKey
     saveDC: CalculatedValue
     attackBonus: CalculatedValue
-    /** Spells picked in the drawer (REQ-013/REQ-014), resolved from ids to full Spell records. */
+    /** Spells picked in the drawer (REQ-013/REQ-014/REQ-017), resolved from ids to full Spell records. */
     cantrips: Spell[]
-    level1Spells: Spell[]
+    spells: Spell[]
   } | null
 }
 
@@ -110,22 +110,24 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
     speed: calculateSpeed(ancestry.speed),
     ancestryTraits: ancestry.traits,
     classFeatures: characterClass.level1Features,
-    spellcasting: characterClass.spellcastingAbility
-      ? {
-          ability: characterClass.spellcastingAbility,
-          saveDC: calculateSpellSaveDC(
-            characterClass.spellcastingAbility,
-            finalScores[characterClass.spellcastingAbility],
-            proficiencyBonus,
-          ),
-          attackBonus: calculateSpellAttackBonus(
-            characterClass.spellcastingAbility,
-            finalScores[characterClass.spellcastingAbility],
-            proficiencyBonus,
-          ),
-          cantrips: draft.chosenCantrips.map((id) => SPELL_BY_ID[id]).filter(Boolean),
-          level1Spells: draft.chosenLevel1Spells.map((id) => SPELL_BY_ID[id]).filter(Boolean),
-        }
-      : null,
+    spellcasting:
+      characterClass.spellcastingAbility &&
+      maxSpellLevelAvailable(characterClass.spellcasterType, draft.level) > 0
+        ? {
+            ability: characterClass.spellcastingAbility,
+            saveDC: calculateSpellSaveDC(
+              characterClass.spellcastingAbility,
+              finalScores[characterClass.spellcastingAbility],
+              proficiencyBonus,
+            ),
+            attackBonus: calculateSpellAttackBonus(
+              characterClass.spellcastingAbility,
+              finalScores[characterClass.spellcastingAbility],
+              proficiencyBonus,
+            ),
+            cantrips: draft.chosenCantrips.map((id) => SPELL_BY_ID[id]).filter(Boolean),
+            spells: draft.chosenSpells.map((id) => SPELL_BY_ID[id]).filter(Boolean),
+          }
+        : null,
   }
 }
