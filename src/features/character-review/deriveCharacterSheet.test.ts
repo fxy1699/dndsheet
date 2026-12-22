@@ -277,3 +277,82 @@ describe('PHASE-03 representative acceptance samples (TASK-025)', () => {
     expect(sheet.skills.Insight.proficient).toBe(true) // chosen by the player
   })
 })
+
+describe('PHASE-04 level 2~5 class feature calculation range (REQ-018)', () => {
+  it('shows only level-1 features at level 1, adding higher-level ones as level rises (barbarian)', () => {
+    const level1 = deriveCharacterSheet({ ...createDefaultDraft(), classId: 'barbarian', level: 1 })
+    expect(level1.classFeatures).toEqual(['Rage', 'Unarmored Defense'])
+
+    const level2 = deriveCharacterSheet({ ...createDefaultDraft(), classId: 'barbarian', level: 2 })
+    expect(level2.classFeatures).toEqual([
+      'Rage',
+      'Unarmored Defense',
+      'Reckless Attack',
+      'Danger Sense',
+    ])
+
+    const level5 = deriveCharacterSheet({ ...createDefaultDraft(), classId: 'barbarian', level: 5 })
+    expect(level5.classFeatures).toEqual([
+      'Rage',
+      'Unarmored Defense',
+      'Reckless Attack',
+      'Danger Sense',
+      'Extra Attack',
+    ])
+  })
+
+  it("adds Barbarian's Fast Movement (+10 ft) to speed from level 5, not before (automatic numeric feature)", () => {
+    const level4 = deriveCharacterSheet({ ...createDefaultDraft(), classId: 'barbarian', level: 4 })
+    expect(level4.speed.total).toBe(30) // human base speed, no bonus yet
+    expect(level4.speed.steps).toEqual([{ sourceKey: 'ancestrySpeed', value: 30 }])
+
+    const level5 = deriveCharacterSheet({ ...createDefaultDraft(), classId: 'barbarian', level: 5 })
+    expect(level5.speed.total).toBe(40)
+    expect(level5.speed.steps).toEqual([
+      { sourceKey: 'ancestrySpeed', value: 30 },
+      { sourceKey: 'fastMovement', value: 10 },
+    ])
+  })
+
+  it("adds Monk's Unarmored Movement (+10 ft) to speed from level 2, and reports Ki points equal to level", () => {
+    const level1 = deriveCharacterSheet({ ...createDefaultDraft(), classId: 'monk', level: 1 })
+    expect(level1.speed.total).toBe(30)
+    expect(level1.classFeatures).not.toContain('Ki (2 points)')
+
+    const level3 = deriveCharacterSheet({ ...createDefaultDraft(), classId: 'monk', level: 3 })
+    expect(level3.speed.total).toBe(40)
+    expect(level3.classFeatures).toContain('Ki (3 points)')
+    expect(level3.classFeatures).toContain('Deflect Missiles')
+  })
+
+  it("reports Rogue's Sneak Attack die scaling with level (1d6 at 1~2, 2d6 at 3~4, 3d6 at 5)", () => {
+    const level2 = deriveCharacterSheet({ ...createDefaultDraft(), classId: 'rogue', level: 2 })
+    expect(level2.classFeatures).toContain('Sneak Attack (1d6)')
+
+    const level3 = deriveCharacterSheet({ ...createDefaultDraft(), classId: 'rogue', level: 3 })
+    expect(level3.classFeatures).toContain('Sneak Attack (2d6)')
+
+    const level5 = deriveCharacterSheet({ ...createDefaultDraft(), classId: 'rogue', level: 5 })
+    expect(level5.classFeatures).toContain('Sneak Attack (3d6)')
+  })
+
+  it("adds Bard's Jack of All Trades (half proficiency bonus) to non-proficient skill checks from level 2", () => {
+    const level1 = deriveCharacterSheet({ ...createDefaultDraft(), level: 1 }) // default class is bard
+    expect(level1.skills.Athletics.value.steps).toEqual([
+      { sourceKey: 'abilityModifier', sourceParams: { ability: 'STR' }, value: 0 },
+    ])
+
+    const level2 = deriveCharacterSheet({ ...createDefaultDraft(), level: 2 })
+    expect(level2.skills.Athletics.value.steps).toEqual([
+      { sourceKey: 'abilityModifier', sourceParams: { ability: 'STR' }, value: 0 },
+      { sourceKey: 'jackOfAllTrades', value: 1 },
+    ])
+  })
+
+  it('does not apply Jack of All Trades to other classes', () => {
+    const sheet = deriveCharacterSheet({ ...createDefaultDraft(), classId: 'fighter', level: 5 })
+    expect(sheet.skills.Athletics.value.steps).not.toContainEqual(
+      expect.objectContaining({ sourceKey: 'jackOfAllTrades' }),
+    )
+  })
+})

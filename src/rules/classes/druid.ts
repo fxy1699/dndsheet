@@ -38,6 +38,12 @@ export const druid: CharacterClass = {
     ],
   },
   level1Features: ['Druidic', 'Spellcasting'],
+  // REQ-018: Wild Shape isn't modeled (transformation mechanic, no
+  // alternate-statblock tracking).
+  higherLevelFeatures: [
+    { level: 2, features: ['Wild Shape'] },
+    { level: 4, features: ['Wild Shape (improved)'] },
+  ],
   spellcastingAbility: 'WIS',
   spellcasterType: 'full',
   spellSelection: {

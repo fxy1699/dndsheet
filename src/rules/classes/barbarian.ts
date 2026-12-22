@@ -18,4 +18,14 @@ export const barbarian: CharacterClass = {
     options: ['Animal Handling', 'Athletics', 'Intimidation', 'Nature', 'Perception', 'Survival'],
   },
   level1Features: ['Rage', 'Unarmored Defense'],
+  // REQ-018: Fast Movement (+10 ft speed from level 5) is automatic and
+  // numeric, so it feeds `calculateSpeed` directly instead of only being
+  // mentioned as text here. Reckless Attack/Danger Sense/Extra Attack aren't
+  // modeled (no attack-roll or advantage/disadvantage tracking), same as
+  // every other unmodeled combat-action feature in this project.
+  higherLevelFeatures: [
+    { level: 2, features: ['Reckless Attack', 'Danger Sense'] },
+    { level: 5, features: ['Extra Attack'] },
+  ],
+  speedBonus: { fromLevel: 5, amount: 10, sourceKey: 'fastMovement' },
 }

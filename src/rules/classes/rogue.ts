@@ -31,5 +31,19 @@ export const rogue: CharacterClass = {
       'Stealth',
     ],
   },
-  level1Features: ["Thieves' Tools proficiency", 'Expertise', 'Sneak Attack', "Thieves' Cant"],
+  // REQ-018: Sneak Attack's die size scales with level (1d6 at 1~2, 2d6 at
+  // 3~4, 3d6 at 5) — automatic and numeric, so `deriveCharacterSheet`
+  // computes and surfaces the current die size instead of this static list
+  // naming it without a number. Expertise (choose 2 skills, double their
+  // proficiency bonus) is a player choice that changes a displayed skill
+  // check value; this project doesn't support that kind of choice yet
+  // (REQ-018, see BUG-003), so it stays a plain-text mention with no number.
+  level1Features: ["Thieves' Tools proficiency", 'Expertise', "Thieves' Cant"],
+  // Cunning Action/Uncanny Dodge aren't modeled (no action-economy or
+  // reaction-damage tracking), same as every other unmodeled combat-action
+  // feature in this project.
+  higherLevelFeatures: [
+    { level: 2, features: ['Cunning Action'] },
+    { level: 5, features: ['Uncanny Dodge'] },
+  ],
 }

@@ -24,6 +24,14 @@ export const sorcerer: CharacterClass = {
     'Dragon Ancestor (from Draconic Bloodline)',
     'Draconic Resilience (from Draconic Bloodline)',
   ],
+  // REQ-018: Font of Magic isn't modeled (sorcery points resource, no
+  // resource tracking). Metamagic (choose metamagic options that modify how
+  // spells are cast) is a player choice; this project doesn't model
+  // cast-time spell modifiers at all (see BUG-004), so it stays plain text.
+  higherLevelFeatures: [
+    { level: 2, features: ['Font of Magic'] },
+    { level: 3, features: ['Metamagic'] },
+  ],
   spellcastingAbility: 'CHA',
   spellcasterType: 'full',
   spellSelection: {

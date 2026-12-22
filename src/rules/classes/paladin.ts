@@ -20,6 +20,13 @@ export const paladin: CharacterClass = {
     options: ['Athletics', 'Insight', 'Intimidation', 'Medicine', 'Persuasion', 'Religion'],
   },
   level1Features: ['Divine Sense', 'Lay on Hands'],
+  // REQ-018: Divine Smite/Extra Attack aren't modeled (no attack-roll or
+  // extra-damage tracking); Divine Health isn't a numeric feature.
+  higherLevelFeatures: [
+    { level: 2, features: ['Spellcasting', 'Divine Smite'] },
+    { level: 3, features: ['Divine Health'] },
+    { level: 5, features: ['Extra Attack'] },
+  ],
   spellcastingAbility: 'CHA',
   spellcasterType: 'half',
   spellSelection: {
