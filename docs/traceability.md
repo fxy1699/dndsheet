@@ -1,8 +1,8 @@
 # 需求与验收追踪表
 
 状态：维护中
-版本：1.4
-基线日期：2026-12-21
+版本：1.5
+基线日期：2026-12-22
 维护角色：需求与验收追踪维护人
 状态确认日期：待定
 
@@ -63,10 +63,10 @@
 | `AC-018` | 代表性施法职业能从 SRD 1 级法术全集中选出法术 | 已验收 | `PHASE-03` | `REQ-012` | [Phase 03 验收](development/phase-03-full-spellcasting.md#验收场景和验证方法) |
 | `AC-019` | 法术选择统一按"选 N 个"机制实现，法术位仅静态展示 | 已验收 | `PHASE-03` | `REQ-013` | [Phase 03 验收](development/phase-03-full-spellcasting.md#验收场景和验证方法) |
 | `AC-020` | 法术选择的居中弹窗交互符合设计，不同池子大小的职业均可正常选择 | 已验收 | `PHASE-03` | `REQ-014` | [Phase 03 验收](development/phase-03-full-spellcasting.md#验收场景和验证方法) |
-| `AC-021` | 角色能创建到 2~5 级，单一职业模型 | 待验收 | `PHASE-04` | `REQ-015` | [Phase 04 验收](development/phase-04-level-range-2-5.md#验收场景和验证方法) |
-| `AC-022` | 生命值/熟练加值随等级正确增长，4 级 ASI 两种分配方式均可用且不超过属性上限 | 待验收 | `PHASE-04` | `REQ-016` | [Phase 04 验收](development/phase-04-level-range-2-5.md#验收场景和验证方法) |
-| `AC-023` | 施法职业的法术位、2/3 环法术选择随等级正确展开 | 待验收 | `PHASE-04` | `REQ-017` | [Phase 04 验收](development/phase-04-level-range-2-5.md#验收场景和验证方法) |
-| `AC-024` | 自动数值型职业特性计算正确，选择型特性登记为已知缺陷 | 待验收 | `PHASE-04` | `REQ-018` | [Phase 04 验收](development/phase-04-level-range-2-5.md#验收场景和验证方法) |
+| `AC-021` | 角色能创建到 2~5 级，单一职业模型 | 已验收 | `PHASE-04` | `REQ-015` | [Phase 04 验收](development/phase-04-level-range-2-5.md#验收场景和验证方法) |
+| `AC-022` | 生命值/熟练加值随等级正确增长，4 级 ASI 两种分配方式均可用且不超过属性上限 | 已验收 | `PHASE-04` | `REQ-016` | [Phase 04 验收](development/phase-04-level-range-2-5.md#验收场景和验证方法) |
+| `AC-023` | 施法职业的法术位、2/3 环法术选择随等级正确展开 | 已验收 | `PHASE-04` | `REQ-017` | [Phase 04 验收](development/phase-04-level-range-2-5.md#验收场景和验证方法) |
+| `AC-024` | 自动数值型职业特性计算正确，选择型特性登记为已知缺陷 | 已验收 | `PHASE-04` | `REQ-018` | [Phase 04 验收](development/phase-04-level-range-2-5.md#验收场景和验证方法) |
 
 ## 更新时机
 
