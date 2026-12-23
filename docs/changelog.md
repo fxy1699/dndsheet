@@ -21,6 +21,8 @@
 
 ### 2026-12-23
 
+- **开发** `PHASE-06`（开放子职业选择）任务拆解完成：登记 `TASK-038`~`TASK-043`（数据模型与选择交互基础设施、不牵涉法术的 16 个子职业数据、牵涉法术的 10 个子职业数据与法术机制扩展、自动数值型特性接入计算、核对页面展示、代表性验收样例），`docs/traceability.md` 同步补上 `AC-027`~`AC-028` 的证据链接，`docs/development/timeline.md` 更新下一步。详见 [Phase 06 任务拆解](development/phase-06-subclasses.md#任务拆解)。
+
 - **产品** `PHASE-06`（开放子职业选择）PRD 正式评审确认：`REQ-021`（子职业选择范围，12 个职业全部开放 2014 PHB 全部子职业，走 Fan Content Policy 授权，只收录 5 级以内特性）、`REQ-022`（子职业特性计算范围，沿用 `REQ-018` 分级原则，法术类子职业全部纳入），`docs/PRD.md` 版本升到 6.0，登记 `AC-027`~`AC-028`，建立 [Phase 06](development/phase-06-subclasses.md) 文档，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。下一步是 `PHASE-06` 任务拆解。
 
 - **产品** `PHASE-05`（扩大背景范围）正式验收通过：用户复核 `TASK-037` 的 Agent 自测证据（4 个代表性样例在真实浏览器里走完建卡→核对流程的记录）后确认，`AC-025`~`AC-026` 状态改为"已验收"，`PHASE-05` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-05` 全部验收完成，下一步是规划后续 Phase 方向。详见 [Phase 05](development/phase-05-expand-backgrounds.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
