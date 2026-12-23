@@ -39,6 +39,9 @@ export function loadDraft(): CharacterDraft | null {
       level: parsed.level ?? 1,
       ancestryId: parsed.ancestryId ?? 'human',
       classId: parsed.classId ?? 'bard',
+      // Drafts saved before REQ-021 (subclass selection) won't have this
+      // field; default to "not chosen yet" rather than rejecting the draft.
+      subclassId: parsed.subclassId ?? '',
       backgroundId: parsed.backgroundId ?? 'noble',
       chosenCantrips: parsed.chosenCantrips ?? [],
       chosenSpells: parsed.chosenSpells ?? legacy.chosenLevel1Spells ?? [],

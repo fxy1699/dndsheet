@@ -262,6 +262,52 @@ describe('CharacterCreationForm', () => {
     expect(within(dialogAtLevel5).getByText(zhCNCommon.spellNames.Fireball)).toBeInTheDocument()
   })
 
+  it('does not show a subclass selector for the default class (bard has none yet) (REQ-021)', () => {
+    render(<Harness />)
+    expect(screen.queryByRole('combobox', { name: '子职业' })).not.toBeInTheDocument()
+  })
+
+  it('shows a subclass selector with the SRD-only option for a class that already has one (REQ-021)', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
+      target: { value: 'cleric' },
+    })
+    const subclassSelect = screen.getByRole('combobox', { name: '子职业' })
+    const options = Array.from(subclassSelect.querySelectorAll('option')).map(
+      (option) => option.textContent,
+    )
+    expect(options).toEqual(['未选择', zhCNCommon.contentNames['Life Domain']])
+  })
+
+  it('resets the subclass choice when switching class (REQ-021)', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
+      target: { value: 'cleric' },
+    })
+    fireEvent.change(screen.getByRole('combobox', { name: '子职业' }), {
+      target: { value: 'life-domain' },
+    })
+    expect(screen.getByRole('combobox', { name: '子职业' })).toHaveValue('life-domain')
+
+    fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
+      target: { value: 'sorcerer' },
+    })
+    expect(screen.getByRole('combobox', { name: '子职业' })).toHaveValue('')
+  })
+
+  it('shows and clears the "pick a subclass" hint as the selection is made (REQ-021)', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
+      target: { value: 'cleric' },
+    })
+    expect(screen.getByText('请选择子职业')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('combobox', { name: '子职业' }), {
+      target: { value: 'life-domain' },
+    })
+    expect(screen.queryByText('请选择子职业')).not.toBeInTheDocument()
+  })
+
   it('prunes a chosen spell that is no longer available after the level drops (REQ-017)', () => {
     const draft = {
       ...createDefaultDraft(),

@@ -81,11 +81,10 @@ export interface CharacterClass extends RuleSource {
   /**
    * Core-class (non-subclass) features unlocked at 2~5 (REQ-018), shown
    * alongside `level1Features` once the character reaches that level.
-   * Subclass features stay out of scope — every class whose subclass is
-   * chosen later than level 1 already omits it entirely (see each class's
-   * file comment), consistent with not picking a subclass anywhere in the
-   * product yet. Ability Score Improvement isn't listed here either; it has
-   * its own dedicated UI (REQ-016) instead of a text mention.
+   * Subclass features live in `Subclass.featuresByLevel` instead (REQ-021),
+   * resolved through a separate player choice rather than baked in here.
+   * Ability Score Improvement isn't listed here either; it has its own
+   * dedicated UI (REQ-016) instead of a text mention.
    */
   higherLevelFeatures?: { level: number; features: string[] }[]
   /**
@@ -154,6 +153,24 @@ export interface Spell extends RuleSource {
   components: string
   duration: string
   description: string
+}
+
+/**
+ * A player-selectable subclass (REQ-021/REQ-022): Cleric/Sorcerer/Warlock
+ * choose theirs at level 1 (the SRD 5.1 subclass already baked into those
+ * three classes before this Phase); the other 9 classes choose at level 2
+ * or 3. `featuresByLevel` only lists features unlocked at or below level 5
+ * (REQ-015's level cap) — a subclass's 6th-level-and-up features aren't
+ * collected at all, not even as unused data.
+ */
+export interface Subclass extends RuleSource {
+  id: string
+  name: string
+  /** Id into CLASS_BY_ID. */
+  classId: string
+  /** The character level at which this class's subclass choice is made. */
+  chosenAtLevel: number
+  featuresByLevel: { level: number; features: string[] }[]
 }
 
 export interface Background extends RuleSource {

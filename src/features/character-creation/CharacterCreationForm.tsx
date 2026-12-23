@@ -10,6 +10,7 @@ import {
   bard,
   human,
   noble,
+  subclassesForClass,
 } from '../../rules'
 import { SPELL_BY_ID, maxSpellLevelAvailable, resolveSpellCount } from '../../rules/spells'
 import type { AbilityKey } from '../../rules/types'
@@ -30,6 +31,12 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
   const selectedBackground = BACKGROUND_BY_ID[value.backgroundId] ?? noble
   const chosenSkillOptions = selectedClass.skillChoices.options.filter(
     (skill) => !selectedBackground.skillProficiencies.includes(skill),
+  )
+  // REQ-021: only subclasses whose chosen-at level has already been reached
+  // are offered — a class whose subclass is picked at level 3 shows nothing
+  // here until the character is at least level 3.
+  const availableSubclasses = subclassesForClass(value.classId).filter(
+    (subclass) => value.level >= subclass.chosenAtLevel,
   )
   const validation = validateDraft(value)
 
@@ -86,7 +93,16 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
     const chosenSpells = value.chosenSpells.filter(
       (id) => (SPELL_BY_ID[id]?.level ?? 0) <= newMaxSpellLevel,
     )
-    onChange({ ...value, level, abilityScoreImprovement, chosenSpells })
+    // REQ-021: dropping below the chosen subclass's chosen-at level makes
+    // that pick no longer reachable (the character hasn't gotten there yet),
+    // so it resets rather than keeping a selection that couldn't have been
+    // made from scratch at the new level.
+    const chosenSubclass = subclassesForClass(value.classId).find(
+      (subclass) => subclass.id === value.subclassId,
+    )
+    const subclassId =
+      chosenSubclass && level < chosenSubclass.chosenAtLevel ? '' : value.subclassId
+    onChange({ ...value, level, abilityScoreImprovement, chosenSpells, subclassId })
   }
 
   function setASISlot(slotIndex: number, ability: AbilityKey | '') {
@@ -96,10 +112,22 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
   }
 
   function setCharacterClass(classId: string) {
-    // The previous skill/spell selections may no longer fit the new class's
-    // skillChoices/spellSelection (different counts, different pools), so
-    // they reset rather than carrying over a now-invalid partial selection.
-    onChange({ ...value, classId, chosenSkills: [], chosenCantrips: [], chosenSpells: [] })
+    // The previous skill/spell/subclass selections may no longer fit the new
+    // class (different skillChoices/spellSelection, and subclasses are
+    // scoped to one class), so they reset rather than carrying over a
+    // now-invalid partial selection.
+    onChange({
+      ...value,
+      classId,
+      subclassId: '',
+      chosenSkills: [],
+      chosenCantrips: [],
+      chosenSpells: [],
+    })
+  }
+
+  function setSubclass(subclassId: string) {
+    onChange({ ...value, subclassId })
   }
 
   function setBackground(backgroundId: string) {
@@ -172,6 +200,28 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
           ))}
         </select>
       </div>
+      {availableSubclasses.length > 0 ? (
+        <div className={styles.field}>
+          <label htmlFor="subclass">{t('characterCreation.subclassLabel')}</label>
+          <select
+            id="subclass"
+            value={value.subclassId}
+            onChange={(event) => setSubclass(event.target.value)}
+          >
+            <option value="">{t('characterCreation.subclassPlaceholder')}</option>
+            {availableSubclasses.map((subclass) => (
+              <option key={subclass.id} value={subclass.id}>
+                {t(`contentNames.${subclass.name}`)}
+              </option>
+            ))}
+          </select>
+          {validation.missingSubclass ? (
+            <span className={styles.fieldError}>
+              {t('characterCreation.subclassSelectionIncomplete')}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
       <div className={styles.field}>
         <label htmlFor="background">{t('characterCreation.backgroundLabel')}</label>
         <select

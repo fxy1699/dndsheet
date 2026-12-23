@@ -1,5 +1,5 @@
 import { abilityModifier, calculateAbilityScore } from '../../calculator'
-import { ANCESTRY_BY_ID, CLASS_BY_ID, bard, human } from '../../rules'
+import { ANCESTRY_BY_ID, CLASS_BY_ID, bard, human, subclassesForClass } from '../../rules'
 import { maxSpellLevelAvailable, resolveSpellCount, SPELL_BY_ID } from '../../rules/spells'
 import { ABILITY_KEYS, asiBonusFor, type CharacterDraft } from './types'
 
@@ -9,6 +9,8 @@ export interface DraftValidation {
   missingAbilityScores: (typeof ABILITY_KEYS)[number][]
   /** The chosen class requires choosing exactly `skillChoices.count` skills (REQ-008 generalizes REQ-003). */
   missingSkillCount: number
+  /** REQ-021: true when the class has a subclass option available at the current level but none is chosen yet. */
+  missingSubclass: boolean
   /** The chosen class's `spellSelection` counts (REQ-013/REQ-017); 0 for non-spellcasting classes or when no spell level is available yet (half-casters below level 2). */
   missingCantripCount: number
   missingSpellCount: number
@@ -22,6 +24,13 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
   )
   const chosenClass = CLASS_BY_ID[draft.classId] ?? bard
   const missingSkillCount = Math.max(0, chosenClass.skillChoices.count - draft.chosenSkills.length)
+
+  const availableSubclasses = subclassesForClass(draft.classId).filter(
+    (subclass) => draft.level >= subclass.chosenAtLevel,
+  )
+  const missingSubclass =
+    availableSubclasses.length > 0 &&
+    !availableSubclasses.some((subclass) => subclass.id === draft.subclassId)
 
   let missingCantripCount = 0
   let missingSpellCount = 0
@@ -67,11 +76,13 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
     isValid:
       missingAbilityScores.length === 0 &&
       missingSkillCount === 0 &&
+      !missingSubclass &&
       missingCantripCount === 0 &&
       missingSpellCount === 0 &&
       missingASICount === 0,
     missingAbilityScores,
     missingSkillCount,
+    missingSubclass,
     missingCantripCount,
     missingSpellCount,
     missingASICount,

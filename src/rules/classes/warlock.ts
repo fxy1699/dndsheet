@@ -1,9 +1,9 @@
 import type { CharacterClass } from '../types'
 
-// 2014 rules, SRD 5.1 "Warlock". Warlock chooses its subclass
-// (Otherworldly Patron) at level 1, so the SRD's only Otherworldly Patron
-// (The Fiend) level-1 feature is included here, unlike classes whose
-// subclass is chosen at a later level.
+// 2014 rules, SRD 5.1 "Warlock". Warlock chooses its subclass (Otherworldly
+// Patron) at level 1 (REQ-021); its features now live in
+// ../subclasses/the-fiend.ts instead of being baked into this class's own
+// feature lists.
 export const warlock: CharacterClass = {
   license: 'CC-BY-4.0',
   reference: 'SRD 5.1',
@@ -26,11 +26,7 @@ export const warlock: CharacterClass = {
       'Religion',
     ],
   },
-  level1Features: [
-    'Otherworldly Patron (The Fiend)',
-    "Dark One's Blessing (from The Fiend)",
-    'Pact Magic',
-  ],
+  level1Features: ['Pact Magic'],
   // REQ-018: Eldritch Invocations/Pact Boon are player choices, but neither
   // changes any value this sheet currently tracks (e.g. Agonizing Blast adds
   // a cantrip damage bonus this project doesn't display at all), so they

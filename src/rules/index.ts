@@ -32,7 +32,10 @@ import { sage } from './backgrounds/sage'
 import { sailor } from './backgrounds/sailor'
 import { soldier } from './backgrounds/soldier'
 import { urchin } from './backgrounds/urchin'
-import type { Ancestry, Background, CharacterClass } from './types'
+import { lifeDomain } from './subclasses/life-domain'
+import { draconicBloodline } from './subclasses/draconic-bloodline'
+import { theFiend } from './subclasses/the-fiend'
+import type { Ancestry, Background, CharacterClass, Subclass } from './types'
 
 export {
   human,
@@ -69,6 +72,9 @@ export {
   sailor,
   soldier,
   urchin,
+  lifeDomain,
+  draconicBloodline,
+  theFiend,
 }
 
 // Catalogs and id lookups, used by the character creation form (TASK-014) to
@@ -119,6 +125,12 @@ export const BACKGROUNDS: Background[] = [
   urchin,
 ]
 
+// REQ-021: subclasses available so far. Cleric/Sorcerer/Warlock each have
+// their one SRD 5.1 subclass (migrated out of their class's own feature
+// lists); the other 9 classes' subclasses are added incrementally by
+// TASK-039/TASK-040.
+export const SUBCLASSES: Subclass[] = [lifeDomain, draconicBloodline, theFiend]
+
 export const ANCESTRY_BY_ID: Record<string, Ancestry> = Object.fromEntries(
   ANCESTRIES.map((item) => [item.id, item]),
 )
@@ -130,3 +142,11 @@ export const CLASS_BY_ID: Record<string, CharacterClass> = Object.fromEntries(
 export const BACKGROUND_BY_ID: Record<string, Background> = Object.fromEntries(
   BACKGROUNDS.map((item) => [item.id, item]),
 )
+
+export const SUBCLASS_BY_ID: Record<string, Subclass> = Object.fromEntries(
+  SUBCLASSES.map((item) => [item.id, item]),
+)
+
+export function subclassesForClass(classId: string): Subclass[] {
+  return SUBCLASSES.filter((subclass) => subclass.classId === classId)
+}

@@ -58,6 +58,22 @@ describe('validateDraft spell selection (REQ-013)', () => {
   })
 })
 
+describe('validateDraft subclass selection (REQ-021)', () => {
+  it('does not require a subclass for a class that has none yet (bard)', () => {
+    expect(validateDraft(createDefaultDraft()).missingSubclass).toBe(false)
+  })
+
+  it('requires a subclass once the class has one available at the current level (cleric)', () => {
+    const draft = { ...createDefaultDraft(), classId: 'cleric' }
+    expect(validateDraft(draft).missingSubclass).toBe(true)
+  })
+
+  it('is satisfied once the subclass is chosen', () => {
+    const draft = { ...createDefaultDraft(), classId: 'cleric', subclassId: 'life-domain' }
+    expect(validateDraft(draft).missingSubclass).toBe(false)
+  })
+})
+
 describe('validateDraft ability score improvement (REQ-016)', () => {
   it('does not require ASI picks below level 4', () => {
     const draft = { ...createDefaultDraft(), level: 3 }
