@@ -20,7 +20,18 @@ import { sorcerer } from './classes/sorcerer'
 import { warlock } from './classes/warlock'
 import { wizard } from './classes/wizard'
 import { acolyte } from './backgrounds/acolyte'
+import { charlatan } from './backgrounds/charlatan'
+import { criminal } from './backgrounds/criminal'
+import { entertainer } from './backgrounds/entertainer'
+import { folkHero } from './backgrounds/folk-hero'
+import { guildArtisan } from './backgrounds/guild-artisan'
+import { hermit } from './backgrounds/hermit'
 import { noble } from './backgrounds/noble'
+import { outlander } from './backgrounds/outlander'
+import { sage } from './backgrounds/sage'
+import { sailor } from './backgrounds/sailor'
+import { soldier } from './backgrounds/soldier'
+import { urchin } from './backgrounds/urchin'
 import type { Ancestry, Background, CharacterClass } from './types'
 
 export {
@@ -46,7 +57,18 @@ export {
   warlock,
   wizard,
   acolyte,
+  charlatan,
+  criminal,
+  entertainer,
+  folkHero,
+  guildArtisan,
+  hermit,
   noble,
+  outlander,
+  sage,
+  sailor,
+  soldier,
+  urchin,
 }
 
 // Catalogs and id lookups, used by the character creation form (TASK-014) to
@@ -79,7 +101,23 @@ export const CLASSES: CharacterClass[] = [
   wizard,
 ]
 
-export const BACKGROUNDS: Background[] = [acolyte, noble]
+// REQ-019: all 13 2014 PHB standard backgrounds (Acolyte is also SRD 5.1
+// open content; the other 12 are used under the Fan Content Policy).
+export const BACKGROUNDS: Background[] = [
+  acolyte,
+  charlatan,
+  criminal,
+  entertainer,
+  folkHero,
+  guildArtisan,
+  hermit,
+  noble,
+  outlander,
+  sage,
+  sailor,
+  soldier,
+  urchin,
+]
 
 export const ANCESTRY_BY_ID: Record<string, Ancestry> = Object.fromEntries(
   ANCESTRIES.map((item) => [item.id, item]),

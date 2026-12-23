@@ -1,25 +1,37 @@
 import { describe, expect, it } from 'vitest'
 import {
+  acolyte,
   barbarian,
   bard,
+  charlatan,
   cleric,
+  criminal,
   dragonborn,
   druid,
   dwarf,
   elf,
+  entertainer,
   fighter,
+  folkHero,
   gnome,
+  guildArtisan,
   halfElf,
   halfOrc,
   halfling,
+  hermit,
   human,
   monk,
   noble,
+  outlander,
   paladin,
   ranger,
   rogue,
+  sage,
+  sailor,
+  soldier,
   sorcerer,
   tiefling,
+  urchin,
   warlock,
   wizard,
 } from './index'
@@ -300,5 +312,60 @@ describe('PHASE-03/PHASE-04 spell selection data (REQ-013/REQ-017)', () => {
     expect(maxSpellLevelAvailable('half', 1)).toBe(0)
     expect(maxSpellLevelAvailable('half', 2)).toBe(1)
     expect(maxSpellLevelAvailable('half', 5)).toBe(2)
+  })
+})
+
+describe('PHASE-05 background data (REQ-019)', () => {
+  const allBackgrounds = [
+    acolyte,
+    charlatan,
+    criminal,
+    entertainer,
+    folkHero,
+    guildArtisan,
+    hermit,
+    noble,
+    outlander,
+    sage,
+    sailor,
+    soldier,
+    urchin,
+  ]
+
+  it('covers all 13 2014 PHB standard backgrounds with a unique id', () => {
+    const ids = allBackgrounds.map((item) => item.id)
+    expect(ids).toHaveLength(13)
+    expect(new Set(ids).size).toBe(13)
+  })
+
+  it('only Acolyte is tagged SRD 5.1 CC-BY-4.0; the other 12 are Fan Content Policy', () => {
+    expect(acolyte.license).toBe('CC-BY-4.0')
+    const others = allBackgrounds.filter((item) => item.id !== 'acolyte')
+    for (const item of others) {
+      expect(item.license).toBe('FAN-CONTENT-POLICY')
+    }
+  })
+
+  it('every background has non-empty skill proficiencies, equipment and a feature', () => {
+    for (const item of allBackgrounds) {
+      expect(item.skillProficiencies).toHaveLength(2)
+      expect(item.equipment.length).toBeGreaterThan(0)
+      expect(item.feature.name.length).toBeGreaterThan(0)
+      expect(item.feature.description.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('matches the 2014 PHB skill proficiency table for each new background', () => {
+    expect(charlatan.skillProficiencies).toEqual(['Deception', 'Sleight of Hand'])
+    expect(criminal.skillProficiencies).toEqual(['Deception', 'Stealth'])
+    expect(entertainer.skillProficiencies).toEqual(['Acrobatics', 'Performance'])
+    expect(folkHero.skillProficiencies).toEqual(['Animal Handling', 'Survival'])
+    expect(guildArtisan.skillProficiencies).toEqual(['Insight', 'Persuasion'])
+    expect(hermit.skillProficiencies).toEqual(['Medicine', 'Religion'])
+    expect(outlander.skillProficiencies).toEqual(['Athletics', 'Survival'])
+    expect(sage.skillProficiencies).toEqual(['Arcana', 'History'])
+    expect(sailor.skillProficiencies).toEqual(['Athletics', 'Perception'])
+    expect(soldier.skillProficiencies).toEqual(['Athletics', 'Intimidation'])
+    expect(urchin.skillProficiencies).toEqual(['Sleight of Hand', 'Stealth'])
   })
 })

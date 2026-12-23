@@ -1,7 +1,7 @@
 # `PHASE-05` 扩大背景范围
 
 状态：进行中
-版本：0.1
+版本：0.2
 基线日期：2026-12-22
 维护角色：阶段负责人
 状态确认日期：待定
@@ -49,7 +49,7 @@
 
 | 编号 | 任务 | 产出 | 验证方法 | 状态 |
 | --- | --- | --- | --- | --- |
-| `TASK-035` | 整理 11 个新背景数据 | 新增 11 个 `Background` 数据文件（Fan Content Policy 授权，特性文字改写），对应 `REQ-019` | 单元测试覆盖技能熟练与 2014 PHB 一致、必填字段非空、唯一 id | 待做 |
+| `TASK-035` | 整理 11 个新背景数据 | 新增 11 个 `Background` 数据文件（Fan Content Policy 授权，特性文字改写），对应 `REQ-019` | 单元测试覆盖技能熟练与 2014 PHB 一致、必填字段非空、唯一 id | 已完成 |
 | `TASK-036` | 核对页面接入背景详情展示 | 核对视图新增"背景详情"区块，展示工具熟练/语言数/起始装备/背景特性，覆盖全部 13 个背景，对应 `REQ-020` | 单元测试覆盖展示内容正确；人工测试核对新老背景均正常展示 | 待做 |
 | `TASK-037` | 确定并执行代表性验收样例 | `AC-025`~`AC-026` 的验收结果、证据和日期 | 按[验收场景和验证方法](#验收场景和验证方法)逐项执行 | 待做 |
 
@@ -81,7 +81,7 @@
 
 ## 实际交付
 
-（任务执行后逐项补充，格式参照 [`PHASE-04`](phase-04-level-range-2-5.md#实际交付)）
+- `TASK-035`：完成 11 个新背景数据整理。新增 `src/rules/backgrounds/{charlatan,criminal,entertainer,folk-hero,guild-artisan,hermit,outlander,sage,sailor,soldier,urchin}.ts` 共 11 个文件。每个文件都标注 `license: 'FAN-CONTENT-POLICY'`、`reference: "2014 Player's Handbook (used under the Fan Content Policy)"`，授权标注方式和现有 Noble 背景一致。各字段（技能熟练、工具熟练、语言数、起始装备、背景特性）均对照 2014 PHB 整理。index.ts 的聚合导出同步包含全部 13 个背景，新增了 11 条背景名称的中文翻译。测试覆盖了唯一 id、授权标注、必填字段非空、技能熟练与原表一致。验证：build/lint/format/test 均通过。
 
 ## 计划偏差与延期事项
 

@@ -102,7 +102,18 @@
     "Warlock": "邪术师",
     "Wizard": "法师",
     "Acolyte": "信徒",
-    "Noble": "贵族"
+    "Charlatan": "江湖骗子",
+    "Criminal": "罪犯",
+    "Entertainer": "艺人",
+    "Folk Hero": "民间英雄",
+    "Guild Artisan": "公会工匠",
+    "Hermit": "隐士",
+    "Noble": "贵族",
+    "Outlander": "化外之民",
+    "Sage": "贤者",
+    "Sailor": "水手",
+    "Soldier": "士兵",
+    "Urchin": "流浪儿"
   },
   "skillNames": {
     "Acrobatics": "特技",
