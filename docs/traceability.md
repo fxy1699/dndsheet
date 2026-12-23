@@ -1,8 +1,8 @@
 # 需求与验收追踪表
 
 状态：维护中
-版本：1.6
-基线日期：2026-12-22
+版本：1.7
+基线日期：2026-12-23
 维护角色：需求与验收追踪维护人
 状态确认日期：待定
 
@@ -69,8 +69,8 @@
 | `AC-022` | 生命值/熟练加值随等级正确增长，4 级 ASI 两种分配方式均可用且不超过属性上限 | 已验收 | `PHASE-04` | `REQ-016` | [Phase 04 验收](development/phase-04-level-range-2-5.md#验收场景和验证方法) |
 | `AC-023` | 施法职业的法术位、2/3 环法术选择随等级正确展开 | 已验收 | `PHASE-04` | `REQ-017` | [Phase 04 验收](development/phase-04-level-range-2-5.md#验收场景和验证方法) |
 | `AC-024` | 自动数值型职业特性计算正确，选择型特性登记为已知缺陷 | 已验收 | `PHASE-04` | `REQ-018` | [Phase 04 验收](development/phase-04-level-range-2-5.md#验收场景和验证方法) |
-| `AC-025` | 代表性新背景能完成建卡，技能熟练计算正确 | 待验收 | `PHASE-05` | `REQ-019` | [Phase 05 验收](development/phase-05-expand-backgrounds.md#验收场景和验证方法) |
-| `AC-026` | 核对页面正确展示背景详情（工具熟练/语言数/起始装备/背景特性），覆盖新老背景 | 待验收 | `PHASE-05` | `REQ-020` | [Phase 05 验收](development/phase-05-expand-backgrounds.md#验收场景和验证方法) |
+| `AC-025` | 代表性新背景能完成建卡，技能熟练计算正确 | 已验收 | `PHASE-05` | `REQ-019` | [Phase 05 验收](development/phase-05-expand-backgrounds.md#验收场景和验证方法) |
+| `AC-026` | 核对页面正确展示背景详情（工具熟练/语言数/起始装备/背景特性），覆盖新老背景 | 已验收 | `PHASE-05` | `REQ-020` | [Phase 05 验收](development/phase-05-expand-backgrounds.md#验收场景和验证方法) |
 
 ## 更新时机
 
