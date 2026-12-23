@@ -1,7 +1,7 @@
 # 文档与项目变更记录
 
 状态：维护中
-版本：1.6
+版本：1.7
 基线日期：2026-12-22
 维护角色：变更记录维护人
 状态确认日期：待定
@@ -18,6 +18,10 @@
 - 同一变化只在本文件写一次。关联文档通过链接引用这条变化，避免维护两份相同历史。
 
 ## 变更记录
+
+### 2026-12-23
+
+- **开发** 完成 `TASK-035`（整理 11 个新背景数据）：新增 Charlatan、Criminal、Entertainer、Folk Hero、Guild Artisan、Hermit、Outlander、Sage、Sailor、Soldier、Urchin 共 11 个背景，走 Fan Content Policy 授权，对应 `REQ-019`。背景总数从 2 个变成 13 个。详见 [Phase 05 实际交付](development/phase-05-expand-backgrounds.md#实际交付)。
 
 ### 2026-12-22
 
