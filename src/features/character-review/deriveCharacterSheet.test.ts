@@ -356,3 +356,26 @@ describe('PHASE-04 level 2~5 class feature calculation range (REQ-018)', () => {
     )
   })
 })
+
+describe('PHASE-05 background details (REQ-020)', () => {
+  it('resolves the default background (Noble) tool proficiencies, language count, equipment and feature', () => {
+    const sheet = deriveCharacterSheet(createDefaultDraft())
+    expect(sheet.backgroundDetails.toolProficiencies).toEqual(['one type of gaming set'])
+    expect(sheet.backgroundDetails.languageCount).toBe(1)
+    expect(sheet.backgroundDetails.equipment).toContain('a signet ring')
+    expect(sheet.backgroundDetails.feature.name).toBe('Position of Privilege')
+  })
+
+  it('resolves a new background (Urchin) added in PHASE-05', () => {
+    const sheet = deriveCharacterSheet({ ...createDefaultDraft(), backgroundId: 'urchin' })
+    expect(sheet.backgroundDetails.toolProficiencies).toEqual(['disguise kit', "thieves' tools"])
+    expect(sheet.backgroundDetails.languageCount).toBe(0)
+    expect(sheet.backgroundDetails.feature.name).toBe('City Secrets')
+  })
+
+  it('resolves a background with no tool proficiencies (Sage) without throwing', () => {
+    const sheet = deriveCharacterSheet({ ...createDefaultDraft(), backgroundId: 'sage' })
+    expect(sheet.backgroundDetails.toolProficiencies).toEqual([])
+    expect(sheet.backgroundDetails.languageCount).toBe(2)
+  })
+})

@@ -195,6 +195,43 @@ describe('CharacterReview', () => {
     )
   })
 
+  it('shows background details (tool proficiencies, languages, equipment, feature) for the default background (REQ-020)', () => {
+    render(<Harness initialDraft={createDefaultDraft()} />) // default background is Noble
+
+    const detailsTable = screen.getByRole('table', {
+      name: zhCNCommon.characterReview.backgroundDetailsTitle,
+    })
+    expect(
+      within(detailsTable).getByText(zhCNCommon.traitTexts['one type of gaming set']),
+    ).toBeInTheDocument()
+    expect(
+      within(detailsTable).getByText(
+        zhCNCommon.characterReview.languageCountValue.replace('{{count}}', '1'),
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(detailsTable).getByText(zhCNCommon.traitTexts['a signet ring']),
+    ).toBeInTheDocument()
+    expect(
+      within(detailsTable).getByText(new RegExp(zhCNCommon.traitTexts['Position of Privilege'])),
+    ).toBeInTheDocument()
+  })
+
+  it('shows background details for a new PHASE-05 background (Sage) with no tool proficiencies', () => {
+    const draft: CharacterDraft = { ...createDefaultDraft(), backgroundId: 'sage' }
+    render(<Harness initialDraft={draft} />)
+
+    const detailsTable = screen.getByRole('table', {
+      name: zhCNCommon.characterReview.backgroundDetailsTitle,
+    })
+    expect(within(detailsTable).getByText(zhCNCommon.characterReview.noTraits)).toBeInTheDocument()
+    expect(
+      within(detailsTable).getByText(
+        zhCNCommon.characterReview.languageCountValue.replace('{{count}}', '2'),
+      ),
+    ).toBeInTheDocument()
+  })
+
   it('has a visible print button that calls window.print()', () => {
     const printSpy = vi.spyOn(window, 'print').mockImplementation(() => undefined)
     render(<Harness initialDraft={createDefaultDraft()} />)

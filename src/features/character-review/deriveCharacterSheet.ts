@@ -64,6 +64,18 @@ export interface CharacterSheetCalculations {
   ancestryTraits: string[]
   classFeatures: string[]
   /**
+   * Background flavor fields (REQ-020): plain descriptive text, same as
+   * `ancestryTraits`/`classFeatures` above — not part of the calculation
+   * basis. `skillProficiencies` already feeds `skills` above and isn't
+   * repeated here.
+   */
+  backgroundDetails: {
+    toolProficiencies: string[]
+    languageCount: number
+    equipment: string[]
+    feature: { name: string; description: string }
+  }
+  /**
    * The "can cast spells" flag and its derived values (REQ-009/REQ-017):
    * null for a non-spellcasting class, and for a half-caster (Paladin/
    * Ranger) below the character level where it gains Spellcasting.
@@ -153,6 +165,12 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
     speed: calculateSpeed(ancestry.speed, classSpeedBonus),
     ancestryTraits: ancestry.traits,
     classFeatures: resolveClassFeatures(characterClass, draft.level),
+    backgroundDetails: {
+      toolProficiencies: background.toolProficiencies,
+      languageCount: background.languageCount,
+      equipment: background.equipment,
+      feature: background.feature,
+    },
     spellcasting:
       characterClass.spellcastingAbility &&
       maxSpellLevelAvailable(characterClass.spellcasterType, draft.level) > 0

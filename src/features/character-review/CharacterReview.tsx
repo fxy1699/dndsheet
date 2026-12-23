@@ -292,6 +292,57 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
               </tr>
             </tbody>
           </table>
+
+          {/* REQ-020: background flavor fields, plain text like the
+              ancestry/class features above — never shown before PHASE-05
+              even for the existing Acolyte/Noble backgrounds. */}
+          <table className={styles.table}>
+            <caption>{t('characterReview.backgroundDetailsTitle')}</caption>
+            <tbody>
+              <tr>
+                <th>{t('characterReview.toolProficienciesLabel')}</th>
+                <td>
+                  <ul>
+                    {sheet.backgroundDetails.toolProficiencies.length === 0 ? (
+                      <li>{t('characterReview.noTraits')}</li>
+                    ) : (
+                      sheet.backgroundDetails.toolProficiencies.map((tool) => (
+                        <li key={tool}>{translateTrait(tool)}</li>
+                      ))
+                    )}
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <th>{t('characterReview.languageCountLabel')}</th>
+                <td>
+                  {sheet.backgroundDetails.languageCount === 0
+                    ? t('characterReview.noLanguages')
+                    : t('characterReview.languageCountValue', {
+                        count: sheet.backgroundDetails.languageCount,
+                      })}
+                </td>
+              </tr>
+              <tr>
+                <th>{t('characterReview.equipmentLabel')}</th>
+                <td>
+                  <ul>
+                    {sheet.backgroundDetails.equipment.map((item) => (
+                      <li key={item}>{translateTrait(item)}</li>
+                    ))}
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <th>{t('characterReview.backgroundFeatureLabel')}</th>
+                <td>
+                  {translateTrait(sheet.backgroundDetails.feature.name) +
+                    '：' +
+                    translateTrait(sheet.backgroundDetails.feature.description)}
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
