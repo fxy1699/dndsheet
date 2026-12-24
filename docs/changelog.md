@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-24（续 7）
+
+- **开发** `PHASE-07`（开放护甲/盾牌装备系统）任务拆解完成：登记 `TASK-044`~`TASK-047`（护甲/盾牌数据整理、填卡表单接入护甲/盾牌选择、AC 计算接入护甲/盾牌、代表性验收样例），`docs/traceability.md` 同步补上 `AC-029`~`AC-030` 的证据链接，`docs/development/timeline.md` 更新下一步。详见 [Phase 07 任务拆解](development/phase-07-armor-shield.md#任务拆解)。
+
 ### 2026-12-24（续 6）
 
 - **产品** `PHASE-07`（开放护甲/盾牌装备系统）PRD 正式评审确认：`REQ-023`（护甲/盾牌数据范围，收录 SRD 全部护甲/盾牌，下拉选项按职业护甲熟练过滤）、`REQ-024`（AC 计算接入护甲/盾牌，按真实护甲公式计算，武僧/野蛮人的无甲防御特殊公式延期），`docs/PRD.md` 版本升到 7.0，登记 `AC-029`~`AC-030`，建立 [Phase 07](development/phase-07-armor-shield.md) 文档，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。下一步是 `PHASE-07` 任务拆解。
