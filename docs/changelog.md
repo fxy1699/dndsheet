@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-24（续 2）
+
+- **开发** 完成 `TASK-041`（自动数值型子职业特性接入计算）：逐一复核全部 40 个子职业的特性文字，确认只有术士龙裔血脉的"龙鳞坚韧"（生命值上限每级 +1）符合"自动获得、不需要玩家选择"的接入条件。新增 `Subclass.hitPointBonusPerLevel` 字段，`calculateHitPoints()` 新增可选的子职业加值参数（和 `calculateSpeed` 的职业速度加值参数同一模式），`deriveCharacterSheet.ts` 接入。其余 39 个子职业特性继续按既有风格做纯文字展示，不登记新的已知缺陷。详见 [Phase 06 实际交付](development/phase-06-subclasses.md#实际交付)。
+
 ### 2026-12-24（续）
 
 - **开发** 完成 `TASK-040`（整理牵涉法术的子职业数据与法术机制扩展）：`SUBCLASSES` 总数从 26 个增加到 40 个。新增牧师知识/光明/自然/风暴/诡术/战争 6 个领域（领域法术自动常备）、邪术师魔仙/远古者 2 个主顾（恩惠法术扩展可选池子，不自动获得）、圣骑士虔诚/远古/复仇全部 3 个誓言（誓言法术自动常备，虔诚誓言的誓言法术是本项目此前从未建模的缺口）、武僧四象之道（纯文字）、战士魔导骑士和盗贼魔法盗贼（让原本不施法的职业获得独立施法位）。`Subclass` 类型新增 `bonusSpells`/`spellPoolExtension`/`spellcasting` 三个字段区分不同的法术机制，新增 `resolveCasterProfile()` 统一解析"当前实际生效的施法来源"，`deriveCharacterSheet.ts`/`CharacterCreationForm.tsx`/`validation.ts` 原先直接读职业自身施法字段的地方都改为通过这个解析函数读取。部分 2014 PHB 原文法术本项目法术数据库尚未收录，对应列表暂时只收录数据库里已有的部分，缺口记录在 [Phase 06 计划偏差](development/phase-06-subclasses.md#计划偏差与延期事项)。详见 [Phase 06 实际交付](development/phase-06-subclasses.md#实际交付)。

@@ -172,6 +172,15 @@ export interface Subclass extends RuleSource {
   chosenAtLevel: number
   featuresByLevel: { level: number; features: string[] }[]
   /**
+   * An automatic (no player choice), numeric subclass feature that adds to
+   * hit point maximum every level from the level it's chosen on (REQ-022) —
+   * e.g. Draconic Bloodline's Draconic Resilience ("+1 per level in this
+   * class"). Feeds `calculateHitPoints`'s basis directly instead of only
+   * appearing as text, the same way `CharacterClass.speedBonus` does for
+   * speed (REQ-018).
+   */
+  hitPointBonusPerLevel?: { amount: number; sourceKey: string }
+  /**
    * Always-prepared bonus spells this subclass grants on top of the class's
    * normal spell selection (REQ-022): Cleric Domain spells, Warlock Patron
    * spells, Paladin Oath spells. Not chosen by the player — fixed per
