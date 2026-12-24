@@ -21,6 +21,7 @@ import {
   human,
   noble,
 } from '../../rules'
+import { resolveCasterProfile } from '../../rules/casterProfile'
 import { SKILL_ABILITY } from '../../rules/skills'
 import { maxSpellLevelAvailable, SPELL_BY_ID } from '../../rules/spells'
 import type { AbilityKey, CharacterClass, Spell, Subclass } from '../../rules/types'
@@ -189,24 +190,49 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
       equipment: background.equipment,
       feature: background.feature,
     },
-    spellcasting:
-      characterClass.spellcastingAbility &&
-      maxSpellLevelAvailable(characterClass.spellcasterType, draft.level) > 0
-        ? {
-            ability: characterClass.spellcastingAbility,
-            saveDC: calculateSpellSaveDC(
-              characterClass.spellcastingAbility,
-              finalScores[characterClass.spellcastingAbility],
-              proficiencyBonus,
-            ),
-            attackBonus: calculateSpellAttackBonus(
-              characterClass.spellcastingAbility,
-              finalScores[characterClass.spellcastingAbility],
-              proficiencyBonus,
-            ),
-            cantrips: draft.chosenCantrips.map((id) => SPELL_BY_ID[id]).filter(Boolean),
-            spells: draft.chosenSpells.map((id) => SPELL_BY_ID[id]).filter(Boolean),
-          }
-        : null,
+    spellcasting: resolveSpellcasting(
+      characterClass,
+      subclass,
+      draft,
+      finalScores,
+      proficiencyBonus,
+    ),
+  }
+}
+
+// REQ-022: the effective caster profile is the subclass's own spellcasting
+// (Eldritch Knight/Arcane Trickster) when present, otherwise the class's own
+// fields (REQ-009/REQ-013/REQ-017, unchanged). Domain/Patron/Oath "always
+// prepared" bonus spells are merged into `spells` alongside the player's own
+// picks — they aren't chosen in the drawer and don't count against
+// `spellSelection`'s count, so they're added here rather than to
+// `chosenSpells`.
+function resolveSpellcasting(
+  characterClass: CharacterClass,
+  subclass: Subclass | undefined,
+  draft: CharacterDraft,
+  finalScores: Record<AbilityKey, number>,
+  proficiencyBonus: number,
+): CharacterSheetCalculations['spellcasting'] {
+  const profile = resolveCasterProfile(characterClass, subclass)
+  if (!profile || maxSpellLevelAvailable(profile.casterType, draft.level) <= 0) {
+    return null
+  }
+
+  const bonusSpellIds = (subclass?.bonusSpells ?? [])
+    .filter((entry) => entry.level <= draft.level)
+    .flatMap((entry) => entry.spellIds)
+  const spellIds = [...new Set([...draft.chosenSpells, ...bonusSpellIds])]
+
+  return {
+    ability: profile.ability,
+    saveDC: calculateSpellSaveDC(profile.ability, finalScores[profile.ability], proficiencyBonus),
+    attackBonus: calculateSpellAttackBonus(
+      profile.ability,
+      finalScores[profile.ability],
+      proficiencyBonus,
+    ),
+    cantrips: draft.chosenCantrips.map((id) => SPELL_BY_ID[id]).filter(Boolean),
+    spells: spellIds.map((id) => SPELL_BY_ID[id]).filter(Boolean),
   }
 }

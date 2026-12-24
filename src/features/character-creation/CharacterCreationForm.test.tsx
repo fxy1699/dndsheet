@@ -267,7 +267,7 @@ describe('CharacterCreationForm', () => {
     expect(screen.queryByRole('combobox', { name: '子职业' })).not.toBeInTheDocument()
   })
 
-  it('shows a subclass selector with the SRD-only option for a class that already has one (REQ-021)', () => {
+  it('shows a subclass selector offering all 7 Divine Domains for cleric (REQ-021/REQ-022)', () => {
     render(<Harness />)
     fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
       target: { value: 'cleric' },
@@ -276,7 +276,8 @@ describe('CharacterCreationForm', () => {
     const options = Array.from(subclassSelect.querySelectorAll('option')).map(
       (option) => option.textContent,
     )
-    expect(options).toEqual(['未选择', zhCNCommon.contentNames['Life Domain']])
+    expect(options).toHaveLength(8) // placeholder + 7 domains
+    expect(options).toContain(zhCNCommon.contentNames['Life Domain'])
   })
 
   it('resets the subclass choice when switching class (REQ-021)', () => {

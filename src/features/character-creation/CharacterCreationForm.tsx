@@ -7,11 +7,13 @@ import {
   BACKGROUND_BY_ID,
   CLASSES,
   CLASS_BY_ID,
+  SUBCLASS_BY_ID,
   bard,
   human,
   noble,
   subclassesForClass,
 } from '../../rules'
+import { resolveCasterProfile } from '../../rules/casterProfile'
 import { SPELL_BY_ID, maxSpellLevelAvailable, resolveSpellCount } from '../../rules/spells'
 import type { AbilityKey } from '../../rules/types'
 import { SpellDrawer } from './SpellDrawer'
@@ -38,6 +40,11 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
   const availableSubclasses = subclassesForClass(value.classId).filter(
     (subclass) => value.level >= subclass.chosenAtLevel,
   )
+  const selectedSubclass = SUBCLASS_BY_ID[value.subclassId]
+  // REQ-022: a subclass that grafts on its own spellcasting (Eldritch
+  // Knight, Arcane Trickster) takes over from the class's own fields, which
+  // are otherwise undefined for Fighter/Rogue.
+  const casterProfile = resolveCasterProfile(selectedClass, selectedSubclass)
   const validation = validateDraft(value)
 
   // REQ-013/REQ-016: the spellcasting ability modifier (including any level-4
@@ -45,25 +52,23 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
   // "choose N spells" count (see resolveSpellCount). Falls back to +0 while
   // that ability score is still missing/invalid, rather than showing
   // "选择 NaN 个法术" until the player fills it in.
-  const spellAbilityScore = selectedClass.spellcastingAbility
-    ? value.baseAbilityScores[selectedClass.spellcastingAbility]
-    : 0
+  const spellAbilityScore = casterProfile ? value.baseAbilityScores[casterProfile.ability] : 0
   const spellAbilityModifier =
-    selectedClass.spellcastingAbility && !Number.isNaN(spellAbilityScore)
+    casterProfile && !Number.isNaN(spellAbilityScore)
       ? abilityModifier(
           calculateAbilityScore(
-            selectedClass.spellcastingAbility,
+            casterProfile.ability,
             spellAbilityScore,
             selectedAncestry,
-            asiBonusFor(value.abilityScoreImprovement, selectedClass.spellcastingAbility),
+            asiBonusFor(value.abilityScoreImprovement, casterProfile.ability),
           ).total,
         )
       : 0
 
-  // REQ-017: the highest spell level currently available gates both which
-  // spells from the class's full (levels 1~3) pool can be picked and whether
-  // a half-caster (Paladin/Ranger) has any spell access yet at all.
-  const maxSpellLevel = maxSpellLevelAvailable(selectedClass.spellcasterType, value.level)
+  // REQ-017/REQ-022: the highest spell level currently available gates both
+  // which spells from the pool (levels 1~3) can be picked and whether a
+  // half-/third-caster has any spell access yet at all.
+  const maxSpellLevel = maxSpellLevelAvailable(casterProfile?.casterType, value.level)
 
   function setAbilityScore(key: (typeof ABILITY_KEYS)[number], rawValue: string) {
     // An empty field is a missing required value (NaN), not 0 — clearing the
@@ -85,14 +90,6 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
     // reset rather than silently staying applied at a level that no longer
     // grants them.
     const abilityScoreImprovement = level >= 4 ? value.abilityScoreImprovement : [null, null]
-    // REQ-017: dropping to a level with a lower max spell level can leave
-    // previously chosen spells above that cap (e.g. a 3rd-level pick made at
-    // level 5, then the level drops to 2) — prune them rather than keeping a
-    // selection the player could no longer have made from scratch.
-    const newMaxSpellLevel = maxSpellLevelAvailable(selectedClass.spellcasterType, level)
-    const chosenSpells = value.chosenSpells.filter(
-      (id) => (SPELL_BY_ID[id]?.level ?? 0) <= newMaxSpellLevel,
-    )
     // REQ-021: dropping below the chosen subclass's chosen-at level makes
     // that pick no longer reachable (the character hasn't gotten there yet),
     // so it resets rather than keeping a selection that couldn't have been
@@ -102,6 +99,18 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
     )
     const subclassId =
       chosenSubclass && level < chosenSubclass.chosenAtLevel ? '' : value.subclassId
+    // REQ-017/REQ-022: dropping to a level with a lower max spell level can
+    // leave previously chosen spells above that cap (e.g. a 3rd-level pick
+    // made at level 5, then the level drops to 2), or a subclass-granted
+    // caster (Eldritch Knight/Arcane Trickster) can lose its spellcasting
+    // entirely if its subclass just got reset above — prune in either case
+    // rather than keeping a selection the player could no longer have made
+    // from scratch.
+    const newCasterProfile = resolveCasterProfile(selectedClass, SUBCLASS_BY_ID[subclassId])
+    const newMaxSpellLevel = maxSpellLevelAvailable(newCasterProfile?.casterType, level)
+    const chosenSpells = value.chosenSpells.filter(
+      (id) => (SPELL_BY_ID[id]?.level ?? 0) <= newMaxSpellLevel,
+    )
     onChange({ ...value, level, abilityScoreImprovement, chosenSpells, subclassId })
   }
 
@@ -127,7 +136,12 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
   }
 
   function setSubclass(subclassId: string) {
-    onChange({ ...value, subclassId })
+    // REQ-022: switching between subclasses of the same class can change
+    // whether (and from which pool) spells are available at all — e.g. Rogue
+    // Thief/Assassin grant none, but Arcane Trickster does — so previously
+    // chosen cantrips/spells reset rather than carrying over a selection
+    // that may no longer fit.
+    onChange({ ...value, subclassId, chosenCantrips: [], chosenSpells: [] })
   }
 
   function setBackground(backgroundId: string) {
@@ -351,10 +365,10 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
         </fieldset>
       ) : null}
 
-      {selectedClass.spellSelection && maxSpellLevel > 0 ? (
+      {casterProfile && maxSpellLevel > 0 ? (
         <fieldset className={styles.field}>
           <legend>{t('characterCreation.spellsTitle')}</legend>
-          {selectedClass.spellSelection.cantrips ? (
+          {casterProfile.cantrips ? (
             <>
               {validation.missingCantripCount > 0 ? (
                 <p className={styles.fieldError}>
@@ -365,9 +379,9 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
               ) : null}
               <SpellDrawer
                 title={t('characterCreation.cantripsLabel')}
-                spells={selectedClass.spellSelection.cantrips.pool.map((id) => SPELL_BY_ID[id])}
+                spells={casterProfile.cantrips.pool.map((id) => SPELL_BY_ID[id])}
                 count={resolveSpellCount(
-                  selectedClass.spellSelection.cantrips.count,
+                  casterProfile.cantrips.count,
                   value.level,
                   spellAbilityModifier,
                 )}
@@ -385,14 +399,10 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
           ) : null}
           <SpellDrawer
             title={t('characterCreation.spellsLabel')}
-            spells={selectedClass.spellSelection.spells.pool
+            spells={casterProfile.spells.pool
               .map((id) => SPELL_BY_ID[id])
               .filter((spell) => spell.level <= maxSpellLevel)}
-            count={resolveSpellCount(
-              selectedClass.spellSelection.spells.count,
-              value.level,
-              spellAbilityModifier,
-            )}
+            count={resolveSpellCount(casterProfile.spells.count, value.level, spellAbilityModifier)}
             selected={value.chosenSpells}
             onChange={(next) => onChange({ ...value, chosenSpells: next })}
           />
