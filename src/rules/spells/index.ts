@@ -32,13 +32,13 @@ export function resolveSpellCount(
   }
 }
 
-// REQ-017: the highest spell level a character can currently pick from,
-// given their class's caster type and character level. Gates `SpellPoolRule
+// REQ-017/REQ-022: the highest spell level a character can currently pick
+// from, given their caster type and character level. Gates `SpellPoolRule
 // .pool` (which spans every level the class can ever reach in 1~5) down to
 // what's actually available right now. 0 means no spells yet (half-casters
-// below character level 2).
+// below character level 2, third-casters below character level 3).
 export function maxSpellLevelAvailable(
-  spellcasterType: 'full' | 'half' | undefined,
+  spellcasterType: 'full' | 'half' | 'third' | undefined,
   level: number,
 ): number {
   if (!spellcasterType) {
@@ -48,6 +48,12 @@ export function maxSpellLevelAvailable(
     if (level < 2) return 0
     if (level < 5) return 1
     return 2
+  }
+  if (spellcasterType === 'third') {
+    // Eldritch Knight/Arcane Trickster (REQ-021/REQ-022): gains spellcasting
+    // at level 3, stays at 1st-level spells through level 5 (2nd level
+    // needs character level 7, out of this Phase's range).
+    return level < 3 ? 0 : 1
   }
   // 'full' (and Warlock, whose Pact Magic slot structure differs but shares
   // this max-spell-level curve within levels 1~5).

@@ -171,6 +171,39 @@ export interface Subclass extends RuleSource {
   /** The character level at which this class's subclass choice is made. */
   chosenAtLevel: number
   featuresByLevel: { level: number; features: string[] }[]
+  /**
+   * Always-prepared bonus spells this subclass grants on top of the class's
+   * normal spell selection (REQ-022): Cleric Domain spells, Warlock Patron
+   * spells, Paladin Oath spells. Not chosen by the player — fixed per
+   * subclass and level, shown alongside the chosen spells rather than
+   * counted against `spellSelection`'s count. Undefined for subclasses that
+   * don't grant any (most of them).
+   */
+  bonusSpells?: { level: number; spellIds: string[] }[]
+  /**
+   * Extra spell ids added to the class's own spell pool (REQ-022): Warlock's
+   * Otherworldly Patron "expanded spell list" just widens which spells can
+   * be chosen as known spells — unlike `bonusSpells`, these aren't
+   * automatically known/prepared for free, so they merge into
+   * `spellSelection.spells.pool` instead of being added on top of it.
+   */
+  spellPoolExtension?: string[]
+  /**
+   * Grafts real spellcasting onto a class that otherwise has none (Fighter's
+   * Eldritch Knight, Rogue's Arcane Trickster): same shape as
+   * `CharacterClass`'s own spellcasting fields, scoped to the subclass.
+   * `'third'` is the Eldritch Knight/Arcane Trickster caster progression —
+   * within this Phase's level 1~5 range it only ever reaches 1st-level
+   * spells (2nd level needs character level 7, out of range), unlike
+   * `'full'`/`'half'`. Undefined for every subclass that doesn't grant
+   * spellcasting at all.
+   */
+  spellcasting?: {
+    ability: AbilityKey
+    casterType: 'third'
+    cantrips?: SpellPoolRule
+    spells: SpellPoolRule
+  }
 }
 
 export interface Background extends RuleSource {

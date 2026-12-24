@@ -58,6 +58,20 @@ import { enchantment } from './subclasses/enchantment'
 import { illusion } from './subclasses/illusion'
 import { necromancy } from './subclasses/necromancy'
 import { transmutation } from './subclasses/transmutation'
+import { knowledgeDomain } from './subclasses/knowledge-domain'
+import { lightDomain } from './subclasses/light-domain'
+import { natureDomain } from './subclasses/nature-domain'
+import { tempestDomain } from './subclasses/tempest-domain'
+import { trickeryDomain } from './subclasses/trickery-domain'
+import { warDomain } from './subclasses/war-domain'
+import { theArchfey } from './subclasses/the-archfey'
+import { theGreatOldOne } from './subclasses/the-great-old-one'
+import { oathOfDevotion } from './subclasses/oath-of-devotion'
+import { oathOfTheAncients } from './subclasses/oath-of-the-ancients'
+import { oathOfVengeance } from './subclasses/oath-of-vengeance'
+import { wayOfTheFourElements } from './subclasses/way-of-the-four-elements'
+import { eldritchKnight } from './subclasses/eldritch-knight'
+import { arcaneTrickster } from './subclasses/arcane-trickster'
 import type { Ancestry, Background, CharacterClass, Subclass } from './types'
 
 export {
@@ -121,6 +135,20 @@ export {
   illusion,
   necromancy,
   transmutation,
+  knowledgeDomain,
+  lightDomain,
+  natureDomain,
+  tempestDomain,
+  trickeryDomain,
+  warDomain,
+  theArchfey,
+  theGreatOldOne,
+  oathOfDevotion,
+  oathOfTheAncients,
+  oathOfVengeance,
+  wayOfTheFourElements,
+  eldritchKnight,
+  arcaneTrickster,
 }
 
 // Catalogs and id lookups, used by the character creation form (TASK-014) to
@@ -171,13 +199,15 @@ export const BACKGROUNDS: Background[] = [
   urchin,
 ]
 
-// REQ-021: subclasses available so far. Cleric/Sorcerer/Warlock's level-1
-// SRD subclass (TASK-038), plus every non-spell-involving subclass for the
-// other 9 classes (TASK-039) — their own level-1 SRD defaults (e.g.
-// Barbarian's Path of the Berserker) included, since those were never
-// actually modeled as data before this Phase (only referenced in code
-// comments). Spell-involving subclasses (Domain/Patron/Oath spells, and
-// Eldritch Knight/Arcane Trickster/Four Elements) are added by TASK-040.
+// REQ-021/REQ-022: every 2014 PHB subclass this project has modeled so far
+// — TASK-038 (Cleric/Sorcerer/Warlock's level-1 SRD subclass, migrated out
+// of those classes' own feature lists), TASK-039 (every non-spell-involving
+// subclass for the other 9 classes, including their own SRD defaults that
+// were never actually modeled as data before this Phase), and TASK-040
+// (Cleric's remaining 6 Domains, Warlock's remaining 2 Patrons, all 3
+// Paladin Oaths, Monk's Way of the Four Elements, and the two subclasses
+// that graft real spellcasting onto non-caster classes — Fighter's
+// Eldritch Knight, Rogue's Arcane Trickster).
 export const SUBCLASSES: Subclass[] = [
   lifeDomain,
   draconicBloodline,
@@ -205,6 +235,20 @@ export const SUBCLASSES: Subclass[] = [
   illusion,
   necromancy,
   transmutation,
+  knowledgeDomain,
+  lightDomain,
+  natureDomain,
+  tempestDomain,
+  trickeryDomain,
+  warDomain,
+  theArchfey,
+  theGreatOldOne,
+  oathOfDevotion,
+  oathOfTheAncients,
+  oathOfVengeance,
+  wayOfTheFourElements,
+  eldritchKnight,
+  arcaneTrickster,
 ]
 
 export const ANCESTRY_BY_ID: Record<string, Ancestry> = Object.fromEntries(

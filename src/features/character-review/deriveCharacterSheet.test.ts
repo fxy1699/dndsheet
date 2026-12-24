@@ -415,3 +415,59 @@ describe('PHASE-06 subclass feature merge (REQ-021/REQ-022)', () => {
     expect(sheet.classFeatures).toEqual(['Spellcasting', 'Channel Divinity'])
   })
 })
+
+describe('TASK-040 spell-involving subclass mechanics (REQ-022)', () => {
+  it("merges a Domain's always-prepared bonus spells alongside the player's own picks, growing with level", () => {
+    const level1 = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'cleric',
+      subclassId: 'knowledge-domain',
+      chosenSpells: ['bless'],
+      level: 1,
+    })
+    expect(level1.spellcasting?.spells.map((s) => s.id).sort()).toEqual(
+      ['bless', 'command', 'identify'].sort(),
+    )
+
+    const level3 = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'cleric',
+      subclassId: 'knowledge-domain',
+      chosenSpells: ['bless'],
+      level: 3,
+    })
+    expect(level3.spellcasting?.spells.map((s) => s.id).sort()).toEqual(
+      ['bless', 'command', 'identify', 'augury', 'suggestion'].sort(),
+    )
+  })
+
+  it('grafts third-caster spellcasting onto Fighter via Eldritch Knight, null below level 3', () => {
+    const level2 = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'fighter',
+      subclassId: 'eldritch-knight',
+      level: 2,
+    })
+    expect(level2.spellcasting).toBeNull()
+
+    const level3 = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'fighter',
+      subclassId: 'eldritch-knight',
+      baseAbilityScores: { STR: 15, DEX: 13, CON: 14, INT: 14, WIS: 10, CHA: 8 },
+      level: 3,
+    })
+    expect(level3.spellcasting).not.toBeNull()
+    expect(level3.spellcasting?.ability).toBe('INT')
+  })
+
+  it('does not graft spellcasting onto Fighter via a non-spellcasting subclass (Champion)', () => {
+    const sheet = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'fighter',
+      subclassId: 'champion',
+      level: 5,
+    })
+    expect(sheet.spellcasting).toBeNull()
+  })
+})

@@ -36,6 +36,7 @@ import {
   wizard,
   SUBCLASSES,
 } from './index'
+import { resolveCasterProfile } from './casterProfile'
 import { maxSpellLevelAvailable, SPELL_BY_ID, resolveSpellCount } from './spells'
 
 const allAncestries = [human, dragonborn, dwarf, elf, gnome, halfElf, halfOrc, halfling, tiefling]
@@ -170,13 +171,13 @@ describe('PHASE-06 subclass data (REQ-021)', () => {
     }
   })
 
-  it('Cleric and Warlock each have exactly one subclass so far, chosen at level 1', () => {
-    // Both classes' remaining 2014 PHB subclasses grant always-prepared bonus
-    // spells (Domain/Patron spells), deferred to TASK-040.
+  it('Cleric and Warlock each have their level-1 subclasses, all chosen at level 1', () => {
     for (const classId of ['cleric', 'warlock']) {
       const subclasses = SUBCLASSES.filter((item) => item.classId === classId)
-      expect(subclasses).toHaveLength(1)
-      expect(subclasses[0].chosenAtLevel).toBe(1)
+      expect(subclasses.length).toBeGreaterThan(0)
+      for (const subclass of subclasses) {
+        expect(subclass.chosenAtLevel).toBe(1)
+      }
     }
   })
 
@@ -265,15 +266,82 @@ describe('TASK-039 non-spell subclass data (REQ-021)', () => {
       expect(subclass.chosenAtLevel).toBe(2)
     }
   })
+})
 
-  it('paladin has no subclass yet (all 3 oaths grant oath spells, deferred to TASK-040)', () => {
-    expect(SUBCLASSES.filter((item) => item.classId === 'paladin')).toHaveLength(0)
+describe('TASK-040 spell-involving subclass data (REQ-021/REQ-022)', () => {
+  it('cleric has all 7 Divine Domains, each chosen at level 1 with bonus spells at 1/3/5', () => {
+    const clericSubclasses = SUBCLASSES.filter((item) => item.classId === 'cleric')
+    expect(clericSubclasses.map((item) => item.id).sort()).toEqual([
+      'knowledge-domain',
+      'life-domain',
+      'light-domain',
+      'nature-domain',
+      'tempest-domain',
+      'trickery-domain',
+      'war-domain',
+    ])
+    for (const subclass of clericSubclasses) {
+      expect(subclass.chosenAtLevel).toBe(1)
+    }
+    const newDomains = clericSubclasses.filter((item) => item.id !== 'life-domain')
+    for (const domain of newDomains) {
+      expect(domain.bonusSpells?.map((entry) => entry.level)).toEqual([1, 3, 5])
+    }
   })
 
-  it('covers 26 subclasses in total after TASK-038 + TASK-039', () => {
-    expect(SUBCLASSES).toHaveLength(26)
+  it('warlock has all 3 Otherworldly Patrons, each extending the spell pool instead of granting bonus spells', () => {
+    const warlockSubclasses = SUBCLASSES.filter((item) => item.classId === 'warlock')
+    expect(warlockSubclasses.map((item) => item.id).sort()).toEqual([
+      'the-archfey',
+      'the-fiend',
+      'the-great-old-one',
+    ])
+    const newPatrons = warlockSubclasses.filter((item) => item.id !== 'the-fiend')
+    for (const patron of newPatrons) {
+      expect(patron.spellPoolExtension?.length).toBeGreaterThan(0)
+      expect(patron.bonusSpells).toBeUndefined()
+    }
+  })
+
+  it('paladin has all 3 Sacred Oaths, each chosen at level 3 with oath spells at 3/5', () => {
+    const paladinSubclasses = SUBCLASSES.filter((item) => item.classId === 'paladin')
+    expect(paladinSubclasses.map((item) => item.id).sort()).toEqual([
+      'oath-of-devotion',
+      'oath-of-the-ancients',
+      'oath-of-vengeance',
+    ])
+    for (const oath of paladinSubclasses) {
+      expect(oath.chosenAtLevel).toBe(3)
+      expect(oath.bonusSpells?.map((entry) => entry.level)).toEqual([3, 5])
+    }
+  })
+
+  it('fighter Eldritch Knight and rogue Arcane Trickster each graft third-caster spellcasting', () => {
+    const eldritchKnight = SUBCLASSES.find((item) => item.id === 'eldritch-knight')
+    const arcaneTrickster = SUBCLASSES.find((item) => item.id === 'arcane-trickster')
+    expect(eldritchKnight?.classId).toBe('fighter')
+    expect(arcaneTrickster?.classId).toBe('rogue')
+    for (const subclass of [eldritchKnight, arcaneTrickster]) {
+      expect(subclass?.spellcasting?.ability).toBe('INT')
+      expect(subclass?.spellcasting?.casterType).toBe('third')
+      expect(subclass?.spellcasting?.spells.pool.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('covers 40 subclasses in total after TASK-038 + TASK-039 + TASK-040', () => {
+    expect(SUBCLASSES).toHaveLength(40)
     const ids = SUBCLASSES.map((item) => item.id)
-    expect(new Set(ids).size).toBe(26)
+    expect(new Set(ids).size).toBe(40)
+  })
+
+  it("a Patron's spell pool extension widens the warlock's own pool rather than granting bonus spells", () => {
+    const theArchfey = SUBCLASSES.find((item) => item.id === 'the-archfey')
+    const profile = resolveCasterProfile(warlock, theArchfey)
+    for (const spellId of theArchfey?.spellPoolExtension ?? []) {
+      expect(profile?.spells.pool).toContain(spellId)
+    }
+    // the base pool (not just the extension) is still present
+    expect(profile?.spells.pool).toContain('hellish-rebuke')
   })
 })
 

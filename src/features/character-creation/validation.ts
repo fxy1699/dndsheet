@@ -1,5 +1,13 @@
 import { abilityModifier, calculateAbilityScore } from '../../calculator'
-import { ANCESTRY_BY_ID, CLASS_BY_ID, bard, human, subclassesForClass } from '../../rules'
+import {
+  ANCESTRY_BY_ID,
+  CLASS_BY_ID,
+  SUBCLASS_BY_ID,
+  bard,
+  human,
+  subclassesForClass,
+} from '../../rules'
+import { resolveCasterProfile } from '../../rules/casterProfile'
 import { maxSpellLevelAvailable, resolveSpellCount, SPELL_BY_ID } from '../../rules/spells'
 import { ABILITY_KEYS, asiBonusFor, type CharacterDraft } from './types'
 
@@ -34,14 +42,12 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
 
   let missingCantripCount = 0
   let missingSpellCount = 0
-  const ability = chosenClass.spellcastingAbility
-  const maxSpellLevel = maxSpellLevelAvailable(chosenClass.spellcasterType, draft.level)
-  if (
-    chosenClass.spellSelection &&
-    maxSpellLevel > 0 &&
-    ability &&
-    !missingAbilityScores.includes(ability)
-  ) {
+  // REQ-022: a subclass that grafts on its own spellcasting (Eldritch
+  // Knight, Arcane Trickster) takes over from the class's own fields.
+  const casterProfile = resolveCasterProfile(chosenClass, SUBCLASS_BY_ID[draft.subclassId])
+  const ability = casterProfile?.ability
+  const maxSpellLevel = maxSpellLevelAvailable(casterProfile?.casterType, draft.level)
+  if (casterProfile && maxSpellLevel > 0 && ability && !missingAbilityScores.includes(ability)) {
     const ancestry = ANCESTRY_BY_ID[draft.ancestryId] ?? human
     const finalScore = calculateAbilityScore(
       ability,
@@ -50,19 +56,11 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
       asiBonusFor(draft.abilityScoreImprovement, ability),
     ).total
     const modifier = abilityModifier(finalScore)
-    if (chosenClass.spellSelection.cantrips) {
-      const cantripCount = resolveSpellCount(
-        chosenClass.spellSelection.cantrips.count,
-        draft.level,
-        modifier,
-      )
+    if (casterProfile.cantrips) {
+      const cantripCount = resolveSpellCount(casterProfile.cantrips.count, draft.level, modifier)
       missingCantripCount = Math.max(0, cantripCount - draft.chosenCantrips.length)
     }
-    const spellCount = resolveSpellCount(
-      chosenClass.spellSelection.spells.count,
-      draft.level,
-      modifier,
-    )
+    const spellCount = resolveSpellCount(casterProfile.spells.count, draft.level, modifier)
     const validChosenSpellCount = draft.chosenSpells.filter(
       (id) => (SPELL_BY_ID[id]?.level ?? 0) <= maxSpellLevel,
     ).length
