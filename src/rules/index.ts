@@ -72,7 +72,19 @@ import { oathOfVengeance } from './subclasses/oath-of-vengeance'
 import { wayOfTheFourElements } from './subclasses/way-of-the-four-elements'
 import { eldritchKnight } from './subclasses/eldritch-knight'
 import { arcaneTrickster } from './subclasses/arcane-trickster'
-import type { Ancestry, Background, CharacterClass, Subclass } from './types'
+import { padded } from './armors/padded'
+import { leather } from './armors/leather'
+import { studdedLeather } from './armors/studded-leather'
+import { hide } from './armors/hide'
+import { chainShirt } from './armors/chain-shirt'
+import { scaleMail } from './armors/scale-mail'
+import { breastplate } from './armors/breastplate'
+import { halfPlate } from './armors/half-plate'
+import { ringMail } from './armors/ring-mail'
+import { chainMail } from './armors/chain-mail'
+import { splint } from './armors/splint'
+import { plate } from './armors/plate'
+import type { Ancestry, Armor, Background, CharacterClass, Subclass } from './types'
 
 export {
   human,
@@ -149,6 +161,18 @@ export {
   wayOfTheFourElements,
   eldritchKnight,
   arcaneTrickster,
+  padded,
+  leather,
+  studdedLeather,
+  hide,
+  chainShirt,
+  scaleMail,
+  breastplate,
+  halfPlate,
+  ringMail,
+  chainMail,
+  splint,
+  plate,
 }
 
 // Catalogs and id lookups, used by the character creation form (TASK-014) to
@@ -269,4 +293,54 @@ export const SUBCLASS_BY_ID: Record<string, Subclass> = Object.fromEntries(
 
 export function subclassesForClass(classId: string): Subclass[] {
   return SUBCLASSES.filter((subclass) => subclass.classId === classId)
+}
+
+// REQ-023: the full 2014 SRD 5.1 light/medium/heavy armor table.
+export const ARMORS: Armor[] = [
+  padded,
+  leather,
+  studdedLeather,
+  hide,
+  chainShirt,
+  scaleMail,
+  breastplate,
+  halfPlate,
+  ringMail,
+  chainMail,
+  splint,
+  plate,
+]
+
+export const ARMOR_BY_ID: Record<string, Armor> = Object.fromEntries(
+  ARMORS.map((item) => [item.id, item]),
+)
+
+// REQ-024: a shield is a flat, stackable +2 AC bonus, not an Armor (it
+// doesn't touch Dexterity at all and can be combined with any armor).
+export const SHIELD_AC_BONUS = 2
+
+// REQ-023: which armor categories (plus shields) a class's armorProficiencies
+// text actually grants, used to filter the armor/shield selection down to
+// what the class can wear. `armorProficiencies` is free-text (e.g. "all
+// armor", "light armor", "shields") rather than a structured field, since
+// REQ-011 only ever needed it for display before this Phase.
+export function armorCategoriesForClass(characterClass: CharacterClass): {
+  light: boolean
+  medium: boolean
+  heavy: boolean
+  shield: boolean
+} {
+  const text = characterClass.armorProficiencies.join(' ')
+  const hasAll = text.includes('all armor')
+  return {
+    light: hasAll || text.includes('light armor'),
+    medium: hasAll || text.includes('medium armor'),
+    heavy: hasAll || text.includes('heavy armor'),
+    shield: text.includes('shields'),
+  }
+}
+
+export function armorsForClass(characterClass: CharacterClass): Armor[] {
+  const categories = armorCategoriesForClass(characterClass)
+  return ARMORS.filter((armor) => categories[armor.category])
 }

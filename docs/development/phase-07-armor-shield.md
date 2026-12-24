@@ -1,7 +1,7 @@
 # `PHASE-07` 开放护甲/盾牌装备系统
 
 状态：进行中
-版本：0.2
+版本：0.3
 基线日期：2026-12-24
 维护角色：阶段负责人
 状态确认日期：待定
@@ -46,7 +46,7 @@
 
 | 编号 | 任务 | 产出 | 验证方法 | 状态 |
 | --- | --- | --- | --- | --- |
-| `TASK-044` | 护甲/盾牌数据整理 | 新增 `Armor` 类型、`ARMORS`/`ARMOR_BY_ID` 聚合，收录 2014 SRD 5.1 全部护甲（轻/中/重甲）和盾牌，`license: 'CC-BY-4.0'`，对应 `REQ-023` | 单元测试覆盖唯一 id、授权标注、必填字段非空、AC 公式和 DEX 加值上限与 SRD 原文一致 | 待做 |
+| `TASK-044` | 护甲/盾牌数据整理 | 新增 `Armor` 类型、`ARMORS`/`ARMOR_BY_ID` 聚合，收录 2014 SRD 5.1 全部护甲（轻/中/重甲）和盾牌，`license: 'CC-BY-4.0'`，对应 `REQ-023` | 单元测试覆盖唯一 id、授权标注、必填字段非空、AC 公式和 DEX 加值上限与 SRD 原文一致 | 已完成 |
 | `TASK-045` | 填卡表单接入护甲/盾牌选择 | `CharacterDraft` 新增 `armorId`/`hasShield` 字段，填卡表单新增护甲/盾牌下拉，按当前职业的 `armorProficiencies` 过滤可选项，"无护甲"始终可选，对应 `REQ-023` | 单元测试覆盖按熟练过滤的下拉选项；人工测试核对代表性职业的可选护甲范围 | 待做 |
 | `TASK-046` | AC 计算接入护甲/盾牌 | `calculateArmorClass` 按选定护甲的真实公式计算（含 DEX 加值上限），加上盾牌 +2，对应 `REQ-024` | 单元测试覆盖轻/中/重甲和无护甲四种情况下 AC 计算正确，含盾牌加值 | 待做 |
 | `TASK-047` | 确定并执行代表性验收样例 | `AC-029`~`AC-030` 的验收结果、证据和日期 | 按[验收场景和验证方法](#验收场景和验证方法)逐项执行 | 待做 |
@@ -85,7 +85,7 @@
 
 ## 实际交付
 
-（任务执行后填写）
+- `TASK-044`：完成护甲/盾牌数据整理。`src/rules/types.ts` 新增 `Armor` 类型（`id`/`name`/`category`/`baseAC`/`dexModifierCap`，`dexModifierCap` 用 `undefined`/数字/`null` 三态区分轻甲不限、中甲封顶、重甲完全不加 DEX——重甲用 `null` 而不是 `0`，因为"封顶在 0"和"完全不生效"对负数 DEX 调整值的结果不一样，重甲即使 DEX 调整值是负数也不受影响，封顶在 0 的话负值还是会扣）。新增 `src/rules/armors/{padded,leather,studded-leather,hide,chain-shirt,scale-mail,breastplate,half-plate,ring-mail,chain-mail,splint,plate}.ts` 共 12 个文件，均为 SRD 5.1 开放内容，`license: 'CC-BY-4.0'`。`src/rules/index.ts` 新增 `ARMORS`/`ARMOR_BY_ID` 聚合、`SHIELD_AC_BONUS`（盾牌固定 +2，不算进 `Armor` 列表，因为盾牌不穿在身上、不受 DEX 影响、可以和任意护甲叠加，是完全不同的机制）、`armorCategoriesForClass()`/`armorsForClass()`（按职业的 `armorProficiencies` 自由文本——"all armor"/"light armor"/"medium armor"/"heavy armor"/"shields"——解析出职业实际能穿的护甲类别和是否能持盾，供 `TASK-045` 的下拉过滤使用）。测试覆盖了 12 件护甲的唯一 id/授权标注/AC 数值、DEX 加值上限的三态分类、以及战士/牧师/吟游诗人/法师四个代表性职业解析出的护甲熟练范围是否符合预期。验证：build/lint/format/test 均通过（196 个用例）。
 
 ## 计划偏差与延期事项
 
