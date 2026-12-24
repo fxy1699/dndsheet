@@ -89,6 +89,7 @@ describe('validateDraft ability score improvement (REQ-016)', () => {
     const draft = {
       ...createDefaultDraft(),
       level: 4,
+      subclassId: 'college-of-lore', // bard's subclass is chosen at level 3 (REQ-021)
       abilityScoreImprovement: ['STR', 'STR'] as (AbilityKey | null)[],
       chosenSkills: ['Performance', 'Insight', 'Arcana'],
       // A level-4 bard needs 3 cantrips (2 base + 1 at level 4) and 7 known
@@ -113,6 +114,7 @@ describe('validateDraft ability score improvement (REQ-016)', () => {
     const draft = {
       ...createDefaultDraft(),
       level: 4,
+      subclassId: 'college-of-lore', // bard's subclass is chosen at level 3 (REQ-021)
       abilityScoreImprovement: ['STR', 'DEX'] as (AbilityKey | null)[],
       chosenSkills: ['Performance', 'Insight', 'Arcana'],
       chosenCantrips: ['dancing-lights', 'light', 'mage-hand'],

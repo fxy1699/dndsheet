@@ -56,13 +56,22 @@ const allClasses = [
 
 describe('rule source tagging (ADR-0001)', () => {
   it('SRD-derived data is tagged CC-BY-4.0', () => {
-    for (const item of [...allAncestries, ...allClasses, ...SUBCLASSES]) {
+    for (const item of [...allAncestries, ...allClasses]) {
       expect(item.license).toBe('CC-BY-4.0')
     }
   })
 
   it('non-SRD data is tagged Fan Content Policy', () => {
     expect(noble.license).toBe('FAN-CONTENT-POLICY')
+  })
+
+  it('every subclass is tagged CC-BY-4.0 or FAN-CONTENT-POLICY with a matching reference', () => {
+    for (const subclass of SUBCLASSES) {
+      expect(['CC-BY-4.0', 'FAN-CONTENT-POLICY']).toContain(subclass.license)
+      if (subclass.license === 'FAN-CONTENT-POLICY') {
+        expect(subclass.reference).toContain('Fan Content Policy')
+      }
+    }
   })
 })
 
@@ -161,11 +170,21 @@ describe('PHASE-06 subclass data (REQ-021)', () => {
     }
   })
 
-  it('Cleric, Sorcerer and Warlock each have exactly one subclass, chosen at level 1', () => {
-    for (const classId of ['cleric', 'sorcerer', 'warlock']) {
+  it('Cleric and Warlock each have exactly one subclass so far, chosen at level 1', () => {
+    // Both classes' remaining 2014 PHB subclasses grant always-prepared bonus
+    // spells (Domain/Patron spells), deferred to TASK-040.
+    for (const classId of ['cleric', 'warlock']) {
       const subclasses = SUBCLASSES.filter((item) => item.classId === classId)
       expect(subclasses).toHaveLength(1)
       expect(subclasses[0].chosenAtLevel).toBe(1)
+    }
+  })
+
+  it('Sorcerer has two level-1 subclasses after TASK-039 (Draconic Bloodline, Wild Magic)', () => {
+    const subclasses = SUBCLASSES.filter((item) => item.classId === 'sorcerer')
+    expect(subclasses.map((item) => item.id).sort()).toEqual(['draconic-bloodline', 'wild-magic'])
+    for (const subclass of subclasses) {
+      expect(subclass.chosenAtLevel).toBe(1)
     }
   })
 
@@ -190,6 +209,71 @@ describe('PHASE-06 subclass data (REQ-021)', () => {
     expect(warlock.level1Features).toEqual(['Pact Magic'])
     const theFiend = SUBCLASSES.find((item) => item.id === 'the-fiend')
     expect(theFiend?.featuresByLevel).toEqual([{ level: 1, features: ["Dark One's Blessing"] }])
+  })
+})
+
+describe('TASK-039 non-spell subclass data (REQ-021)', () => {
+  // Every class whose SRD-assigned subclass was never actually modeled as
+  // data before this Phase (only referenced in code comments, since it's
+  // chosen later than level 1) — this task adds that SRD default alongside
+  // a new Fan Content Policy option, for the 8 classes whose subclasses
+  // don't grant any bonus spells. Paladin (all 3 oaths grant oath spells)
+  // and the spell-granting subclasses of Monk/Fighter/Rogue/Cleric/Warlock
+  // are deferred to TASK-040.
+  const srdDefaultByClass: Record<string, string> = {
+    barbarian: 'path-of-the-berserker',
+    bard: 'college-of-lore',
+    druid: 'circle-of-the-land',
+    fighter: 'champion',
+    monk: 'way-of-the-open-hand',
+    ranger: 'hunter',
+    rogue: 'thief',
+    wizard: 'evocation',
+  }
+
+  it('gives each of those 8 classes its SRD default subclass, tagged CC-BY-4.0', () => {
+    for (const [classId, subclassId] of Object.entries(srdDefaultByClass)) {
+      const subclass = SUBCLASSES.find((item) => item.id === subclassId)
+      expect(subclass).toBeDefined()
+      expect(subclass?.classId).toBe(classId)
+      expect(subclass?.license).toBe('CC-BY-4.0')
+    }
+  })
+
+  it('gives each of those 8 classes at least one new Fan Content Policy subclass', () => {
+    for (const classId of Object.keys(srdDefaultByClass)) {
+      const newSubclasses = SUBCLASSES.filter(
+        (item) => item.classId === classId && item.license === 'FAN-CONTENT-POLICY',
+      )
+      expect(newSubclasses.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('wizard has all 8 Arcane Traditions (schools), each chosen at level 2', () => {
+    const wizardSubclasses = SUBCLASSES.filter((item) => item.classId === 'wizard')
+    expect(wizardSubclasses.map((item) => item.id).sort()).toEqual([
+      'abjuration',
+      'conjuration',
+      'divination',
+      'enchantment',
+      'evocation',
+      'illusion',
+      'necromancy',
+      'transmutation',
+    ])
+    for (const subclass of wizardSubclasses) {
+      expect(subclass.chosenAtLevel).toBe(2)
+    }
+  })
+
+  it('paladin has no subclass yet (all 3 oaths grant oath spells, deferred to TASK-040)', () => {
+    expect(SUBCLASSES.filter((item) => item.classId === 'paladin')).toHaveLength(0)
+  })
+
+  it('covers 26 subclasses in total after TASK-038 + TASK-039', () => {
+    expect(SUBCLASSES).toHaveLength(26)
+    const ids = SUBCLASSES.map((item) => item.id)
+    expect(new Set(ids).size).toBe(26)
   })
 })
 

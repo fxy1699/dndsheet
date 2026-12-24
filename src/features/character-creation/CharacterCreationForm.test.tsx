@@ -262,7 +262,7 @@ describe('CharacterCreationForm', () => {
     expect(within(dialogAtLevel5).getByText(zhCNCommon.spellNames.Fireball)).toBeInTheDocument()
   })
 
-  it('does not show a subclass selector for the default class (bard has none yet) (REQ-021)', () => {
+  it('does not show a subclass selector at level 1 for a class chosen at level 3 (bard) (REQ-021)', () => {
     render(<Harness />)
     expect(screen.queryByRole('combobox', { name: '子职业' })).not.toBeInTheDocument()
   })
