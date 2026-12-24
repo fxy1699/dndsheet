@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-24（续 5）
+
+- **产品** `PHASE-06`（开放子职业选择）正式验收通过：用户复核 `TASK-043` 的 Agent 自测证据（12 个代表性样例在真实浏览器里走完建卡→核对流程的记录，含发现并修复魔法盗贼戏法池缺陷的过程）后确认，`AC-027`~`AC-028` 状态改为"已验收"，`PHASE-06` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-06` 全部验收完成，下一步是规划后续 Phase 方向。详见 [Phase 06](development/phase-06-subclasses.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
+
 ### 2026-12-24（续 4）
 
 - **开发** 完成 `TASK-043`（确定并执行代表性验收样例）：确定 12 个代表性样例（样例 O~Z，每个职业一个新增子职业），用 Playwright 逐一走完整填卡→核对流程执行，对应 `AC-027`~`AC-028`。执行过程中发现并修复了魔法盗贼（`arcane-trickster`）戏法池数量不足导致核对按钮永远禁用的阻塞性缺陷：补上官方规则里魔法盗贼额外免费获得的"法手"戏法，使戏法池恢复到足够数量；新增一条回归测试防止同类问题再次出现。`AC-027`~`AC-028` 已记录 Agent 自测结果，状态仍为"待验收"，等待用户复核后正式确认。`PHASE-06` 整体状态改为"待验收"。详见 [Phase 06 实际交付](development/phase-06-subclasses.md#实际交付)。
