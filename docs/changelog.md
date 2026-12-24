@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-24（续 6）
+
+- **产品** `PHASE-07`（开放护甲/盾牌装备系统）PRD 正式评审确认：`REQ-023`（护甲/盾牌数据范围，收录 SRD 全部护甲/盾牌，下拉选项按职业护甲熟练过滤）、`REQ-024`（AC 计算接入护甲/盾牌，按真实护甲公式计算，武僧/野蛮人的无甲防御特殊公式延期），`docs/PRD.md` 版本升到 7.0，登记 `AC-029`~`AC-030`，建立 [Phase 07](development/phase-07-armor-shield.md) 文档，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。下一步是 `PHASE-07` 任务拆解。
+
 ### 2026-12-24（续 5）
 
 - **产品** `PHASE-06`（开放子职业选择）正式验收通过：用户复核 `TASK-043` 的 Agent 自测证据（12 个代表性样例在真实浏览器里走完建卡→核对流程的记录，含发现并修复魔法盗贼戏法池缺陷的过程）后确认，`AC-027`~`AC-028` 状态改为"已验收"，`PHASE-06` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-06` 全部验收完成，下一步是规划后续 Phase 方向。详见 [Phase 06](development/phase-06-subclasses.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
