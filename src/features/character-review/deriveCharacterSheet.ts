@@ -80,6 +80,8 @@ export interface CharacterSheetCalculations {
    * part of the calculation basis above. Shown as-is in a features section.
    */
   ancestryTraits: string[]
+  /** The chosen subclass's name (REQ-022), or null when none is chosen yet. */
+  subclassName: string | null
   classFeatures: string[]
   /**
    * Background flavor fields (REQ-020): plain descriptive text, same as
@@ -193,6 +195,7 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
     passivePerception: calculatePassivePerception(skills.Perception.value),
     speed: calculateSpeed(ancestry.speed, classSpeedBonus),
     ancestryTraits: ancestry.traits,
+    subclassName: subclass?.name ?? null,
     classFeatures: resolveClassFeatures(characterClass, subclass, draft.level),
     backgroundDetails: {
       toolProficiencies: background.toolProficiencies,

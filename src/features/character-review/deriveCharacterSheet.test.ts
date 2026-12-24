@@ -492,3 +492,19 @@ describe('TASK-040 spell-involving subclass mechanics (REQ-022)', () => {
     expect(sheet.spellcasting).toBeNull()
   })
 })
+
+describe('TASK-042 subclass name display (REQ-022)', () => {
+  it('reports the chosen subclass name', () => {
+    const sheet = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'cleric',
+      subclassId: 'knowledge-domain',
+    })
+    expect(sheet.subclassName).toBe('Knowledge Domain')
+  })
+
+  it('reports null when no subclass is chosen yet', () => {
+    const sheet = deriveCharacterSheet(createDefaultDraft())
+    expect(sheet.subclassName).toBeNull()
+  })
+})
