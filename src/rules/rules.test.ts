@@ -35,6 +35,9 @@ import {
   warlock,
   wizard,
   SUBCLASSES,
+  ARMORS,
+  armorCategoriesForClass,
+  armorsForClass,
 } from './index'
 import { resolveCasterProfile } from './casterProfile'
 import { maxSpellLevelAvailable, SPELL_BY_ID, resolveSpellCount } from './spells'
@@ -564,5 +567,86 @@ describe('PHASE-05 background data (REQ-019)', () => {
     expect(sailor.skillProficiencies).toEqual(['Athletics', 'Perception'])
     expect(soldier.skillProficiencies).toEqual(['Athletics', 'Intimidation'])
     expect(urchin.skillProficiencies).toEqual(['Sleight of Hand', 'Stealth'])
+  })
+})
+
+describe('TASK-044 armor data (REQ-023)', () => {
+  it('covers all 12 SRD 5.1 light/medium/heavy armor with a unique id, tagged CC-BY-4.0', () => {
+    const ids = ARMORS.map((item) => item.id)
+    expect(ids).toHaveLength(12)
+    expect(new Set(ids).size).toBe(12)
+    for (const armor of ARMORS) {
+      expect(armor.license).toBe('CC-BY-4.0')
+      expect(armor.baseAC).toBeGreaterThan(0)
+    }
+  })
+
+  it('light armor has no DEX cap, medium armor caps at +2, heavy armor ignores DEX entirely', () => {
+    const byCategory = (category: 'light' | 'medium' | 'heavy') =>
+      ARMORS.filter((item) => item.category === category)
+
+    for (const armor of byCategory('light')) {
+      expect(armor.dexModifierCap).toBeUndefined()
+    }
+    for (const armor of byCategory('medium')) {
+      expect(armor.dexModifierCap).toBe(2)
+    }
+    for (const armor of byCategory('heavy')) {
+      expect(armor.dexModifierCap).toBeNull()
+    }
+  })
+
+  it('matches the SRD 5.1 armor table AC values', () => {
+    const acById = Object.fromEntries(ARMORS.map((item) => [item.id, item.baseAC]))
+    expect(acById).toEqual({
+      padded: 11,
+      leather: 11,
+      'studded-leather': 12,
+      hide: 12,
+      'chain-shirt': 13,
+      'scale-mail': 14,
+      breastplate: 14,
+      'half-plate': 15,
+      'ring-mail': 14,
+      'chain-mail': 16,
+      splint: 17,
+      plate: 18,
+    })
+  })
+
+  it("resolves a class's armor/shield proficiency from its free-text armorProficiencies", () => {
+    expect(armorCategoriesForClass(fighter)).toEqual({
+      light: true,
+      medium: true,
+      heavy: true,
+      shield: true,
+    })
+    expect(armorCategoriesForClass(cleric)).toEqual({
+      light: true,
+      medium: true,
+      heavy: false,
+      shield: true,
+    })
+    expect(armorCategoriesForClass(bard)).toEqual({
+      light: true,
+      medium: false,
+      heavy: false,
+      shield: false,
+    })
+    expect(armorCategoriesForClass(wizard)).toEqual({
+      light: false,
+      medium: false,
+      heavy: false,
+      shield: false,
+    })
+  })
+
+  it('filters the armor list down to what a class can wear, matching its proficiency', () => {
+    expect(armorsForClass(wizard)).toHaveLength(0)
+    expect(armorsForClass(bard).every((armor) => armor.category === 'light')).toBe(true)
+    expect(armorsForClass(fighter)).toHaveLength(12) // all armor
+    const clericArmors = armorsForClass(cleric)
+    expect(clericArmors.some((armor) => armor.category === 'heavy')).toBe(false)
+    expect(clericArmors.some((armor) => armor.category === 'medium')).toBe(true)
   })
 })

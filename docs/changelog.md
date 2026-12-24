@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-24（续 8）
+
+- **开发** 完成 `TASK-044`（护甲/盾牌数据整理）：新增 `Armor` 类型和 `ARMORS`/`ARMOR_BY_ID` 聚合，收录 2014 SRD 5.1 全部 12 件护甲；新增 `SHIELD_AC_BONUS` 常量（盾牌固定 +2，不作为 `Armor` 建模）；新增 `armorCategoriesForClass()`/`armorsForClass()`，从职业的 `armorProficiencies` 自由文本解析出实际能穿的护甲类别和是否能持盾。对应 `REQ-023`。详见 [Phase 07 实际交付](development/phase-07-armor-shield.md#实际交付)。
+
 ### 2026-12-24（续 7）
 
 - **开发** `PHASE-07`（开放护甲/盾牌装备系统）任务拆解完成：登记 `TASK-044`~`TASK-047`（护甲/盾牌数据整理、填卡表单接入护甲/盾牌选择、AC 计算接入护甲/盾牌、代表性验收样例），`docs/traceability.md` 同步补上 `AC-029`~`AC-030` 的证据链接，`docs/development/timeline.md` 更新下一步。详见 [Phase 07 任务拆解](development/phase-07-armor-shield.md#任务拆解)。

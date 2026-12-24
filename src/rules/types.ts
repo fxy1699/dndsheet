@@ -215,6 +215,25 @@ export interface Subclass extends RuleSource {
   }
 }
 
+/**
+ * A wearable armor (REQ-023/REQ-024), SRD 5.1's light/medium/heavy armor
+ * table. `dexModifierCap` controls how a Dexterity modifier contributes to
+ * AC (`calculateArmorClass`): `undefined` adds it in full (light armor);
+ * a number caps a *positive* modifier at that maximum while still
+ * subtracting a negative one in full (medium armor, capped at +2); `null`
+ * means it never applies at all, not even to subtract a negative modifier
+ * (heavy armor — distinct from a cap of 0, which would still subtract).
+ * Shields aren't modeled as Armor: they're a separate, stackable +2 AC
+ * bonus that doesn't touch Dexterity at all (see `SHIELD_AC_BONUS`).
+ */
+export interface Armor extends RuleSource {
+  id: string
+  name: string
+  category: 'light' | 'medium' | 'heavy'
+  baseAC: number
+  dexModifierCap?: number | null
+}
+
 export interface Background extends RuleSource {
   id: string
   name: string
