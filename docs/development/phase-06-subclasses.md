@@ -1,7 +1,7 @@
 # `PHASE-06` 开放子职业选择
 
 状态：进行中
-版本：0.2
+版本：0.3
 基线日期：2026-12-23
 维护角色：阶段负责人
 状态确认日期：待定
@@ -48,7 +48,7 @@
 
 | 编号 | 任务 | 产出 | 验证方法 | 状态 |
 | --- | --- | --- | --- | --- |
-| `TASK-038` | 子职业数据模型与选择交互基础设施 | 新增 `Subclass` 类型、`CharacterClass` 关联子职业的字段，填卡表单新增子职业下拉选择控件（职业选定后出现），对应 `REQ-021` | 单元测试覆盖类型/选择交互，人工测试核对下拉控件在 12 个职业下均正常出现 | 待做 |
+| `TASK-038` | 子职业数据模型与选择交互基础设施 | 新增 `Subclass` 类型、`CharacterClass` 关联子职业的字段，填卡表单新增子职业下拉选择控件（职业选定后出现），对应 `REQ-021` | 单元测试覆盖类型/选择交互，人工测试核对下拉控件在 12 个职业下均正常出现 | 已完成 |
 | `TASK-039` | 整理不牵涉法术的子职业数据 | 野蛮人图腾战士、吟游诗人勇气学院、德鲁伊月环、战士战斗大师、武僧暗影之道、圣骑士远古誓言、圣骑士复仇誓言、游侠兽群守护者、盗贼刺客、术士狂野魔法、法师防护/咒法/预言/惑控/幻术/死灵/塑形学派，共 16 个子职业，Fan Content Policy 授权，特性文字改写，对应 `REQ-021` | 单元测试覆盖唯一 id、授权标注、必填字段非空、特性等级不超过 5 | 待做 |
 | `TASK-040` | 整理牵涉法术的子职业数据与法术机制扩展 | 牧师知识/光明/自然/风暴/诡术/战争领域（领域法术）、邪术师魔仙/远古者（恩惠法术）、圣骑士 3 誓言法术、武僧四象之道法术式、战士魔导骑士、盗贼魔法盗贼（后两者新增独立施法位），共 10 个子职业，在现有"选 N 个"法术选择机制（`REQ-013`）基础上扩展，对应 `REQ-021`、`REQ-022` | 单元测试覆盖领域/恩惠/誓言法术池正确合并到既有选择机制、魔导骑士/魔法盗贼的独立施法位与既有施法职业互不冲突 | 待做 |
 | `TASK-041` | 自动数值型子职业特性接入计算 | 沿用 `REQ-018` 分级原则，筛出各子职业里能自动算出数值的特性接入计算；需要玩家二次选择才能定数值的特性登记到 `docs/development/buglist.md`，对应 `REQ-022` | 单元测试覆盖已接入计算的子职业特性数值正确 | 待做 |
@@ -87,7 +87,7 @@
 
 ## 实际交付
 
-（任务执行后填写）
+- `TASK-038`：完成子职业数据模型和选择交互基础设施。`src/rules/types.ts` 新增 `Subclass` 类型（`id`/`name`/`classId`/`chosenAtLevel`/`featuresByLevel`，`featuresByLevel` 只收录到 5 级）。把原来硬编码进 Cleric/Sorcerer/Warlock 这三个职业 `level1Features`/`higherLevelFeatures` 里的子职业文字（生命领域、龙裔血脉、邪魔）迁移成独立的 `Subclass` 数据文件（`src/rules/subclasses/{life-domain,draconic-bloodline,the-fiend}.ts`），`src/rules/index.ts` 新增 `SUBCLASSES`/`SUBCLASS_BY_ID`/`subclassesForClass()` 聚合导出，和现有种族/职业/背景的聚合方式一致。`CharacterDraft` 新增 `subclassId` 字段（`src/features/character-creation/types.ts`），`storage/characterDraft.ts` 补上旧草稿的默认值迁移。填卡表单（`CharacterCreationForm.tsx`）新增子职业下拉框，只在当前职业有子职业选项、且角色等级达到该子职业的选定等级时出现；切换职业或等级回退到选定等级以下时重置已选子职业。`validateDraft` 新增 `missingSubclass` 校验，子职业有可选项但未选时视为未完成。`deriveCharacterSheet.ts` 的 `resolveClassFeatures()` 把选定子职业按等级过滤后的特性合并进 `classFeatures`，和职业自身的 `higherLevelFeatures` 合并方式一致，使子职业特性能正常显示在核对页面（TASK-042 再做展示层面的进一步核对）。补充/调整了 `src/rules/rules.test.ts`、`deriveCharacterSheet.test.ts`、`CharacterCreationForm.test.tsx`、`validation.test.ts` 的测试覆盖（170 个用例全部通过）。新增翻译：`contentNames` 补上 Life Domain/Draconic Bloodline/The Fiend 三个子职业名称，`characterCreation` 补上子职业相关的标签/占位符/提示文案，`traitTexts` 把去掉"（来自 XX）"后缀的新特性文字（如 `Disciple of Life`、`Dragon Ancestor`）改成独立翻译条目。另外用 Playwright 在真实浏览器里核对：默认吟游诗人不显示子职业下拉框；切换到牧师后下拉框出现且选项为"未选择"/"生命领域"；选定后"请选择子职业"提示消失。验证：build/lint/format/test 均通过（170 个用例）。
 
 ## 计划偏差与延期事项
 

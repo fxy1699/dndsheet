@@ -1,9 +1,9 @@
 import type { CharacterClass } from '../types'
 
 // 2014 rules, SRD 5.1 "Sorcerer". Sorcerer chooses its subclass (Sorcerous
-// Origin) at level 1, so the SRD's only Sorcerous Origin (Draconic
-// Bloodline) level-1 features are included here, unlike classes whose
-// subclass is chosen at a later level.
+// Origin) at level 1 (REQ-021); its features now live in
+// ../subclasses/draconic-bloodline.ts instead of being baked into this
+// class's own feature lists.
 export const sorcerer: CharacterClass = {
   license: 'CC-BY-4.0',
   reference: 'SRD 5.1',
@@ -18,12 +18,7 @@ export const sorcerer: CharacterClass = {
     count: 2,
     options: ['Arcana', 'Deception', 'Insight', 'Intimidation', 'Persuasion', 'Religion'],
   },
-  level1Features: [
-    'Spellcasting',
-    'Sorcerous Origin (Draconic Bloodline)',
-    'Dragon Ancestor (from Draconic Bloodline)',
-    'Draconic Resilience (from Draconic Bloodline)',
-  ],
+  level1Features: ['Spellcasting'],
   // REQ-018: Font of Magic isn't modeled (sorcery points resource, no
   // resource tracking). Metamagic (choose metamagic options that modify how
   // spells are cast) is a player choice; this project doesn't model

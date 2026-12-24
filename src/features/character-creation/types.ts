@@ -12,6 +12,13 @@ export interface CharacterDraft {
   /** Ids into ANCESTRY_BY_ID / CLASS_BY_ID / BACKGROUND_BY_ID (REQ-008: all SRD 5.1 ancestries/classes, background range unchanged). */
   ancestryId: string
   classId: string
+  /**
+   * Id into SUBCLASS_BY_ID (REQ-021). Empty string means "not chosen yet",
+   * which is valid whenever the chosen class has no subclass options
+   * available yet (TASK-039/TASK-040 still filling most classes in) or the
+   * character hasn't reached that class's subclass-choice level.
+   */
+  subclassId: string
   backgroundId: string
   baseAbilityScores: Record<AbilityKey, number>
   /** The chosen class's skill-choice count (REQ-008 generalizes PHASE-01's bard-only "choose any three skills"). */
@@ -54,6 +61,7 @@ export function createDefaultDraft(): CharacterDraft {
     level: 1,
     ancestryId: 'human',
     classId: 'bard',
+    subclassId: '',
     backgroundId: 'noble',
     baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
     chosenSkills: [],

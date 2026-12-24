@@ -34,6 +34,7 @@ import {
   urchin,
   warlock,
   wizard,
+  SUBCLASSES,
 } from './index'
 import { maxSpellLevelAvailable, SPELL_BY_ID, resolveSpellCount } from './spells'
 
@@ -52,11 +53,10 @@ const allClasses = [
   warlock,
   wizard,
 ]
-const level1SubclassClasses = [cleric, sorcerer, warlock]
 
 describe('rule source tagging (ADR-0001)', () => {
   it('SRD-derived data is tagged CC-BY-4.0', () => {
-    for (const item of [...allAncestries, ...allClasses]) {
+    for (const item of [...allAncestries, ...allClasses, ...SUBCLASSES]) {
       expect(item.license).toBe('CC-BY-4.0')
     }
   })
@@ -131,39 +131,65 @@ describe('PHASE-02 class data (REQ-008)', () => {
     }
   })
 
-  it('only Cleric, Sorcerer and Warlock choose a subclass at level 1', () => {
-    const level1SubclassIds = new Set(level1SubclassClasses.map((item) => item.id))
-    const subclassPattern = /Domain|Origin|Patron|Archetype|Path|Circle|Tradition|Oath/
-
-    for (const item of level1SubclassClasses) {
-      expect(item.level1Features.join(' ')).toMatch(subclassPattern)
-    }
-    for (const item of allClasses) {
-      if (level1SubclassIds.has(item.id)) continue
-      expect(item.level1Features.join(' ')).not.toMatch(subclassPattern)
-    }
-  })
-
   it('barbarian has a d12 hit die and STR/CON saves', () => {
     expect(barbarian.hitDie).toBe(12)
     expect(barbarian.savingThrowProficiencies).toEqual(['STR', 'CON'])
   })
 
-  it('cleric includes Life Domain level 1 features', () => {
-    expect(cleric.level1Features).toContain('Divine Domain (Life Domain)')
-  })
-
-  it('sorcerer includes Draconic Bloodline level 1 features', () => {
-    expect(sorcerer.level1Features).toContain('Sorcerous Origin (Draconic Bloodline)')
-  })
-
-  it('warlock includes The Fiend level 1 feature', () => {
-    expect(warlock.level1Features).toContain('Otherworldly Patron (The Fiend)')
-  })
-
   it('wizard has a d6 hit die and no armor proficiencies', () => {
     expect(wizard.hitDie).toBe(6)
     expect(wizard.armorProficiencies).toEqual([])
+  })
+})
+
+describe('PHASE-06 subclass data (REQ-021)', () => {
+  it('every subclass has a unique id and points at a real class', () => {
+    const classIds = new Set(allClasses.map((item) => item.id))
+    const ids = SUBCLASSES.map((item) => item.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const subclass of SUBCLASSES) {
+      expect(classIds.has(subclass.classId)).toBe(true)
+    }
+  })
+
+  it('only features at or below level 5 are collected', () => {
+    for (const subclass of SUBCLASSES) {
+      for (const entry of subclass.featuresByLevel) {
+        expect(entry.level).toBeGreaterThanOrEqual(subclass.chosenAtLevel)
+        expect(entry.level).toBeLessThanOrEqual(5)
+      }
+    }
+  })
+
+  it('Cleric, Sorcerer and Warlock each have exactly one subclass, chosen at level 1', () => {
+    for (const classId of ['cleric', 'sorcerer', 'warlock']) {
+      const subclasses = SUBCLASSES.filter((item) => item.classId === classId)
+      expect(subclasses).toHaveLength(1)
+      expect(subclasses[0].chosenAtLevel).toBe(1)
+    }
+  })
+
+  it('cleric no longer bakes Life Domain text into its own feature lists', () => {
+    expect(cleric.level1Features).toEqual(['Spellcasting'])
+    const lifeDomain = SUBCLASSES.find((item) => item.id === 'life-domain')
+    expect(lifeDomain?.featuresByLevel).toEqual([
+      { level: 1, features: ['Bonus Proficiency (heavy armor)', 'Disciple of Life'] },
+      { level: 2, features: ['Preserve Life'] },
+    ])
+  })
+
+  it('sorcerer no longer bakes Draconic Bloodline text into its own feature lists', () => {
+    expect(sorcerer.level1Features).toEqual(['Spellcasting'])
+    const draconicBloodline = SUBCLASSES.find((item) => item.id === 'draconic-bloodline')
+    expect(draconicBloodline?.featuresByLevel).toEqual([
+      { level: 1, features: ['Dragon Ancestor', 'Draconic Resilience'] },
+    ])
+  })
+
+  it('warlock no longer bakes The Fiend text into its own feature lists', () => {
+    expect(warlock.level1Features).toEqual(['Pact Magic'])
+    const theFiend = SUBCLASSES.find((item) => item.id === 'the-fiend')
+    expect(theFiend?.featuresByLevel).toEqual([{ level: 1, features: ["Dark One's Blessing"] }])
   })
 })
 

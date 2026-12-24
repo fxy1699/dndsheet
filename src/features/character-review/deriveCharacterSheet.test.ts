@@ -91,6 +91,7 @@ describe('PHASE-02 representative acceptance samples (TASK-018)', () => {
       ...createDefaultDraft(),
       ancestryId: 'dragonborn',
       classId: 'sorcerer',
+      subclassId: 'draconic-bloodline',
       backgroundId: 'noble',
       baseAbilityScores: { STR: 10, DEX: 12, CON: 14, INT: 8, WIS: 10, CHA: 16 },
       chosenSkills: ['Arcana', 'Deception'],
@@ -106,7 +107,7 @@ describe('PHASE-02 representative acceptance samples (TASK-018)', () => {
     expect(sheet.spellcasting?.saveDC.total).toBe(13) // 8 + 2 proficiency + 3 CHA modifier
     expect(sheet.spellcasting?.attackBonus.total).toBe(5)
     expect(sheet.ancestryTraits.some((t) => t.includes('Damage Resistance'))).toBe(true)
-    expect(sheet.classFeatures).toContain('Sorcerous Origin (Draconic Bloodline)')
+    expect(sheet.classFeatures).toContain('Dragon Ancestor') // REQ-021: chosen subclass's feature
     expect(sheet.skills.History.proficient).toBe(true) // noble background
   })
 
@@ -377,5 +378,40 @@ describe('PHASE-05 background details (REQ-020)', () => {
     const sheet = deriveCharacterSheet({ ...createDefaultDraft(), backgroundId: 'sage' })
     expect(sheet.backgroundDetails.toolProficiencies).toEqual([])
     expect(sheet.backgroundDetails.languageCount).toBe(2)
+  })
+})
+
+describe('PHASE-06 subclass feature merge (REQ-021/REQ-022)', () => {
+  it('merges the chosen subclass features, level-gated the same way as the base class', () => {
+    const level1 = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'cleric',
+      subclassId: 'life-domain',
+      level: 1,
+    })
+    expect(level1.classFeatures).toEqual([
+      'Spellcasting',
+      'Bonus Proficiency (heavy armor)',
+      'Disciple of Life',
+    ])
+
+    const level2 = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'cleric',
+      subclassId: 'life-domain',
+      level: 2,
+    })
+    expect(level2.classFeatures).toEqual([
+      'Spellcasting',
+      'Channel Divinity',
+      'Bonus Proficiency (heavy armor)',
+      'Disciple of Life',
+      'Preserve Life',
+    ])
+  })
+
+  it('adds no subclass features when none is chosen yet', () => {
+    const sheet = deriveCharacterSheet({ ...createDefaultDraft(), classId: 'cleric', level: 2 })
+    expect(sheet.classFeatures).toEqual(['Spellcasting', 'Channel Divinity'])
   })
 })

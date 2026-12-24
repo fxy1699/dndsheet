@@ -12,25 +12,42 @@ import {
   calculateSpellSaveDC,
   type CalculatedValue,
 } from '../../calculator'
-import { ANCESTRY_BY_ID, BACKGROUND_BY_ID, CLASS_BY_ID, bard, human, noble } from '../../rules'
+import {
+  ANCESTRY_BY_ID,
+  BACKGROUND_BY_ID,
+  CLASS_BY_ID,
+  SUBCLASS_BY_ID,
+  bard,
+  human,
+  noble,
+} from '../../rules'
 import { SKILL_ABILITY } from '../../rules/skills'
 import { maxSpellLevelAvailable, SPELL_BY_ID } from '../../rules/spells'
-import type { AbilityKey, CharacterClass, Spell } from '../../rules/types'
+import type { AbilityKey, CharacterClass, Spell, Subclass } from '../../rules/types'
 import { asiBonusFor, type CharacterDraft } from '../character-creation/types'
 
 const ABILITY_KEYS: AbilityKey[] = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']
 
-// REQ-018: combines level-1 features with every `higherLevelFeatures` entry
-// unlocked at or below the character's current level, plus two features the
+// REQ-018/REQ-021: combines level-1 features with every `higherLevelFeatures`
+// entry unlocked at or below the character's current level, plus the chosen
+// subclass's own `featuresByLevel` (also level-gated the same way, and
+// omitted entirely when no subclass is chosen yet), plus two features the
 // SRD names explicitly as automatic/numeric (Rogue's Sneak Attack die size,
 // Monk's Ki point pool) that this project surfaces as a computed value
 // rather than a static class-data string, since their number depends on the
 // character's level.
-function resolveClassFeatures(characterClass: CharacterClass, level: number): string[] {
+function resolveClassFeatures(
+  characterClass: CharacterClass,
+  subclass: Subclass | undefined,
+  level: number,
+): string[] {
   const unlocked = (characterClass.higherLevelFeatures ?? [])
     .filter((entry) => entry.level <= level)
     .flatMap((entry) => entry.features)
-  const features = [...characterClass.level1Features, ...unlocked]
+  const subclassFeatures = (subclass?.featuresByLevel ?? [])
+    .filter((entry) => entry.level <= level)
+    .flatMap((entry) => entry.features)
+  const features = [...characterClass.level1Features, ...unlocked, ...subclassFeatures]
 
   if (characterClass.id === 'rogue') {
     const dice = level >= 5 ? '3d6' : level >= 3 ? '2d6' : '1d6'
@@ -93,6 +110,7 @@ export interface CharacterSheetCalculations {
 export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalculations {
   const ancestry = ANCESTRY_BY_ID[draft.ancestryId] ?? human
   const characterClass = CLASS_BY_ID[draft.classId] ?? bard
+  const subclass = SUBCLASS_BY_ID[draft.subclassId]
   const background = BACKGROUND_BY_ID[draft.backgroundId] ?? noble
   const proficiencyBonus = calculateProficiencyBonus(draft.level)
 
@@ -164,7 +182,7 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
     passivePerception: calculatePassivePerception(skills.Perception.value),
     speed: calculateSpeed(ancestry.speed, classSpeedBonus),
     ancestryTraits: ancestry.traits,
-    classFeatures: resolveClassFeatures(characterClass, draft.level),
+    classFeatures: resolveClassFeatures(characterClass, subclass, draft.level),
     backgroundDetails: {
       toolProficiencies: background.toolProficiencies,
       languageCount: background.languageCount,

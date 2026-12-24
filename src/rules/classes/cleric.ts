@@ -1,8 +1,8 @@
 import type { CharacterClass } from '../types'
 
 // 2014 rules, SRD 5.1 "Cleric". Cleric chooses its subclass (Divine Domain)
-// at level 1, so the SRD's only Divine Domain (Life Domain) level-1 features
-// are included here, unlike classes whose subclass is chosen at a later level.
+// at level 1 (REQ-021); its features now live in ../subclasses/life-domain.ts
+// instead of being baked into this class's own feature lists.
 export const cleric: CharacterClass = {
   license: 'CC-BY-4.0',
   reference: 'SRD 5.1',
@@ -17,16 +17,11 @@ export const cleric: CharacterClass = {
     count: 2,
     options: ['History', 'Insight', 'Medicine', 'Persuasion', 'Religion'],
   },
-  level1Features: [
-    'Spellcasting',
-    'Divine Domain (Life Domain)',
-    'Bonus Proficiency (heavy armor, from Life Domain)',
-    'Disciple of Life (from Life Domain)',
-  ],
+  level1Features: ['Spellcasting'],
   // REQ-018: Channel Divinity isn't modeled (limited-use resource, no
   // resource tracking); Destroy Undead isn't a numeric feature on this sheet.
   higherLevelFeatures: [
-    { level: 2, features: ['Channel Divinity', 'Preserve Life (from Life Domain)'] },
+    { level: 2, features: ['Channel Divinity'] },
     { level: 5, features: ['Destroy Undead'] },
   ],
   spellcastingAbility: 'WIS',
