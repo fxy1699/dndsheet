@@ -10,6 +10,13 @@ import type { Subclass } from '../types'
 // restriction simplification). Its spell list is "primarily Enchantment
 // and Illusion" from the wizard spell list, reusing the wizard's own pool
 // rather than duplicating spell data.
+//
+// The real rule also grants Mage Hand for free and lets every spell pick
+// beyond that break the school restriction once — this project doesn't
+// model a free bonus cantrip, so Mage Hand is added to the cantrip pool
+// instead (the wizard's Enchantment/Illusion cantrips alone are just
+// Minor Illusion, too few to ever satisfy the fixed 2-cantrip count
+// otherwise; see PHASE-06 plan deviations).
 const allowedSchools = ['Enchantment', 'Illusion']
 const wizardCantripPool = wizard.spellSelection?.cantrips?.pool ?? []
 const wizardSpellPool = wizard.spellSelection?.spells.pool ?? []
@@ -27,7 +34,10 @@ export const arcaneTrickster: Subclass = {
     casterType: 'third',
     cantrips: {
       count: { kind: 'fixed', base: 2 },
-      pool: wizardCantripPool.filter((id) => allowedSchools.includes(SPELL_BY_ID[id].school)),
+      pool: [
+        'mage-hand',
+        ...wizardCantripPool.filter((id) => allowedSchools.includes(SPELL_BY_ID[id].school)),
+      ],
     },
     spells: {
       count: { kind: 'knownByLevel', byLevel: [0, 0, 3, 4, 4] },
