@@ -232,6 +232,33 @@ describe('CharacterReview', () => {
     ).toBeInTheDocument()
   })
 
+  it('shows the chosen subclass name in the features table (REQ-022)', () => {
+    const draft: CharacterDraft = {
+      ...createDefaultDraft(),
+      classId: 'cleric',
+      subclassId: 'knowledge-domain',
+    }
+    render(<Harness initialDraft={draft} />)
+
+    const featuresTable = screen.getByRole('table', {
+      name: zhCNCommon.characterReview.featuresTitle,
+    })
+    expect(
+      within(featuresTable).getByText(zhCNCommon.contentNames['Knowledge Domain']),
+    ).toBeInTheDocument()
+  })
+
+  it('shows "无" for the subclass row when none is chosen yet (REQ-022)', () => {
+    render(<Harness initialDraft={createDefaultDraft()} />) // default class is bard, no subclass yet
+
+    const subclassRow = screen
+      .getAllByRole('row')
+      .find((row) => row.textContent?.startsWith(zhCNCommon.characterReview.subclassLabel))
+    expect(subclassRow?.textContent).toBe(
+      zhCNCommon.characterReview.subclassLabel + zhCNCommon.characterReview.noTraits,
+    )
+  })
+
   it('has a visible print button that calls window.print()', () => {
     const printSpy = vi.spyOn(window, 'print').mockImplementation(() => undefined)
     render(<Harness initialDraft={createDefaultDraft()} />)

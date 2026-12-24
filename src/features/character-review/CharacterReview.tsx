@@ -281,6 +281,14 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
                 </td>
               </tr>
               <tr>
+                <th>{t('characterReview.subclassLabel')}</th>
+                <td>
+                  {sheet.subclassName
+                    ? t(`contentNames.${sheet.subclassName}`)
+                    : t('characterReview.noTraits')}
+                </td>
+              </tr>
+              <tr>
                 <th>{t('characterReview.classFeaturesLabel')}</th>
                 <td>
                   <ul>
