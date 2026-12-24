@@ -35,6 +35,29 @@ import { urchin } from './backgrounds/urchin'
 import { lifeDomain } from './subclasses/life-domain'
 import { draconicBloodline } from './subclasses/draconic-bloodline'
 import { theFiend } from './subclasses/the-fiend'
+import { pathOfTheBerserker } from './subclasses/path-of-the-berserker'
+import { totemWarrior } from './subclasses/totem-warrior'
+import { collegeOfLore } from './subclasses/college-of-lore'
+import { collegeOfValor } from './subclasses/college-of-valor'
+import { circleOfTheLand } from './subclasses/circle-of-the-land'
+import { circleOfTheMoon } from './subclasses/circle-of-the-moon'
+import { champion } from './subclasses/champion'
+import { battleMaster } from './subclasses/battle-master'
+import { wayOfTheOpenHand } from './subclasses/way-of-the-open-hand'
+import { wayOfShadow } from './subclasses/way-of-shadow'
+import { hunter } from './subclasses/hunter'
+import { beastMaster } from './subclasses/beast-master'
+import { thief } from './subclasses/thief'
+import { assassin } from './subclasses/assassin'
+import { wildMagic } from './subclasses/wild-magic'
+import { evocation } from './subclasses/evocation'
+import { abjuration } from './subclasses/abjuration'
+import { conjuration } from './subclasses/conjuration'
+import { divination } from './subclasses/divination'
+import { enchantment } from './subclasses/enchantment'
+import { illusion } from './subclasses/illusion'
+import { necromancy } from './subclasses/necromancy'
+import { transmutation } from './subclasses/transmutation'
 import type { Ancestry, Background, CharacterClass, Subclass } from './types'
 
 export {
@@ -75,6 +98,29 @@ export {
   lifeDomain,
   draconicBloodline,
   theFiend,
+  pathOfTheBerserker,
+  totemWarrior,
+  collegeOfLore,
+  collegeOfValor,
+  circleOfTheLand,
+  circleOfTheMoon,
+  champion,
+  battleMaster,
+  wayOfTheOpenHand,
+  wayOfShadow,
+  hunter,
+  beastMaster,
+  thief,
+  assassin,
+  wildMagic,
+  evocation,
+  abjuration,
+  conjuration,
+  divination,
+  enchantment,
+  illusion,
+  necromancy,
+  transmutation,
 }
 
 // Catalogs and id lookups, used by the character creation form (TASK-014) to
@@ -125,11 +171,41 @@ export const BACKGROUNDS: Background[] = [
   urchin,
 ]
 
-// REQ-021: subclasses available so far. Cleric/Sorcerer/Warlock each have
-// their one SRD 5.1 subclass (migrated out of their class's own feature
-// lists); the other 9 classes' subclasses are added incrementally by
-// TASK-039/TASK-040.
-export const SUBCLASSES: Subclass[] = [lifeDomain, draconicBloodline, theFiend]
+// REQ-021: subclasses available so far. Cleric/Sorcerer/Warlock's level-1
+// SRD subclass (TASK-038), plus every non-spell-involving subclass for the
+// other 9 classes (TASK-039) — their own level-1 SRD defaults (e.g.
+// Barbarian's Path of the Berserker) included, since those were never
+// actually modeled as data before this Phase (only referenced in code
+// comments). Spell-involving subclasses (Domain/Patron/Oath spells, and
+// Eldritch Knight/Arcane Trickster/Four Elements) are added by TASK-040.
+export const SUBCLASSES: Subclass[] = [
+  lifeDomain,
+  draconicBloodline,
+  theFiend,
+  pathOfTheBerserker,
+  totemWarrior,
+  collegeOfLore,
+  collegeOfValor,
+  circleOfTheLand,
+  circleOfTheMoon,
+  champion,
+  battleMaster,
+  wayOfTheOpenHand,
+  wayOfShadow,
+  hunter,
+  beastMaster,
+  thief,
+  assassin,
+  wildMagic,
+  evocation,
+  abjuration,
+  conjuration,
+  divination,
+  enchantment,
+  illusion,
+  necromancy,
+  transmutation,
+]
 
 export const ANCESTRY_BY_ID: Record<string, Ancestry> = Object.fromEntries(
   ANCESTRIES.map((item) => [item.id, item]),
