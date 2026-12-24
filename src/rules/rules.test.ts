@@ -328,6 +328,25 @@ describe('TASK-040 spell-involving subclass data (REQ-021/REQ-022)', () => {
     }
   })
 
+  it('every third-caster cantrip/spell pool is large enough to actually satisfy its own count at every level 1~5 (TASK-043 regression)', () => {
+    for (const subclass of SUBCLASSES) {
+      if (!subclass.spellcasting) continue
+      for (let level = 1; level <= 5; level++) {
+        const maxSpellLevel = maxSpellLevelAvailable(subclass.spellcasting.casterType, level)
+        if (maxSpellLevel <= 0) continue
+        if (subclass.spellcasting.cantrips) {
+          const needed = resolveSpellCount(subclass.spellcasting.cantrips.count, level, 0)
+          expect(subclass.spellcasting.cantrips.pool.length).toBeGreaterThanOrEqual(needed)
+        }
+        const spellsNeeded = resolveSpellCount(subclass.spellcasting.spells.count, level, 0)
+        const availableSpells = subclass.spellcasting.spells.pool.filter(
+          (id) => SPELL_BY_ID[id].level <= maxSpellLevel,
+        ).length
+        expect(availableSpells).toBeGreaterThanOrEqual(spellsNeeded)
+      }
+    }
+  })
+
   it('covers 40 subclasses in total after TASK-038 + TASK-039 + TASK-040', () => {
     expect(SUBCLASSES).toHaveLength(40)
     const ids = SUBCLASSES.map((item) => item.id)
