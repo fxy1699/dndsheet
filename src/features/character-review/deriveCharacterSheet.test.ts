@@ -101,7 +101,7 @@ describe('PHASE-02 representative acceptance samples (TASK-018)', () => {
 
     expect(sheet.abilityScores.STR.total).toBe(12) // dragonborn +2 STR
     expect(sheet.abilityScores.CHA.total).toBe(17) // dragonborn +1 CHA
-    expect(sheet.hitPoints.total).toBe(8) // d6 + CON modifier +2
+    expect(sheet.hitPoints.total).toBe(9) // d6 + CON modifier +2 + Draconic Resilience +1 (REQ-022)
     expect(sheet.armorClass.total).toBe(11) // 10 + DEX modifier +1
     expect(sheet.spellcasting?.ability).toBe('CHA')
     expect(sheet.spellcasting?.saveDC.total).toBe(13) // 8 + 2 proficiency + 3 CHA modifier
@@ -459,6 +459,27 @@ describe('TASK-040 spell-involving subclass mechanics (REQ-022)', () => {
     })
     expect(level3.spellcasting).not.toBeNull()
     expect(level3.spellcasting?.ability).toBe('INT')
+  })
+
+  it("adds Draconic Bloodline's +1 hit point per level, only once the subclass is chosen (TASK-041)", () => {
+    const noSubclass = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'sorcerer',
+      level: 3,
+      baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+    })
+    const withSubclass = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'sorcerer',
+      subclassId: 'draconic-bloodline',
+      level: 3,
+      baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+    })
+    expect(withSubclass.hitPoints.total).toBe(noSubclass.hitPoints.total + 3)
+    expect(withSubclass.hitPoints.steps).toContainEqual({
+      sourceKey: 'draconicResilience',
+      value: 3,
+    })
   })
 
   it('does not graft spellcasting onto Fighter via a non-spellcasting subclass (Champion)', () => {

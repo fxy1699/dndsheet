@@ -141,6 +141,16 @@ describe('level-based hit points and proficiency bonus (REQ-016)', () => {
     expect(calculateHitPoints(12, 10, 3).total).toBe(12 + 7 * 2)
   })
 
+  it('adds an automatic per-level subclass hit point bonus (REQ-022, Draconic Resilience)', () => {
+    const bonus = { sourceKey: 'draconicResilience', amount: 1 }
+    const level1 = calculateHitPoints(6, 10, 1, bonus)
+    expect(level1.total).toBe(6 + 0 + 1) // hit die max + CON modifier 0 + 1 bonus
+    expect(level1.steps).toContainEqual({ sourceKey: 'draconicResilience', value: 1 })
+
+    const level5 = calculateHitPoints(6, 10, 5, bonus)
+    expect(level5.steps).toContainEqual({ sourceKey: 'draconicResilience', value: 5 })
+  })
+
   it('reports per-level basis steps distinct from the level-1 breakdown', () => {
     const level1 = calculateHitPoints(8, 14, 1)
     expect(level1.steps).toEqual([

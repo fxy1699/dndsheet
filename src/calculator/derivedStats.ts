@@ -5,10 +5,15 @@ import { sumSteps, type CalculatedValue, type CalculationStep } from './types'
 // Levels 2~5 (REQ-016) each add a fixed average instead of a roll: the SRD's
 // "fixed value" option, floor(hitDie / 2) + 1, aggregated across all the
 // levels above 1 into a single step rather than one step per level.
+// `subclassBonus` (REQ-022) is an automatic, no-choice numeric subclass
+// feature that adds a fixed amount per level (e.g. Draconic Bloodline's
+// Draconic Resilience), the hit-point equivalent of `calculateSpeed`'s
+// `classBonus` parameter.
 export function calculateHitPoints(
   hitDie: number,
   finalConScore: number,
   level: number,
+  subclassBonus?: { sourceKey: string; amount: number },
 ): CalculatedValue {
   const conModifier = abilityModifier(finalConScore)
   const extraLevels = level - 1
@@ -34,6 +39,10 @@ export function calculateHitPoints(
           value: conModifier * level,
         },
   )
+
+  if (subclassBonus) {
+    steps.push({ sourceKey: subclassBonus.sourceKey, value: subclassBonus.amount * level })
+  }
 
   return sumSteps(steps)
 }

@@ -173,11 +173,21 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
       ? { sourceKey: characterClass.speedBonus.sourceKey, amount: characterClass.speedBonus.amount }
       : undefined
 
+  // REQ-022: an automatic, no-choice numeric subclass feature that adds to
+  // hit point maximum every level (e.g. Draconic Bloodline's Draconic
+  // Resilience).
+  const subclassHitPointBonus = subclass?.hitPointBonusPerLevel
+
   return {
     abilityScores,
     savingThrows,
     skills,
-    hitPoints: calculateHitPoints(characterClass.hitDie, finalScores.CON, draft.level),
+    hitPoints: calculateHitPoints(
+      characterClass.hitDie,
+      finalScores.CON,
+      draft.level,
+      subclassHitPointBonus,
+    ),
     armorClass: calculateArmorClass(finalScores.DEX),
     initiative: calculateInitiative(finalScores.DEX),
     passivePerception: calculatePassivePerception(skills.Perception.value),

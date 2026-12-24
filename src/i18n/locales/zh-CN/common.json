@@ -87,6 +87,7 @@
     "unarmoredMovement": "无甲移动",
     "fastMovement": "快速移动",
     "jackOfAllTrades": "全才（半熟练加值）",
+    "draconicResilience": "龙鳞坚韧（每级 +1 生命值上限）",
     "spellSaveBase": "基础值（法术豁免 DC）"
   },
   "contentNames": {
