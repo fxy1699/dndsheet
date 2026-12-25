@@ -493,6 +493,33 @@ describe('TASK-040 spell-involving subclass mechanics (REQ-022)', () => {
   })
 })
 
+describe('TASK-046 armor class with armor/shield (REQ-023/REQ-024)', () => {
+  it('uses the selected armor and shield instead of the unarmored default', () => {
+    const unarmored = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      baseAbilityScores: { STR: 10, DEX: 16, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+    })
+    expect(unarmored.armorClass.total).toBe(13) // 10 + DEX modifier +3 (16 base + human's +1 -> 17)
+
+    const armored = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'fighter',
+      armorId: 'chain-mail',
+      hasShield: true,
+      baseAbilityScores: { STR: 10, DEX: 16, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+    })
+    expect(armored.armorClass.total).toBe(18) // 16 (chain mail, DEX ignored) + 2 (shield)
+  })
+
+  it('defaults to no armor/shield for a draft that never set them', () => {
+    const sheet = deriveCharacterSheet(createDefaultDraft())
+    expect(sheet.armorClass.steps).toEqual([
+      { sourceKey: 'unarmoredBase', value: 10 },
+      { sourceKey: 'abilityModifier', sourceParams: { ability: 'DEX' }, value: 0 },
+    ])
+  })
+})
+
 describe('TASK-042 subclass name display (REQ-022)', () => {
   it('reports the chosen subclass name', () => {
     const sheet = deriveCharacterSheet({
