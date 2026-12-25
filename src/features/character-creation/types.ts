@@ -76,9 +76,34 @@ export interface CharacterDraft {
    * marked as a manual adjustment rather than silently overwriting it.
    */
   overrides: Record<string, number>
+  /**
+   * REQ-029: an id into `ALIGNMENTS`, or '' for "not chosen yet". Purely
+   * descriptive (not a rules mechanic the calculator touches), so unlike
+   * ancestry/class/background it has no fallback default — an unfilled
+   * alignment is a valid, unflagged state (not required for review/delivery).
+   */
+  alignment: string
+  /** REQ-029: open free-text fields mirroring the official sheet's personality block; never validated or computed from. */
+  personalityTraits: string
+  ideals: string
+  bonds: string
+  flaws: string
 }
 
 export const ABILITY_KEYS: AbilityKey[] = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']
+
+// REQ-029: the 9-point alignment grid, ids translated via `alignments.<id>`.
+export const ALIGNMENTS = [
+  'lawful-good',
+  'neutral-good',
+  'chaotic-good',
+  'lawful-neutral',
+  'true-neutral',
+  'chaotic-neutral',
+  'lawful-evil',
+  'neutral-evil',
+  'chaotic-evil',
+] as const
 
 // REQ-015: selectable character levels (1, the PHASE-01~03 fixed level, through
 // the 5-level cap this Phase opens up to).
@@ -110,5 +135,10 @@ export function createDefaultDraft(): CharacterDraft {
     chosenSpells: [],
     abilityScoreImprovement: [null, null],
     overrides: {},
+    alignment: '',
+    personalityTraits: '',
+    ideals: '',
+    bonds: '',
+    flaws: '',
   }
 }
