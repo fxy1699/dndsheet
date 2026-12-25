@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-25（续 10）
+
+- **产品** `PHASE-08`（集中处理选择类加成缺陷与无甲防御）正式验收通过：用户复核 `TASK-052` 的 Agent 自测证据（6 个代表性样例在真实浏览器里走完建卡→核对流程的记录）后确认，`AC-031`~`AC-034` 状态改为"已验收"，`PHASE-08` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-08` 全部验收完成，`BUG-001`/`BUG-003`/`BUG-004` 全部关闭，下一步是规划后续 Phase 方向。详见 [Phase 08](development/phase-08-choice-bonuses-and-unarmored-defense.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
+
 ### 2026-12-25（续 9）
 
 - **开发** 完成 `TASK-052`（确定并执行代表性验收样例）：确定 6 个代表性样例（样例 BA~BF，覆盖半精灵选择类加成、游荡者/吟游诗人专精、术士超魔法展示、武僧/野蛮人无甲防御），用 Playwright 逐一走完整填卡→核对流程执行，对应 `AC-031`~`AC-034`。执行过程中发现一处测试方法问题（本地自动保存导致样例间草稿残留，不是产品缺陷），改成每个样例用独立浏览器上下文后全部通过。`AC-031`~`AC-034` 已记录 Agent 自测结果，状态仍为"待验收"，等待用户复核后正式确认。`PHASE-08` 整体状态改为"待验收"。详见 [Phase 08 实际交付](development/phase-08-choice-bonuses-and-unarmored-defense.md#实际交付)。

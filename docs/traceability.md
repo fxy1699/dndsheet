@@ -1,7 +1,7 @@
 # 需求与验收追踪表
 
 状态：维护中
-版本：2.6
+版本：2.7
 基线日期：2026-12-23
 维护角色：需求与验收追踪维护人
 状态确认日期：待定
@@ -83,10 +83,10 @@
 | `AC-028` | 自动数值型子职业特性计算正确，选择型特性登记为已知缺陷 | 已验收 | `PHASE-06` | `REQ-022` | [Phase 06 验收](development/phase-06-subclasses.md#验收场景和验证方法) |
 | `AC-029` | 代表性职业能选到符合自己熟练范围的护甲/盾牌并正确计算 AC，覆盖轻/中/重甲和无护甲 | 已验收 | `PHASE-07` | `REQ-023`、`REQ-024` | [Phase 07 验收](development/phase-07-armor-shield.md#验收场景和验证方法) |
 | `AC-030` | 职业不熟练的护甲种类不出现在可选项里，没有护甲熟练的职业只能选无护甲 | 已验收 | `PHASE-07` | `REQ-023` | [Phase 07 验收](development/phase-07-armor-shield.md#验收场景和验证方法) |
-| `AC-031` | 半精灵能选择属性/技能加成，并体现在核对页面计算依据 | 待验收 | `PHASE-08` | `REQ-025` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
-| `AC-032` | 游荡者/吟游诗人专精选择后，对应技能检定计算依据体现双倍熟练加值 | 待验收 | `PHASE-08` | `REQ-026` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
-| `AC-033` | 超魔法选项在职业特性区块正确展示已选内容 | 待验收 | `PHASE-08` | `REQ-027` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
-| `AC-034` | 野蛮人/武僧选择无护甲时 AC 使用对应的特殊公式 | 待验收 | `PHASE-08` | `REQ-028` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
+| `AC-031` | 半精灵能选择属性/技能加成，并体现在核对页面计算依据 | 已验收 | `PHASE-08` | `REQ-025` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
+| `AC-032` | 游荡者/吟游诗人专精选择后，对应技能检定计算依据体现双倍熟练加值 | 已验收 | `PHASE-08` | `REQ-026` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
+| `AC-033` | 超魔法选项在职业特性区块正确展示已选内容 | 已验收 | `PHASE-08` | `REQ-027` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
+| `AC-034` | 野蛮人/武僧选择无护甲时 AC 使用对应的特殊公式 | 已验收 | `PHASE-08` | `REQ-028` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
 
 ## 更新时机
 
