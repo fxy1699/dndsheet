@@ -79,6 +79,12 @@ export interface CharacterSheetCalculations {
   savingThrows: Record<AbilityKey, ProficientValue>
   skills: Record<string, ProficientValue>
   hitPoints: CalculatedValue
+  /**
+   * REQ-029 (TASK-056): exposed as its own field so the review page can show
+   * it standalone (official sheet layout), not just folded into saving
+   * throw/skill breakdowns the way it already was.
+   */
+  proficiencyBonus: CalculatedValue
   armorClass: CalculatedValue
   initiative: CalculatedValue
   passivePerception: CalculatedValue
@@ -223,6 +229,16 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
       draft.level,
       subclassHitPointBonus,
     ),
+    proficiencyBonus: {
+      total: proficiencyBonus,
+      steps: [
+        {
+          sourceKey: 'proficiencyBonusByLevel',
+          sourceParams: { level: draft.level },
+          value: proficiencyBonus,
+        },
+      ],
+    },
     armorClass: calculateArmorClass(
       finalScores.DEX,
       ARMOR_BY_ID[draft.armorId],

@@ -662,6 +662,16 @@ describe('TASK-046 armor class with armor/shield (REQ-023/REQ-024)', () => {
   })
 })
 
+describe('TASK-056 proficiency bonus as its own field (REQ-029)', () => {
+  it('reports the same proficiency bonus used internally by saving throws/skills', () => {
+    const sheet = deriveCharacterSheet({ ...createDefaultDraft(), level: 9 })
+    expect(sheet.proficiencyBonus.total).toBe(4) // ceil(9/4)+1
+    expect(sheet.proficiencyBonus.steps).toEqual([
+      { sourceKey: 'proficiencyBonusByLevel', sourceParams: { level: 9 }, value: 4 },
+    ])
+  })
+})
+
 describe('TASK-042 subclass name display (REQ-022)', () => {
   it('reports the chosen subclass name', () => {
     const sheet = deriveCharacterSheet({

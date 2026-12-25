@@ -119,6 +119,109 @@
   color: var(--sheet-text);
 }
 
+.combatTopRow {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.statBox {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  border: 2px solid var(--sheet-border);
+  border-radius: var(--sheet-box-radius);
+  background: var(--sheet-box-bg);
+  padding: 0.4rem 0.3rem;
+  text-align: center;
+}
+
+.statBoxLabel {
+  font-family: var(--sheet-label-font);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+}
+
+/* REQ-029: Death Saves/Attacks-&-Spellcasting/Equipment are deliberately
+   non-interactive placeholders (this project doesn't track play-session
+   state or weapon/item data — see REQ-024's "no combat actions" boundary),
+   so they get the same box chrome as everything else but no form logic. */
+.deathSaves {
+  border: 2px solid var(--sheet-border);
+  border-radius: var(--sheet-box-radius);
+  background: var(--sheet-box-bg);
+  padding: 0.5rem 0.75rem;
+}
+
+.deathSaves legend {
+  font-family: var(--sheet-label-font);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0 0.3rem;
+}
+
+.deathSavesRow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.25rem 0;
+}
+
+.deathSaveCircle {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--sheet-border);
+}
+
+.equipmentBox {
+  border: 2px solid var(--sheet-border);
+  border-radius: var(--sheet-box-radius);
+  background: var(--sheet-box-bg);
+  padding: 0.5rem 0.75rem;
+}
+
+.equipmentBox legend {
+  font-family: var(--sheet-label-font);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0 0.3rem;
+}
+
+.equipmentTextarea {
+  width: 100%;
+  min-height: 3rem;
+  border: 1px solid var(--sheet-border);
+  background: transparent;
+  color: var(--sheet-text);
+  font: inherit;
+  resize: vertical;
+}
+
+.currencyRow {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.currencyField {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  font-size: 0.8rem;
+}
+
+.currencyField .headerBlankInput {
+  width: 3rem;
+  border: 1px solid var(--sheet-border);
+  text-align: center;
+}
+
 /* REQ-010: four columns mirroring the official character sheet's first-page
    sections (ability scores / saving throws & skills / AC+HP+combat / features),
    instead of one long vertical list of tables. */
