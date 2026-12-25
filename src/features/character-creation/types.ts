@@ -45,6 +45,13 @@ export interface CharacterDraft {
   baseAbilityScores: Record<AbilityKey, number>
   /** The chosen class's skill-choice count (REQ-008 generalizes PHASE-01's bard-only "choose any three skills"). */
   chosenSkills: string[]
+  /**
+   * REQ-026 (closes BUG-003): skills picked for Expertise (double
+   * proficiency bonus), from the character's currently-proficient skills.
+   * Empty when the class has no `expertise` field or the level hasn't
+   * reached `expertise.fromLevel` yet.
+   */
+  chosenExpertiseSkills: string[]
   /** Spell ids picked from the chosen class's `spellSelection` pools (REQ-013). Empty for non-spellcasting classes. */
   chosenCantrips: string[]
   /** Non-cantrip spells (levels 1~3, REQ-017); a single combined pick, not split per spell level (SRD doesn't split known/prepared counts that way either). */
@@ -91,6 +98,7 @@ export function createDefaultDraft(): CharacterDraft {
     hasShield: false,
     baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
     chosenSkills: [],
+    chosenExpertiseSkills: [],
     chosenCantrips: [],
     chosenSpells: [],
     abilityScoreImprovement: [null, null],

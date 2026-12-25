@@ -29,6 +29,8 @@
     "skillsChooseHint": "{{className}}额外选择 {{total}} 项技能（已选 {{count}}/{{total}}）",
     "abilityScoreRequired": "请填写数值",
     "skillSelectionIncomplete": "还需选择 {{count}} 项技能",
+    "expertiseTitle": "专精",
+    "expertiseChooseHint": "从已熟练的技能里选 {{total}} 项获得双倍熟练加值（已选 {{count}}/{{total}}）",
     "asiTitle": "属性加值提升（ASI）",
     "asiHint": "4 级可以把 2 点属性加值分配出去：两点都给同一项属性即 +2，分给两项不同属性即各 +1。单项属性最终值（含种族加成）不能超过 20。",
     "asiPointLabel": "第 {{index}} 点",
@@ -99,6 +101,7 @@
     "unarmoredMovement": "无甲移动",
     "fastMovement": "快速移动",
     "jackOfAllTrades": "全才（半熟练加值）",
+    "expertise": "专精（双倍熟练加值）",
     "draconicResilience": "龙鳞坚韧（每级 +1 生命值上限）",
     "spellSaveBase": "基础值（法术豁免 DC）"
   },

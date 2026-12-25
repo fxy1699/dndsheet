@@ -353,6 +353,71 @@ describe('CharacterCreationForm', () => {
     expect(freshSlots[0]).toHaveValue('')
   })
 
+  it('does not show the Expertise section for the default class/level (bard at level 1) (REQ-026)', () => {
+    render(<Harness />)
+    expect(screen.queryByRole('group', { name: '专精' })).not.toBeInTheDocument()
+  })
+
+  it('shows the Expertise section for rogue (available from level 1), offering only proficient skills', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
+      target: { value: 'rogue' },
+    })
+    // default background (Noble) already grants History/Persuasion, so the
+    // section is visible immediately, offering just those two skills.
+    const expertiseGroup = screen.getByRole('group', { name: '专精' })
+    expect(
+      within(expertiseGroup).getByRole('checkbox', { name: zhCNCommon.skillNames.History }),
+    ).toBeInTheDocument()
+    expect(
+      within(expertiseGroup).queryByRole('checkbox', { name: zhCNCommon.skillNames.Stealth }),
+    ).not.toBeInTheDocument()
+
+    const skillsFieldset = screen.getByRole('group', { name: '技能熟练' })
+    fireEvent.click(
+      within(skillsFieldset).getByRole('checkbox', { name: zhCNCommon.skillNames.Stealth }),
+    )
+    expect(
+      within(screen.getByRole('group', { name: '专精' })).getByRole('checkbox', {
+        name: zhCNCommon.skillNames.Stealth,
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('caps Expertise at 2 picks and prunes a pick that is no longer proficient', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
+      target: { value: 'rogue' },
+    })
+    const skillsFieldset = screen.getByRole('group', { name: '技能熟练' })
+    const stealthClassCheckbox = within(skillsFieldset).getByRole('checkbox', {
+      name: zhCNCommon.skillNames.Stealth,
+    })
+    const acrobaticsClassCheckbox = within(skillsFieldset).getByRole('checkbox', {
+      name: zhCNCommon.skillNames.Acrobatics,
+    })
+    fireEvent.click(stealthClassCheckbox)
+    fireEvent.click(acrobaticsClassCheckbox)
+
+    const expertiseGroup = screen.getByRole('group', { name: '专精' })
+    const stealthExpertiseCheckbox = within(expertiseGroup).getByRole('checkbox', {
+      name: zhCNCommon.skillNames.Stealth,
+    })
+    const acrobaticsExpertiseCheckbox = within(expertiseGroup).getByRole('checkbox', {
+      name: zhCNCommon.skillNames.Acrobatics,
+    })
+    fireEvent.click(stealthExpertiseCheckbox)
+    fireEvent.click(acrobaticsExpertiseCheckbox)
+    expect(within(expertiseGroup).getByText(/2\/2/)).toBeInTheDocument()
+
+    // uncheck the class skill backing one Expertise pick — it should
+    // disappear from Expertise too, not linger as an invisible used-up slot
+    fireEvent.click(stealthClassCheckbox)
+    expect(
+      within(screen.getByRole('group', { name: '专精' })).getByText(/1\/2/),
+    ).toBeInTheDocument()
+  })
+
   it('resets the subclass choice when switching class (REQ-021)', () => {
     render(<Harness />)
     fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {

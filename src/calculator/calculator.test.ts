@@ -76,6 +76,40 @@ describe('ability scores', () => {
   })
 })
 
+describe('calculateSkillCheck Expertise (TASK-049, REQ-026, closes BUG-003)', () => {
+  it('doubles the proficiency bonus as a separate basis step when proficient and has Expertise', () => {
+    const value = calculateSkillCheck(
+      'Stealth',
+      { STR: 10, DEX: 14, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+      true,
+      2,
+      0,
+      true,
+    )
+    expect(value.total).toBe(6) // DEX +2, proficiency +2, expertise +2
+    expect(value.steps).toEqual([
+      { sourceKey: 'abilityModifier', sourceParams: { ability: 'DEX' }, value: 2 },
+      { sourceKey: 'proficiencyBonus', value: 2 },
+      { sourceKey: 'expertise', value: 2 },
+    ])
+  })
+
+  it('has no effect when not proficient, even if hasExpertise is true', () => {
+    const value = calculateSkillCheck(
+      'Stealth',
+      { STR: 10, DEX: 14, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+      false,
+      2,
+      0,
+      true,
+    )
+    expect(value.total).toBe(2) // just DEX +2, no proficiency/expertise at all
+    expect(value.steps).toEqual([
+      { sourceKey: 'abilityModifier', sourceParams: { ability: 'DEX' }, value: 2 },
+    ])
+  })
+})
+
 describe('ancestry choice-type ability bonus (TASK-048, REQ-025, closes BUG-001)', () => {
   it('adds the choice bonus only to abilities the player actually picked', () => {
     const picked = calculateAbilityScore('STR', 12, halfElf, 0, ['STR', 'DEX'])

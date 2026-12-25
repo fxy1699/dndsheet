@@ -529,6 +529,48 @@ describe('TASK-048 ancestry choice-type bonuses (REQ-025, closes BUG-001)', () =
   })
 })
 
+describe('TASK-049 Expertise (REQ-026, closes BUG-003)', () => {
+  it('doubles the proficiency bonus on skills chosen for Expertise, once available', () => {
+    const sheet = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'rogue',
+      level: 1,
+      chosenSkills: ['Stealth', 'Acrobatics', 'Perception', 'Investigation'],
+      chosenExpertiseSkills: ['Stealth', 'Perception'],
+    })
+    expect(sheet.skills.Stealth.value.steps).toContainEqual({
+      sourceKey: 'expertise',
+      value: 2,
+    })
+    expect(sheet.skills.Acrobatics.value.steps).not.toContainEqual(
+      expect.objectContaining({ sourceKey: 'expertise' }),
+    )
+  })
+
+  it('does not apply Expertise before the class reaches expertise.fromLevel (bard, level 3)', () => {
+    const level2 = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      level: 2,
+      chosenSkills: ['Performance', 'Insight', 'Arcana'],
+      chosenExpertiseSkills: ['Performance'],
+    })
+    expect(level2.skills.Performance.value.steps).not.toContainEqual(
+      expect.objectContaining({ sourceKey: 'expertise' }),
+    )
+
+    const level3 = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      level: 3,
+      chosenSkills: ['Performance', 'Insight', 'Arcana'],
+      chosenExpertiseSkills: ['Performance'],
+    })
+    expect(level3.skills.Performance.value.steps).toContainEqual({
+      sourceKey: 'expertise',
+      value: 2,
+    })
+  })
+})
+
 describe('TASK-046 armor class with armor/shield (REQ-023/REQ-024)', () => {
   it('uses the selected armor and shield instead of the unarmored default', () => {
     const unarmored = deriveCharacterSheet({

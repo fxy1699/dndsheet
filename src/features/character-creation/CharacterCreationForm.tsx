@@ -59,6 +59,17 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
   // "no armor" is always valid regardless of proficiency.
   const availableArmors = armorsForClass(selectedClass)
   const canUseShield = armorCategoriesForClass(selectedClass).shield
+  // REQ-026 (closes BUG-003): Expertise picks come from the character's
+  // currently-proficient skills (background + class choice + ancestry
+  // choice), not a fixed list — same "compute the option domain from
+  // current draft state" approach as `ancestrySkillOptions` above.
+  const currentProficientSkills = new Set([
+    ...selectedBackground.skillProficiencies,
+    ...value.chosenSkills,
+    ...(selectedAncestry.skillChoice ? value.chosenAncestrySkills : []),
+  ])
+  const hasExpertiseAvailable =
+    selectedClass.expertise && value.level >= selectedClass.expertise.fromLevel
   const validation = validateDraft(value)
 
   // REQ-013/REQ-016: the spellcasting ability modifier (including any level-4
@@ -83,6 +94,44 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
   // which spells from the pool (levels 1~3) can be picked and whether a
   // half-/third-caster has any spell access yet at all.
   const maxSpellLevel = maxSpellLevelAvailable(casterProfile?.casterType, value.level)
+
+  // REQ-026 (closes BUG-003): re-derives which Expertise picks are still
+  // valid for a hypothetical next draft state — still within the class's
+  // level threshold, and still an actually-proficient skill. Called from
+  // every setter that can change the proficient-skill domain or Expertise's
+  // own availability, so a stale pick never lingers invisibly (it would
+  // otherwise disappear from the rendered options but keep consuming a
+  // "slot" in `chosenExpertiseSkills.length`).
+  function pruneExpertiseSkills(next: CharacterDraft): string[] {
+    const nextClass = CLASS_BY_ID[next.classId] ?? bard
+    const nextAncestry = ANCESTRY_BY_ID[next.ancestryId] ?? human
+    const nextBackground = BACKGROUND_BY_ID[next.backgroundId] ?? noble
+    if (!nextClass.expertise || next.level < nextClass.expertise.fromLevel) {
+      return []
+    }
+    const proficient = new Set([
+      ...nextBackground.skillProficiencies,
+      ...next.chosenSkills,
+      ...(nextAncestry.skillChoice ? next.chosenAncestrySkills : []),
+    ])
+    return next.chosenExpertiseSkills.filter((skill) => proficient.has(skill))
+  }
+
+  function toggleExpertiseSkill(skill: string) {
+    const isChosen = value.chosenExpertiseSkills.includes(skill)
+    const count = selectedClass.expertise?.count ?? 0
+    if (isChosen) {
+      onChange({
+        ...value,
+        chosenExpertiseSkills: value.chosenExpertiseSkills.filter((s) => s !== skill),
+      })
+      return
+    }
+    if (value.chosenExpertiseSkills.length >= count) {
+      return
+    }
+    onChange({ ...value, chosenExpertiseSkills: [...value.chosenExpertiseSkills, skill] })
+  }
 
   function setAbilityScore(key: (typeof ABILITY_KEYS)[number], rawValue: string) {
     // An empty field is a missing required value (NaN), not 0 — clearing the
@@ -111,10 +160,11 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
     const isChosen = value.chosenAncestrySkills.includes(skill)
     const count = selectedAncestry.skillChoice?.count ?? 0
     if (isChosen) {
-      onChange({
+      const next = {
         ...value,
         chosenAncestrySkills: value.chosenAncestrySkills.filter((s) => s !== skill),
-      })
+      }
+      onChange({ ...next, chosenExpertiseSkills: pruneExpertiseSkills(next) })
       return
     }
     if (value.chosenAncestrySkills.length >= count) {
@@ -150,7 +200,8 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
     const chosenSpells = value.chosenSpells.filter(
       (id) => (SPELL_BY_ID[id]?.level ?? 0) <= newMaxSpellLevel,
     )
-    onChange({ ...value, level, abilityScoreImprovement, chosenSpells, subclassId })
+    const next = { ...value, level, abilityScoreImprovement, chosenSpells, subclassId }
+    onChange({ ...next, chosenExpertiseSkills: pruneExpertiseSkills(next) })
   }
 
   function setASISlot(slotIndex: number, ability: AbilityKey | '') {
@@ -164,7 +215,7 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
     // the new class (different skillChoices/spellSelection/armor
     // proficiency, and subclasses are scoped to one class), so they reset
     // rather than carrying over a now-invalid partial selection.
-    onChange({
+    const next = {
       ...value,
       classId,
       subclassId: '',
@@ -173,7 +224,8 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
       chosenSpells: [],
       armorId: '',
       hasShield: false,
-    })
+    }
+    onChange({ ...next, chosenExpertiseSkills: pruneExpertiseSkills(next) })
   }
 
   function setArmor(armorId: string) {
@@ -202,13 +254,15 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
     const chosenAncestrySkills = value.chosenAncestrySkills.filter(
       (skill) => !newBackground.skillProficiencies.includes(skill),
     )
-    onChange({ ...value, backgroundId, chosenSkills: [], chosenAncestrySkills })
+    const next = { ...value, backgroundId, chosenSkills: [], chosenAncestrySkills }
+    onChange({ ...next, chosenExpertiseSkills: pruneExpertiseSkills(next) })
   }
 
   function toggleSkill(skill: string) {
     const isChosen = value.chosenSkills.includes(skill)
     if (isChosen) {
-      onChange({ ...value, chosenSkills: value.chosenSkills.filter((s) => s !== skill) })
+      const next = { ...value, chosenSkills: value.chosenSkills.filter((s) => s !== skill) }
+      onChange({ ...next, chosenExpertiseSkills: pruneExpertiseSkills(next) })
       return
     }
     if (value.chosenSkills.length >= selectedClass.skillChoices.count) {
@@ -477,6 +531,44 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
           })}
         </div>
       </fieldset>
+
+      {hasExpertiseAvailable ? (
+        <fieldset className={styles.field}>
+          <legend>{t('characterCreation.expertiseTitle')}</legend>
+          <p>
+            {t('characterCreation.expertiseChooseHint', {
+              total: selectedClass.expertise?.count ?? 0,
+              count: value.chosenExpertiseSkills.length,
+            })}
+          </p>
+          {validation.missingExpertiseCount > 0 ? (
+            <p className={styles.fieldError}>
+              {t('characterCreation.skillSelectionIncomplete', {
+                count: validation.missingExpertiseCount,
+              })}
+            </p>
+          ) : null}
+          <div className={styles.skillList}>
+            {Array.from(currentProficientSkills).map((skill) => {
+              const checked = value.chosenExpertiseSkills.includes(skill)
+              const disabled =
+                !checked &&
+                value.chosenExpertiseSkills.length >= (selectedClass.expertise?.count ?? 0)
+              return (
+                <label key={skill}>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={disabled}
+                    onChange={() => toggleExpertiseSkill(skill)}
+                  />
+                  {t(`skillNames.${skill}`)}
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+      ) : null}
 
       {value.level >= 4 ? (
         <fieldset className={styles.field}>

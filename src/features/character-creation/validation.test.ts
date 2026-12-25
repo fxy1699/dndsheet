@@ -98,6 +98,26 @@ describe('validateDraft ancestry choice-type bonuses (REQ-025, closes BUG-001)',
   })
 })
 
+describe('validateDraft Expertise (REQ-026, closes BUG-003)', () => {
+  it('does not require Expertise before the class reaches expertise.fromLevel (bard, default level 1)', () => {
+    expect(validateDraft(createDefaultDraft()).missingExpertiseCount).toBe(0)
+  })
+
+  it('requires 2 Expertise picks once the class reaches expertise.fromLevel (rogue, level 1)', () => {
+    const draft = { ...createDefaultDraft(), classId: 'rogue' }
+    expect(validateDraft(draft).missingExpertiseCount).toBe(2)
+  })
+
+  it('is satisfied once both Expertise skills are picked', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      classId: 'rogue',
+      chosenExpertiseSkills: ['Stealth', 'Acrobatics'],
+    }
+    expect(validateDraft(draft).missingExpertiseCount).toBe(0)
+  })
+})
+
 describe('validateDraft subclass selection (REQ-021)', () => {
   it('does not require a subclass for a class that has none yet (bard)', () => {
     expect(validateDraft(createDefaultDraft()).missingSubclass).toBe(false)
@@ -132,6 +152,7 @@ describe('validateDraft ability score improvement (REQ-016)', () => {
       subclassId: 'college-of-lore', // bard's subclass is chosen at level 3 (REQ-021)
       abilityScoreImprovement: ['STR', 'STR'] as (AbilityKey | null)[],
       chosenSkills: ['Performance', 'Insight', 'Arcana'],
+      chosenExpertiseSkills: ['Performance', 'Insight'], // bard's Expertise is available from level 3 (REQ-026)
       // A level-4 bard needs 3 cantrips (2 base + 1 at level 4) and 7 known
       // spells (the SRD "Spells Known" table value at level 4).
       chosenCantrips: ['dancing-lights', 'light', 'mage-hand'],

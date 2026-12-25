@@ -42,6 +42,8 @@ export function loadDraft(): CharacterDraft | null {
       // have these fields; default to "not chosen yet".
       chosenAbilityBonuses: parsed.chosenAbilityBonuses ?? [],
       chosenAncestrySkills: parsed.chosenAncestrySkills ?? [],
+      // Drafts saved before REQ-026 (Expertise) won't have this field.
+      chosenExpertiseSkills: parsed.chosenExpertiseSkills ?? [],
       classId: parsed.classId ?? 'bard',
       // Drafts saved before REQ-021 (subclass selection) won't have this
       // field; default to "not chosen yet" rather than rejecting the draft.
