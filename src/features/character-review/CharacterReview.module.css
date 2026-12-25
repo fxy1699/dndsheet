@@ -11,11 +11,7 @@
   --sheet-box-bg: #fbf4e3;
   --sheet-border: #7a2318;
   --sheet-text: #2a1a12;
-  --sheet-label-font:
-    Georgia,
-    'Noto Sans SC',
-    'Times New Roman',
-    serif;
+  --sheet-label-font: Georgia, 'Noto Sans SC', 'Times New Roman', serif;
   --sheet-box-radius: 4px;
 
   max-width: 1100px;

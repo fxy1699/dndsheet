@@ -56,7 +56,9 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
           functional, same treatment as Inspiration/Death Saves below. */}
       <div className={styles.headerStrip}>
         <div className={styles.headerField}>
-          <span className={styles.headerLabel}>{t('characterReview.headerCharacterNameLabel')}</span>
+          <span className={styles.headerLabel}>
+            {t('characterReview.headerCharacterNameLabel')}
+          </span>
           <input
             className={styles.headerBlankInput}
             disabled
