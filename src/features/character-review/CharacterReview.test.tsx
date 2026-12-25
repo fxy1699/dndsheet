@@ -309,6 +309,40 @@ describe('CharacterReview', () => {
     })
   })
 
+  describe('personality block (TASK-057/REQ-029)', () => {
+    it('shows the four personality fields filled in on the creation form', () => {
+      const draft: CharacterDraft = {
+        ...createDefaultDraft(),
+        personalityTraits: '乐观开朗',
+        ideals: '自由至上',
+        bonds: '师父的教诲',
+        flaws: '容易冲动',
+      }
+      render(<Harness initialDraft={draft} />)
+
+      const personalityTable = screen.getByRole('table', {
+        name: zhCNCommon.characterReview.personalityBlockTitle,
+      })
+      expect(within(personalityTable).getByText('乐观开朗')).toBeInTheDocument()
+      expect(within(personalityTable).getByText('自由至上')).toBeInTheDocument()
+      expect(within(personalityTable).getByText('师父的教诲')).toBeInTheDocument()
+      expect(within(personalityTable).getByText('容易冲动')).toBeInTheDocument()
+    })
+
+    it('shows a placeholder for any of the four fields left blank', () => {
+      render(<Harness initialDraft={createDefaultDraft()} />)
+
+      const personalityTable = screen.getByRole('table', {
+        name: zhCNCommon.characterReview.personalityBlockTitle,
+      })
+      expect(
+        within(personalityTable).getAllByText(
+          zhCNCommon.characterReview.personalityEmptyPlaceholder,
+        ),
+      ).toHaveLength(4)
+    })
+  })
+
   it('shows background details (tool proficiencies, languages, equipment, feature) for the default background (REQ-020)', () => {
     render(<Harness initialDraft={createDefaultDraft()} />) // default background is Noble
 
