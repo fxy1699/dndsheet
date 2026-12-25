@@ -44,6 +44,8 @@ export function loadDraft(): CharacterDraft | null {
       chosenAncestrySkills: parsed.chosenAncestrySkills ?? [],
       // Drafts saved before REQ-026 (Expertise) won't have this field.
       chosenExpertiseSkills: parsed.chosenExpertiseSkills ?? [],
+      // Drafts saved before REQ-027 (Metamagic) won't have this field.
+      chosenMetamagicOptions: parsed.chosenMetamagicOptions ?? [],
       classId: parsed.classId ?? 'bard',
       // Drafts saved before REQ-021 (subclass selection) won't have this
       // field; default to "not chosen yet" rather than rejecting the draft.

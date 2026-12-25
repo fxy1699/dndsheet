@@ -157,6 +157,12 @@ describe('PHASE-02 class data (REQ-008)', () => {
     expect(bard.expertise).toEqual({ fromLevel: 3, count: 2 })
   })
 
+  it('sorcerer gets Metamagic from level 3, choosing 2 of 8 options (REQ-027, closes BUG-004)', () => {
+    expect(sorcerer.metamagic?.fromLevel).toBe(3)
+    expect(sorcerer.metamagic?.count).toBe(2)
+    expect(sorcerer.metamagic?.options).toHaveLength(8)
+  })
+
   it('wizard has a d6 hit die and no armor proficiencies', () => {
     expect(wizard.hitDie).toBe(6)
     expect(wizard.armorProficiencies).toEqual([])

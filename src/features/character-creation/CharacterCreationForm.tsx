@@ -18,6 +18,7 @@ import {
 import { resolveCasterProfile } from '../../rules/casterProfile'
 import { SPELL_BY_ID, maxSpellLevelAvailable, resolveSpellCount } from '../../rules/spells'
 import type { AbilityKey } from '../../rules/types'
+import { translateTrait } from '../../i18n/translateTrait'
 import { SpellDrawer } from './SpellDrawer'
 import styles from './CharacterCreationForm.module.css'
 import { ABILITY_KEYS, LEVELS, asiBonusFor, type CharacterDraft } from './types'
@@ -70,6 +71,10 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
   ])
   const hasExpertiseAvailable =
     selectedClass.expertise && value.level >= selectedClass.expertise.fromLevel
+  // REQ-027 (closes BUG-004): Metamagic's options are a fixed list from the
+  // class data, not derived from current draft state like Expertise's.
+  const hasMetamagicAvailable =
+    selectedClass.metamagic && value.level >= selectedClass.metamagic.fromLevel
   const validation = validateDraft(value)
 
   // REQ-013/REQ-016: the spellcasting ability modifier (including any level-4
@@ -131,6 +136,22 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
       return
     }
     onChange({ ...value, chosenExpertiseSkills: [...value.chosenExpertiseSkills, skill] })
+  }
+
+  function toggleMetamagicOption(option: string) {
+    const isChosen = value.chosenMetamagicOptions.includes(option)
+    const count = selectedClass.metamagic?.count ?? 0
+    if (isChosen) {
+      onChange({
+        ...value,
+        chosenMetamagicOptions: value.chosenMetamagicOptions.filter((o) => o !== option),
+      })
+      return
+    }
+    if (value.chosenMetamagicOptions.length >= count) {
+      return
+    }
+    onChange({ ...value, chosenMetamagicOptions: [...value.chosenMetamagicOptions, option] })
   }
 
   function setAbilityScore(key: (typeof ABILITY_KEYS)[number], rawValue: string) {
@@ -200,7 +221,21 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
     const chosenSpells = value.chosenSpells.filter(
       (id) => (SPELL_BY_ID[id]?.level ?? 0) <= newMaxSpellLevel,
     )
-    const next = { ...value, level, abilityScoreImprovement, chosenSpells, subclassId }
+    // REQ-027: dropping below `metamagic.fromLevel` makes a previous
+    // Metamagic pick no longer reachable, same reasoning as the subclass
+    // reset above.
+    const chosenMetamagicOptions =
+      selectedClass.metamagic && level < selectedClass.metamagic.fromLevel
+        ? []
+        : value.chosenMetamagicOptions
+    const next = {
+      ...value,
+      level,
+      abilityScoreImprovement,
+      chosenSpells,
+      subclassId,
+      chosenMetamagicOptions,
+    }
     onChange({ ...next, chosenExpertiseSkills: pruneExpertiseSkills(next) })
   }
 
@@ -224,6 +259,7 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
       chosenSpells: [],
       armorId: '',
       hasShield: false,
+      chosenMetamagicOptions: [],
     }
     onChange({ ...next, chosenExpertiseSkills: pruneExpertiseSkills(next) })
   }
@@ -563,6 +599,44 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
                     onChange={() => toggleExpertiseSkill(skill)}
                   />
                   {t(`skillNames.${skill}`)}
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+      ) : null}
+
+      {hasMetamagicAvailable ? (
+        <fieldset className={styles.field}>
+          <legend>{t('characterCreation.metamagicTitle')}</legend>
+          <p>
+            {t('characterCreation.metamagicChooseHint', {
+              total: selectedClass.metamagic?.count ?? 0,
+              count: value.chosenMetamagicOptions.length,
+            })}
+          </p>
+          {validation.missingMetamagicCount > 0 ? (
+            <p className={styles.fieldError}>
+              {t('characterCreation.metamagicSelectionIncomplete', {
+                count: validation.missingMetamagicCount,
+              })}
+            </p>
+          ) : null}
+          <div className={styles.skillList}>
+            {(selectedClass.metamagic?.options ?? []).map((option) => {
+              const checked = value.chosenMetamagicOptions.includes(option)
+              const disabled =
+                !checked &&
+                value.chosenMetamagicOptions.length >= (selectedClass.metamagic?.count ?? 0)
+              return (
+                <label key={option}>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={disabled}
+                    onChange={() => toggleMetamagicOption(option)}
+                  />
+                  {translateTrait(option)}
                 </label>
               )
             })}

@@ -125,6 +125,15 @@ export interface CharacterClass extends RuleSource {
    */
   expertise?: { fromLevel: number; count: number }
   /**
+   * Metamagic (REQ-027, closes `BUG-004`): from a given level, the player
+   * picks `count` options from `options`. Purely descriptive — none of
+   * these options change any value this project currently tracks (no
+   * spell-slot cost or cast-time effect modifiers are modeled at all), so
+   * the chosen names are shown as plain text rather than fed into any
+   * calculation.
+   */
+  metamagic?: { fromLevel: number; count: number; options: string[] }
+  /**
    * The ability used for spell save DC and spell attack bonus (REQ-009).
    * Undefined for non-spellcasting classes. PHASE-02 only derives this flag
    * and its two numeric values — no spell slots or spell list management.

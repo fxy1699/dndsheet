@@ -42,6 +42,7 @@ function resolveClassFeatures(
   characterClass: CharacterClass,
   subclass: Subclass | undefined,
   level: number,
+  chosenMetamagicOptions: string[],
 ): string[] {
   const unlocked = (characterClass.higherLevelFeatures ?? [])
     .filter((entry) => entry.level <= level)
@@ -57,6 +58,12 @@ function resolveClassFeatures(
   }
   if (characterClass.id === 'monk' && level >= 2) {
     features.push(`Ki (${level} points)`)
+  }
+  // REQ-027 (closes BUG-004): Metamagic's chosen options are purely
+  // descriptive — shown as plain text alongside the rest of the class
+  // features, not fed into any calculation.
+  if (characterClass.metamagic && level >= characterClass.metamagic.fromLevel) {
+    features.push(...chosenMetamagicOptions)
   }
 
   return features
@@ -213,7 +220,12 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
     speed: calculateSpeed(ancestry.speed, classSpeedBonus),
     ancestryTraits: ancestry.traits,
     subclassName: subclass?.name ?? null,
-    classFeatures: resolveClassFeatures(characterClass, subclass, draft.level),
+    classFeatures: resolveClassFeatures(
+      characterClass,
+      subclass,
+      draft.level,
+      draft.chosenMetamagicOptions,
+    ),
     backgroundDetails: {
       toolProficiencies: background.toolProficiencies,
       languageCount: background.languageCount,

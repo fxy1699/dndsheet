@@ -118,6 +118,28 @@ describe('validateDraft Expertise (REQ-026, closes BUG-003)', () => {
   })
 })
 
+describe('validateDraft Metamagic (REQ-027, closes BUG-004)', () => {
+  it('does not require Metamagic before the class reaches metamagic.fromLevel (sorcerer, level 1)', () => {
+    const draft = { ...createDefaultDraft(), classId: 'sorcerer' }
+    expect(validateDraft(draft).missingMetamagicCount).toBe(0)
+  })
+
+  it('requires 2 Metamagic picks once the class reaches metamagic.fromLevel (sorcerer, level 3)', () => {
+    const draft = { ...createDefaultDraft(), classId: 'sorcerer', level: 3 }
+    expect(validateDraft(draft).missingMetamagicCount).toBe(2)
+  })
+
+  it('is satisfied once both Metamagic options are picked', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      classId: 'sorcerer',
+      level: 3,
+      chosenMetamagicOptions: ['Quickened Spell', 'Subtle Spell'],
+    }
+    expect(validateDraft(draft).missingMetamagicCount).toBe(0)
+  })
+})
+
 describe('validateDraft subclass selection (REQ-021)', () => {
   it('does not require a subclass for a class that has none yet (bard)', () => {
     expect(validateDraft(createDefaultDraft()).missingSubclass).toBe(false)

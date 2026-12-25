@@ -23,6 +23,8 @@ export interface DraftValidation {
   missingAncestrySkillCount: number
   /** REQ-026 (closes BUG-003): how many more Expertise skills still need picking; 0 when the class has no `expertise` or the level hasn't reached `expertise.fromLevel`. */
   missingExpertiseCount: number
+  /** REQ-027 (closes BUG-004): how many more Metamagic options still need picking; 0 when the class has no `metamagic` or the level hasn't reached `metamagic.fromLevel`. */
+  missingMetamagicCount: number
   /** REQ-021: true when the class has a subclass option available at the current level but none is chosen yet. */
   missingSubclass: boolean
   /** The chosen class's `spellSelection` counts (REQ-013/REQ-017); 0 for non-spellcasting classes or when no spell level is available yet (half-casters below level 2). */
@@ -60,6 +62,15 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
   const missingExpertiseCount =
     hasExpertiseAvailable && chosenClass.expertise
       ? Math.max(0, chosenClass.expertise.count - draft.chosenExpertiseSkills.length)
+      : 0
+
+  // REQ-027 (closes BUG-004): Metamagic, once available, requires picking
+  // exactly `metamagic.count` options.
+  const hasMetamagicAvailable =
+    chosenClass.metamagic && draft.level >= chosenClass.metamagic.fromLevel
+  const missingMetamagicCount =
+    hasMetamagicAvailable && chosenClass.metamagic
+      ? Math.max(0, chosenClass.metamagic.count - draft.chosenMetamagicOptions.length)
       : 0
 
   const availableSubclasses = subclassesForClass(draft.classId).filter(
@@ -107,6 +118,7 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
       missingAncestryAbilityBonusCount === 0 &&
       missingAncestrySkillCount === 0 &&
       missingExpertiseCount === 0 &&
+      missingMetamagicCount === 0 &&
       !missingSubclass &&
       missingCantripCount === 0 &&
       missingSpellCount === 0 &&
@@ -116,6 +128,7 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
     missingAncestryAbilityBonusCount,
     missingAncestrySkillCount,
     missingExpertiseCount,
+    missingMetamagicCount,
     missingSubclass,
     missingCantripCount,
     missingSpellCount,
