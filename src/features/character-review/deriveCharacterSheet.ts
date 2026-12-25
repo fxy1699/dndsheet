@@ -164,6 +164,12 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
     ...draft.chosenSkills,
     ...(ancestry.skillChoice ? draft.chosenAncestrySkills : []),
   ])
+  // REQ-026 (closes BUG-003): Expertise doubles the proficiency bonus on up
+  // to `expertise.count` skills the player is already proficient in, from
+  // `expertise.fromLevel` on.
+  const hasExpertiseAvailable =
+    characterClass.expertise && draft.level >= characterClass.expertise.fromLevel
+  const expertiseSkills = new Set(hasExpertiseAvailable ? draft.chosenExpertiseSkills : [])
   const skills = Object.fromEntries(
     Object.keys(SKILL_ABILITY).map((skill) => {
       const proficient = proficientSkills.has(skill)
@@ -173,6 +179,7 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
         proficient,
         proficiencyBonus,
         halfProficiencyBonus,
+        expertiseSkills.has(skill),
       )
       return [skill, { value, proficient }]
     }),

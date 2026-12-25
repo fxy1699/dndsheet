@@ -35,10 +35,10 @@ export const rogue: CharacterClass = {
   // 3~4, 3d6 at 5) — automatic and numeric, so `deriveCharacterSheet`
   // computes and surfaces the current die size instead of this static list
   // naming it without a number. Expertise (choose 2 skills, double their
-  // proficiency bonus) is a player choice that changes a displayed skill
-  // check value; this project doesn't support that kind of choice yet
-  // (REQ-018, see BUG-003), so it stays a plain-text mention with no number.
+  // proficiency bonus) is now modeled via the `expertise` field below
+  // (REQ-026, closes BUG-003) instead of only being mentioned here as text.
   level1Features: ["Thieves' Tools proficiency", 'Expertise', "Thieves' Cant"],
+  expertise: { fromLevel: 1, count: 2 },
   // Cunning Action/Uncanny Dodge aren't modeled (no action-economy or
   // reaction-damage tracking), same as every other unmodeled combat-action
   // feature in this project.

@@ -118,6 +118,13 @@ export interface CharacterClass extends RuleSource {
    */
   jackOfAllTrades?: { fromLevel: number }
   /**
+   * Expertise (REQ-026, closes `BUG-003`): from a given level, the player
+   * picks `count` skills they're already proficient in to double their
+   * proficiency bonus. Feeds `calculateSkillCheck`'s basis directly instead
+   * of only appearing as text.
+   */
+  expertise?: { fromLevel: number; count: number }
+  /**
    * The ability used for spell save DC and spell attack bonus (REQ-009).
    * Undefined for non-spellcasting classes. PHASE-02 only derives this flag
    * and its two numeric values — no spell slots or spell list management.

@@ -19,17 +19,17 @@ export const bard: CharacterClass = {
   // REQ-018: Jack of All Trades (from level 2) is automatic and numeric, so
   // it feeds `calculateSkillCheck` directly instead of only being mentioned
   // as text here. Expertise (level 3, choose 2 skills, double their
-  // proficiency bonus) is a player choice that changes a displayed skill
-  // check value; this project doesn't support that kind of choice yet
-  // (REQ-018, see BUG-003), so it stays plain text with no number. Song of
-  // Rest isn't modeled (no resting mechanic); Font of Inspiration isn't a
-  // numeric feature.
+  // proficiency bonus) is now modeled via the `expertise` field below
+  // (REQ-026, closes BUG-003) instead of only being mentioned here as text.
+  // Song of Rest isn't modeled (no resting mechanic); Font of Inspiration
+  // isn't a numeric feature.
   higherLevelFeatures: [
     { level: 2, features: ['Song of Rest (d6)'] },
     { level: 3, features: ['Expertise'] },
     { level: 5, features: ['Bardic Inspiration (d8)', 'Font of Inspiration'] },
   ],
   jackOfAllTrades: { fromLevel: 2 },
+  expertise: { fromLevel: 3, count: 2 },
   spellcastingAbility: 'CHA',
   spellcasterType: 'full',
   spellSelection: {

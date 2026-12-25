@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-25（续 6）
+
+- **开发** 完成 `TASK-049`（技能检定支持专精），关闭 `BUG-003`：`CharacterClass` 新增 `expertise` 字段（游荡者 1 级起、吟游诗人 3 级起，各选 2 项），`calculateSkillCheck` 新增专精档位（只在已熟练时生效，再叠加一次熟练加值），填卡表单新增"从已熟练技能里选 N 项"的交互（选项范围随当前已熟练技能动态变化）。复查后确认不需要专门设计新引擎，复用既有的"可选修饰量参数"计算模式即可。对应 `REQ-026`。详见 [Phase 08 实际交付](development/phase-08-choice-bonuses-and-unarmored-defense.md#实际交付)、[`BUG-003`](development/buglist.md#bug-003)。
+
 ### 2026-12-25（续 5）
 
 - **开发** 完成 `TASK-048`（种族选择类加成数据模型与填卡表单接入），关闭 `BUG-001`：`Ancestry` 类型扩展出通用的 `choiceAbilityBonus`/`skillChoice` 字段，半精灵数据更新，填卡表单新增对应选择交互，`calculateAbilityScore` 和技能熟练计算接入这两项选择，核对页面计算依据自动体现。对应 `REQ-025`。详见 [Phase 08 实际交付](development/phase-08-choice-bonuses-and-unarmored-defense.md#实际交付)、[`BUG-001`](development/buglist.md#bug-001)。

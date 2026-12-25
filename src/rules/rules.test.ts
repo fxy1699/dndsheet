@@ -152,6 +152,11 @@ describe('PHASE-02 class data (REQ-008)', () => {
     expect(barbarian.savingThrowProficiencies).toEqual(['STR', 'CON'])
   })
 
+  it('rogue gets Expertise from level 1, bard from level 3 (REQ-026, closes BUG-003)', () => {
+    expect(rogue.expertise).toEqual({ fromLevel: 1, count: 2 })
+    expect(bard.expertise).toEqual({ fromLevel: 3, count: 2 })
+  })
+
   it('wizard has a d6 hit die and no armor proficiencies', () => {
     expect(wizard.hitDie).toBe(6)
     expect(wizard.armorProficiencies).toEqual([])

@@ -21,6 +21,8 @@ export interface DraftValidation {
   missingAncestryAbilityBonusCount: number
   /** REQ-025 (closes BUG-001): how many more skills the ancestry's own skill choice still needs; 0 for ancestries without `skillChoice`. */
   missingAncestrySkillCount: number
+  /** REQ-026 (closes BUG-003): how many more Expertise skills still need picking; 0 when the class has no `expertise` or the level hasn't reached `expertise.fromLevel`. */
+  missingExpertiseCount: number
   /** REQ-021: true when the class has a subclass option available at the current level but none is chosen yet. */
   missingSubclass: boolean
   /** The chosen class's `spellSelection` counts (REQ-013/REQ-017); 0 for non-spellcasting classes or when no spell level is available yet (half-casters below level 2). */
@@ -50,6 +52,15 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
   const missingAncestrySkillCount = chosenAncestry.skillChoice
     ? Math.max(0, chosenAncestry.skillChoice.count - draft.chosenAncestrySkills.length)
     : 0
+
+  // REQ-026 (closes BUG-003): Expertise, once available at the class's
+  // `expertise.fromLevel`, requires picking exactly `expertise.count` skills.
+  const hasExpertiseAvailable =
+    chosenClass.expertise && draft.level >= chosenClass.expertise.fromLevel
+  const missingExpertiseCount =
+    hasExpertiseAvailable && chosenClass.expertise
+      ? Math.max(0, chosenClass.expertise.count - draft.chosenExpertiseSkills.length)
+      : 0
 
   const availableSubclasses = subclassesForClass(draft.classId).filter(
     (subclass) => draft.level >= subclass.chosenAtLevel,
@@ -95,6 +106,7 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
       missingSkillCount === 0 &&
       missingAncestryAbilityBonusCount === 0 &&
       missingAncestrySkillCount === 0 &&
+      missingExpertiseCount === 0 &&
       !missingSubclass &&
       missingCantripCount === 0 &&
       missingSpellCount === 0 &&
@@ -103,6 +115,7 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
     missingSkillCount,
     missingAncestryAbilityBonusCount,
     missingAncestrySkillCount,
+    missingExpertiseCount,
     missingSubclass,
     missingCantripCount,
     missingSpellCount,
