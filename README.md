@@ -1,13 +1,13 @@
 # 面团车卡器
 
 状态：维护中
-版本：0.1
-基线日期：2026-12-15
+版本：0.2
+基线日期：2026-12-25
 维护角色：项目维护人
 
 D&D 开团前角色卡创建工具：填卡 → 核对 → 交付。产品范围见 [`docs/PRD.md`](docs/PRD.md)，当前进度见 [`docs/development/timeline.md`](docs/development/timeline.md)。
 
-首版（`PHASE-01`）只支持 2014 规则、1 级、人类、吟游诗人、贵族背景的组合，技术栈见 [ADR-0002](docs/architecture/decisions/0002-frontend-tech-stack.md)。
+当前（`PHASE-08`）支持 2014 规则、1~5 级角色创建：全部 9 个 SRD 种族、12 个职业（含约 40 个 2014 PHB 子职业选择）、2014 PHB 全部 13 个标准背景、护甲/盾牌系统，以及半精灵等种族的选择类属性/技能加成、专精、超魔法等职业特性。技术栈见 [ADR-0002](docs/architecture/decisions/0002-frontend-tech-stack.md)。
 
 ## 本地开发
 
