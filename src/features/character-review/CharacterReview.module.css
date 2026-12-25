@@ -1,10 +1,126 @@
+/* REQ-029: design tokens from the Phase 09 design spec (TASK-053), scoped to
+   this component rather than :root — this parchment look is a deliberate
+   "paper replica" of the printed character sheet, not part of the app's
+   light/dark chrome theming, so it stays fixed regardless of OS color
+   scheme. The font stack puts a serif face first for Latin glyphs (ability
+   abbreviations, etc.) but keeps 'Noto Sans SC' as the fallback — Georgia has
+   no CJK glyphs, and dropping Noto Sans SC out of the stack entirely would
+   reintroduce the OS-CJK-font print bug REQ-005 fixed (see src/index.css). */
 .review {
+  --sheet-bg: #f3e9d2;
+  --sheet-box-bg: #fbf4e3;
+  --sheet-border: #7a2318;
+  --sheet-text: #2a1a12;
+  --sheet-label-font:
+    Georgia,
+    'Noto Sans SC',
+    'Times New Roman',
+    serif;
+  --sheet-box-radius: 4px;
+
   max-width: 1100px;
   margin: 0 auto;
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  background: var(--sheet-bg);
+  color: var(--sheet-text);
+  border: 3px solid var(--sheet-border);
+  box-shadow: inset 0 0 0 1px var(--sheet-border);
+  border-radius: var(--sheet-box-radius);
+}
+
+.headerStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.75rem;
+}
+
+.headerField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  border: 2px solid var(--sheet-border);
+  border-radius: var(--sheet-box-radius);
+  background: var(--sheet-box-bg);
+  padding: 0.35rem 0.6rem;
+}
+
+.headerLabel {
+  font-family: var(--sheet-label-font);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--sheet-border);
+  text-transform: uppercase;
+}
+
+.headerValue {
+  font-size: 1rem;
+}
+
+.headerBlankInput {
+  border: none;
+  background: transparent;
+  color: var(--sheet-text);
+  font: inherit;
+  padding: 0;
+}
+
+.headerBlankInput::placeholder {
+  color: #9a8a6a;
+  font-style: italic;
+}
+
+.sectionTitle {
+  font-family: var(--sheet-label-font);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid var(--sheet-border);
+}
+
+.abilityBoxGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.abilityBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  border: 2px solid var(--sheet-border);
+  /* Approximates the official sheet's shield-shaped ability box (rounded
+     bottom corners) without clipping the editable score/breakdown content
+     below into a literal circle — REQ-004/REQ-007 require that content to
+     stay fully readable and editable, which a hard circular clip would
+     break. */
+  border-radius: 10px 10px 40% 40%;
+  background: var(--sheet-box-bg);
+  padding: 0.4rem 0.5rem 0.6rem;
+  text-align: center;
+}
+
+.abilityBoxLabel {
+  font-family: var(--sheet-label-font);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.abilityBoxModifier {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.abilityBoxScore {
+  font-size: 0.8rem;
+  color: var(--sheet-text);
 }
 
 /* REQ-010: four columns mirroring the official character sheet's first-page
@@ -39,14 +155,46 @@
      to respect `width: 100%` and wrap its content instead. */
   table-layout: fixed;
   border-collapse: collapse;
+  border: 2px solid var(--sheet-border, #ddd);
+  border-radius: var(--sheet-box-radius, 4px);
+  background: var(--sheet-box-bg, transparent);
+}
+
+.table caption {
+  font-family: var(--sheet-label-font, inherit);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: left;
+  padding: 0.35rem 0.5rem;
+  border-bottom: 2px solid var(--sheet-border, #ddd);
 }
 
 .table th,
 .table td {
   text-align: left;
   padding: 0.25rem 0.5rem;
-  border-bottom: 1px solid var(--border, #ddd);
+  border-bottom: 1px solid var(--sheet-border, #ddd);
   overflow-wrap: break-word;
+}
+
+/* REQ-029: a small circle marker approximates the official sheet's
+   proficiency checkbox — filled when proficient, outlined otherwise. Purely
+   decorative (aria-hidden via ::before, not a real element), so it doesn't
+   change the accessible name/text content the existing proficiency tests
+   already assert on (the "（熟练）" text stays exactly as before). */
+.profRow::before {
+  content: '';
+  display: inline-block;
+  width: 0.65em;
+  height: 0.65em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  border: 1.5px solid var(--sheet-border, #888);
+  vertical-align: middle;
+}
+
+.proficient::before {
+  background: var(--sheet-border, #888);
 }
 
 .proficient {
@@ -71,6 +219,15 @@
 
   .column {
     display: block;
+  }
+
+  .headerStrip {
+    display: block;
+  }
+
+  .headerField {
+    display: inline-block;
+    margin: 0 0.5rem 0.5rem 0;
   }
 
   .table {

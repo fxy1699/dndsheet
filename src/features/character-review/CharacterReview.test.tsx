@@ -27,10 +27,13 @@ describe('CharacterReview', () => {
     render(<Harness initialDraft={draft} />)
 
     // DEX final score is 15 (base 14 + human +1); its basis should be visible,
-    // not just the final number.
-    const dexRow = screen.getAllByRole('row').find((row) => row.textContent?.startsWith('DEX'))
-    expect(dexRow?.textContent).toContain('基础值 +14')
-    expect(dexRow?.textContent).toContain('人类 种族加成 +1')
+    // not just the final number. Ability scores render as boxes (TASK-055),
+    // not table rows, so find the box via the editable input inside it.
+    const dexBox = screen
+      .getByLabelText(dexAbilityInputLabel)
+      .closest(`.${reviewStyles.abilityBox}`)
+    expect(dexBox?.textContent).toContain('基础值 +14')
+    expect(dexBox?.textContent).toContain('人类 种族加成 +1')
   })
 
   it('marks proficient skills and saving throws', () => {
@@ -59,8 +62,8 @@ describe('CharacterReview', () => {
 
     fireEvent.change(dexInput, { target: { value: '18' } })
 
-    const dexRow = screen.getAllByRole('row').find((row) => row.textContent?.startsWith('DEX'))
-    expect(dexRow?.textContent).toContain('系统计算为 15')
+    const dexBox = dexInput.closest(`.${reviewStyles.abilityBox}`)
+    expect(dexBox?.textContent).toContain('系统计算为 15')
   })
 
   it('clears the override and its marker when set back to the calculated value', () => {
@@ -74,8 +77,8 @@ describe('CharacterReview', () => {
     fireEvent.change(dexInput, { target: { value: '18' } })
     fireEvent.change(dexInput, { target: { value: '15' } })
 
-    const dexRow = screen.getAllByRole('row').find((row) => row.textContent?.startsWith('DEX'))
-    expect(dexRow?.textContent).not.toContain('手动调整')
+    const dexBox = dexInput.closest(`.${reviewStyles.abilityBox}`)
+    expect(dexBox?.textContent).not.toContain('手动调整')
   })
 
   it('has a print-only plain-text duplicate of each value (REQ-005)', () => {
@@ -88,8 +91,9 @@ describe('CharacterReview', () => {
     }
     render(<Harness initialDraft={draft} />)
 
-    const dexRow = screen.getAllByRole('row').find((row) => row.textContent?.startsWith('DEX'))
-    const printValue = dexRow?.querySelector(`.${calculatedValueDisplayStyles.printOnlyValue}`)
+    const dexInput = screen.getByLabelText(dexAbilityInputLabel)
+    const dexBox = dexInput.closest(`.${reviewStyles.abilityBox}`)
+    const printValue = dexBox?.querySelector(`.${calculatedValueDisplayStyles.printOnlyValue}`)
     expect(printValue?.textContent).toBe('15')
   })
 
@@ -183,8 +187,13 @@ describe('CharacterReview', () => {
     const columns = sheet?.querySelectorAll(`.${reviewStyles.column}`) ?? []
     expect(columns).toHaveLength(4)
 
-    const captions = Array.from(sheet?.querySelectorAll('caption') ?? []).map((c) => c.textContent)
-    expect(captions).toEqual(
+    // Ability scores render as a heading (TASK-055's box layout, no table),
+    // the rest still render as table captions — both count as "the zone's
+    // title" for this check.
+    const titles = Array.from(
+      sheet?.querySelectorAll(`caption, .${reviewStyles.sectionTitle}`) ?? [],
+    ).map((element) => element.textContent)
+    expect(titles).toEqual(
       expect.arrayContaining([
         zhCNCommon.characterReview.abilityScoresTitle,
         zhCNCommon.characterReview.savingThrowsTitle,
@@ -193,6 +202,48 @@ describe('CharacterReview', () => {
         zhCNCommon.characterReview.featuresTitle,
       ]),
     )
+  })
+
+  describe('header strip (TASK-055/REQ-029)', () => {
+    it('shows class/level, background, race and alignment from the draft', () => {
+      const draft: CharacterDraft = {
+        ...createDefaultDraft(),
+        level: 3,
+        alignment: 'chaotic-good',
+      }
+      render(<Harness initialDraft={draft} />)
+
+      expect(screen.getByText('吟游诗人·3 级')).toBeInTheDocument()
+      expect(screen.getByText(zhCNCommon.contentNames.Noble)).toBeInTheDocument()
+      expect(screen.getByText(zhCNCommon.contentNames.Human)).toBeInTheDocument()
+      expect(screen.getByText(zhCNCommon.alignments['chaotic-good'])).toBeInTheDocument()
+    })
+
+    it('shows the unselected placeholder when no alignment is chosen', () => {
+      render(<Harness initialDraft={createDefaultDraft()} />)
+      expect(
+        screen.getByText(zhCNCommon.characterReview.headerUnselectedPlaceholder),
+      ).toBeInTheDocument()
+    })
+
+    it('renders character name/player name/experience points as disabled, always-empty fields', () => {
+      render(<Harness initialDraft={createDefaultDraft()} />)
+
+      const nameInput = screen.getByLabelText(
+        zhCNCommon.characterReview.headerCharacterNameLabel,
+      ) as HTMLInputElement
+      const playerInput = screen.getByLabelText(
+        zhCNCommon.characterReview.headerPlayerNameLabel,
+      ) as HTMLInputElement
+      const xpInput = screen.getByLabelText(
+        zhCNCommon.characterReview.headerExperienceLabel,
+      ) as HTMLInputElement
+
+      for (const input of [nameInput, playerInput, xpInput]) {
+        expect(input).toBeDisabled()
+        expect(input.value).toBe('')
+      }
+    })
   })
 
   it('shows background details (tool proficiencies, languages, equipment, feature) for the default background (REQ-020)', () => {
