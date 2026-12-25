@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-25（续 9）
+
+- **开发** 完成 `TASK-052`（确定并执行代表性验收样例）：确定 6 个代表性样例（样例 BA~BF，覆盖半精灵选择类加成、游荡者/吟游诗人专精、术士超魔法展示、武僧/野蛮人无甲防御），用 Playwright 逐一走完整填卡→核对流程执行，对应 `AC-031`~`AC-034`。执行过程中发现一处测试方法问题（本地自动保存导致样例间草稿残留，不是产品缺陷），改成每个样例用独立浏览器上下文后全部通过。`AC-031`~`AC-034` 已记录 Agent 自测结果，状态仍为"待验收"，等待用户复核后正式确认。`PHASE-08` 整体状态改为"待验收"。详见 [Phase 08 实际交付](development/phase-08-choice-bonuses-and-unarmored-defense.md#实际交付)。
+
 ### 2026-12-25（续 8）
 
 - **开发** 完成 `TASK-051`（武僧/野蛮人无甲防御）：`CharacterClass` 新增 `unarmoredDefenseAbility` 字段（武僧 WIS，野蛮人 CON），`calculateArmorClass` 新增可选参数，只在未选择任何护甲时才叠加这个第二属性的调整值，选了护甲后完全不生效；野蛮人持盾时这个加值继续生效，武僧本来就没有持盾选项所以不需要额外判断。对应 `REQ-028`。详见 [Phase 08 实际交付](development/phase-08-choice-bonuses-and-unarmored-defense.md#实际交付)。
