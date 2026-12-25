@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-25（续 2）
+
+- **产品** `PHASE-07`（开放护甲/盾牌装备系统）正式验收通过：用户复核 `TASK-047` 的 Agent 自测证据（4 个代表性样例在真实浏览器里走完建卡→核对流程的记录）后确认，`AC-029`~`AC-030` 状态改为"已验收"，`PHASE-07` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-07` 全部验收完成，下一步是规划后续 Phase 方向。详见 [Phase 07](development/phase-07-armor-shield.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
+
 ### 2026-12-25（续）
 
 - **开发** 完成 `TASK-047`（确定并执行代表性验收样例）：确定 4 个代表性样例（样例 AA~AD，覆盖轻/中/重甲、无护甲和盾牌加值），用 Playwright 逐一走完整填卡→核对流程执行，对应 `AC-029`~`AC-030`。整理验收样例时发现 `TASK-046` 的"实际交付"说明此前因工具链一次瞬时文件系统错误而没有真正保存，已在本轮补回，相关记录见 [Phase 07 计划偏差](development/phase-07-armor-shield.md#计划偏差与延期事项)。`AC-029`~`AC-030` 已记录 Agent 自测结果，状态仍为"待验收"，等待用户复核后正式确认。`PHASE-07` 整体状态改为"待验收"。详见 [Phase 07 实际交付](development/phase-07-armor-shield.md#实际交付)。
