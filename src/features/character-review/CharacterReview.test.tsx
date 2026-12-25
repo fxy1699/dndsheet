@@ -101,10 +101,11 @@ describe('CharacterReview', () => {
     const draft: CharacterDraft = { ...createDefaultDraft(), ancestryId: 'dwarf' }
     render(<Harness initialDraft={draft} />)
 
-    const speedRow = screen
-      .getAllByRole('row')
-      .find((row) => row.textContent?.startsWith(zhCNCommon.characterReview.speedLabel))
-    expect(speedRow?.textContent).toContain('25')
+    // Speed moved from a table row into a stat box (TASK-056), not a <tr>.
+    const speedBox = screen
+      .getByLabelText(zhCNCommon.characterReview.speedLabel)
+      .closest(`.${reviewStyles.statBox}`)
+    expect(speedBox?.textContent).toContain('25')
   })
 
   it('shows non-numeric ancestry traits and class features as plain Chinese text, not part of the calculation basis (REQ-011)', () => {
@@ -243,6 +244,68 @@ describe('CharacterReview', () => {
         expect(input).toBeDisabled()
         expect(input.value).toBe('')
       }
+    })
+  })
+
+  describe('combat stats column (TASK-056/REQ-029)', () => {
+    it('shows proficiency bonus as its own calculated value', () => {
+      const draft: CharacterDraft = { ...createDefaultDraft(), level: 5 }
+      render(<Harness initialDraft={draft} />)
+
+      const profBonusInput = screen.getByLabelText(
+        zhCNCommon.characterReview.proficiencyBonusLabel,
+      ) as HTMLInputElement
+      // Level 5 -> ceil(5/4)+1 = 3.
+      expect(profBonusInput.value).toBe('3')
+    })
+
+    it('shows hit dice derived from the class hit die and level', () => {
+      const draft: CharacterDraft = { ...createDefaultDraft(), classId: 'fighter', level: 3 }
+      render(<Harness initialDraft={draft} />)
+      expect(screen.getByText('3d10')).toBeInTheDocument()
+    })
+
+    it('renders inspiration, current/temporary HP, death saves and equipment as disabled placeholders', () => {
+      render(<Harness initialDraft={createDefaultDraft()} />)
+
+      const inspiration = screen.getByLabelText(
+        zhCNCommon.characterReview.inspirationLabel,
+      ) as HTMLInputElement
+      expect(inspiration).toBeDisabled()
+      expect(inspiration.checked).toBe(false)
+
+      const currentHP = screen.getByLabelText(
+        zhCNCommon.characterReview.currentHPLabel,
+      ) as HTMLInputElement
+      const tempHP = screen.getByLabelText(
+        zhCNCommon.characterReview.tempHPLabel,
+      ) as HTMLInputElement
+      expect(currentHP).toBeDisabled()
+      expect(tempHP).toBeDisabled()
+
+      expect(
+        screen.getByRole('group', { name: zhCNCommon.characterReview.deathSavesLabel }),
+      ).toBeInTheDocument()
+
+      const equipmentTextarea = screen.getByLabelText(
+        zhCNCommon.characterReview.equipmentBoxTitle,
+      ) as HTMLTextAreaElement
+      expect(equipmentTextarea).toBeDisabled()
+    })
+
+    it('renders an empty attacks & spellcasting table (no weapon data modeled)', () => {
+      render(<Harness initialDraft={createDefaultDraft()} />)
+      const attacksTable = screen.getByRole('table', {
+        name: zhCNCommon.characterReview.attacksSpellcastingTitle,
+      })
+      expect(
+        within(attacksTable).getByText(zhCNCommon.characterReview.attacksNameHeader),
+      ).toBeInTheDocument()
+      expect(
+        within(attacksTable)
+          .queryAllByRole('cell')
+          .every((cell) => cell.textContent === ''),
+      ).toBe(true)
     })
   })
 
