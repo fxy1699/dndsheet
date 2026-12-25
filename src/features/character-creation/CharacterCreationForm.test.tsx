@@ -309,6 +309,61 @@ describe('CharacterCreationForm', () => {
     expect(screen.queryByText('请选择子职业')).not.toBeInTheDocument()
   })
 
+  it('offers only the armor the class is proficient with, plus "无护甲" always (REQ-023)', () => {
+    render(<Harness />) // default class is bard: light armor only
+    const armorSelect = screen.getByRole('combobox', { name: '护甲' })
+    const options = Array.from(armorSelect.querySelectorAll('option')).map(
+      (option) => option.textContent,
+    )
+    expect(options).toEqual([
+      '无护甲',
+      zhCNCommon.contentNames.Padded,
+      zhCNCommon.contentNames.Leather,
+      zhCNCommon.contentNames['Studded Leather'],
+    ])
+  })
+
+  it('offers no armor options for a class with no armor proficiency (wizard), only "无护甲" (REQ-023)', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
+      target: { value: 'wizard' },
+    })
+    const armorSelect = screen.getByRole('combobox', { name: '护甲' })
+    const options = Array.from(armorSelect.querySelectorAll('option')).map(
+      (option) => option.textContent,
+    )
+    expect(options).toEqual(['无护甲'])
+  })
+
+  it('shows the shield checkbox only for a class proficient with shields (REQ-023)', () => {
+    render(<Harness />) // default class is bard: not proficient with shields
+    expect(screen.queryByRole('checkbox', { name: '持盾' })).not.toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
+      target: { value: 'cleric' },
+    })
+    expect(screen.getByRole('checkbox', { name: '持盾' })).toBeInTheDocument()
+  })
+
+  it('resets the armor/shield choice when switching class (REQ-023)', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
+      target: { value: 'cleric' },
+    })
+    fireEvent.change(screen.getByRole('combobox', { name: '护甲' }), {
+      target: { value: 'chain-shirt' },
+    })
+    fireEvent.click(screen.getByRole('checkbox', { name: '持盾' }))
+    expect(screen.getByRole('combobox', { name: '护甲' })).toHaveValue('chain-shirt')
+    expect(screen.getByRole('checkbox', { name: '持盾' })).toBeChecked()
+
+    fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
+      target: { value: 'wizard' },
+    })
+    expect(screen.getByRole('combobox', { name: '护甲' })).toHaveValue('')
+    expect(screen.queryByRole('checkbox', { name: '持盾' })).not.toBeInTheDocument()
+  })
+
   it('prunes a chosen spell that is no longer available after the level drops (REQ-017)', () => {
     const draft = {
       ...createDefaultDraft(),

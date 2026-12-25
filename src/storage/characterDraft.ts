@@ -43,6 +43,10 @@ export function loadDraft(): CharacterDraft | null {
       // field; default to "not chosen yet" rather than rejecting the draft.
       subclassId: parsed.subclassId ?? '',
       backgroundId: parsed.backgroundId ?? 'noble',
+      // Drafts saved before REQ-023 (armor/shield selection) won't have
+      // these fields either; default to "no armor, no shield".
+      armorId: parsed.armorId ?? '',
+      hasShield: parsed.hasShield ?? false,
       chosenCantrips: parsed.chosenCantrips ?? [],
       chosenSpells: parsed.chosenSpells ?? legacy.chosenLevel1Spells ?? [],
       // Drafts saved before REQ-016 (ASI) won't have this field either.

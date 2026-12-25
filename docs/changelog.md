@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-24（续 9）
+
+- **开发** 完成 `TASK-045`（填卡表单接入护甲/盾牌选择）：`CharacterDraft` 新增 `armorId`/`hasShield` 字段，填卡表单新增护甲下拉（按职业熟练过滤）和盾牌勾选框（只在职业熟练盾牌时出现），切换职业时重置已选护甲/盾牌。对应 `REQ-023`。详见 [Phase 07 实际交付](development/phase-07-armor-shield.md#实际交付)。
+
 ### 2026-12-24（续 8）
 
 - **开发** 完成 `TASK-044`（护甲/盾牌数据整理）：新增 `Armor` 类型和 `ARMORS`/`ARMOR_BY_ID` 聚合，收录 2014 SRD 5.1 全部 12 件护甲；新增 `SHIELD_AC_BONUS` 常量（盾牌固定 +2，不作为 `Armor` 建模）；新增 `armorCategoriesForClass()`/`armorsForClass()`，从职业的 `armorProficiencies` 自由文本解析出实际能穿的护甲类别和是否能持盾。对应 `REQ-023`。详见 [Phase 07 实际交付](development/phase-07-armor-shield.md#实际交付)。

@@ -8,6 +8,8 @@ import {
   CLASSES,
   CLASS_BY_ID,
   SUBCLASS_BY_ID,
+  armorCategoriesForClass,
+  armorsForClass,
   bard,
   human,
   noble,
@@ -45,6 +47,10 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
   // Knight, Arcane Trickster) takes over from the class's own fields, which
   // are otherwise undefined for Fighter/Rogue.
   const casterProfile = resolveCasterProfile(selectedClass, selectedSubclass)
+  // REQ-023: only armor the current class is proficient with is offered;
+  // "no armor" is always valid regardless of proficiency.
+  const availableArmors = armorsForClass(selectedClass)
+  const canUseShield = armorCategoriesForClass(selectedClass).shield
   const validation = validateDraft(value)
 
   // REQ-013/REQ-016: the spellcasting ability modifier (including any level-4
@@ -121,10 +127,10 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
   }
 
   function setCharacterClass(classId: string) {
-    // The previous skill/spell/subclass selections may no longer fit the new
-    // class (different skillChoices/spellSelection, and subclasses are
-    // scoped to one class), so they reset rather than carrying over a
-    // now-invalid partial selection.
+    // The previous skill/spell/subclass/armor selections may no longer fit
+    // the new class (different skillChoices/spellSelection/armor
+    // proficiency, and subclasses are scoped to one class), so they reset
+    // rather than carrying over a now-invalid partial selection.
     onChange({
       ...value,
       classId,
@@ -132,7 +138,17 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
       chosenSkills: [],
       chosenCantrips: [],
       chosenSpells: [],
+      armorId: '',
+      hasShield: false,
     })
+  }
+
+  function setArmor(armorId: string) {
+    onChange({ ...value, armorId })
+  }
+
+  function setShield(hasShield: boolean) {
+    onChange({ ...value, hasShield })
   }
 
   function setSubclass(subclassId: string) {
@@ -250,6 +266,29 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
           ))}
         </select>
       </div>
+      <div className={styles.field}>
+        <label htmlFor="armor">{t('characterCreation.armorLabel')}</label>
+        <select id="armor" value={value.armorId} onChange={(event) => setArmor(event.target.value)}>
+          <option value="">{t('characterCreation.noArmorOption')}</option>
+          {availableArmors.map((armor) => (
+            <option key={armor.id} value={armor.id}>
+              {t(`contentNames.${armor.name}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+      {canUseShield ? (
+        <div className={styles.field}>
+          <label>
+            <input
+              type="checkbox"
+              checked={value.hasShield}
+              onChange={(event) => setShield(event.target.checked)}
+            />
+            {t('characterCreation.shieldLabel')}
+          </label>
+        </div>
+      ) : null}
 
       <fieldset className={styles.field}>
         <legend>{t('characterCreation.abilityScoresTitle')}</legend>
