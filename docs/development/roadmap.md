@@ -22,7 +22,7 @@ Roadmap 基于 PRD 草稿建立，用于描述项目基础和产品阶段的里�
 | `PHASE-06` 开放子职业选择 | 在 12 个职业上全部开放 2014 PHB 子职业选择（40 个），走 Fan Content Policy 授权，只收录 5 级以内特性 | 已验收 | `PHASE-05` 已验收，PRD 已正式评审确认（`REQ-021`~`REQ-022`，版本 6.0），`TASK-038`~`TASK-043` 全部完成，`AC-027`~`AC-028` 全部已验收，已于 2026-12-24 正式验收 | [Phase 06](phase-06-subclasses.md) |
 | `PHASE-07` 开放护甲/盾牌装备系统 | 角色卡能选择护甲/盾牌，AC 计算从固定"无甲 10+DEX"改为按真实护甲公式计算，护甲选项按职业熟练范围过滤 | 已验收 | `PHASE-06` 已验收，PRD 已正式评审确认（`REQ-023`~`REQ-024`，版本 7.0），`TASK-044`~`TASK-047` 全部完成，`AC-029`~`AC-030` 全部已验收，已于 2026-12-25 正式验收 | [Phase 07](phase-07-armor-shield.md) |
 | `PHASE-08` 集中处理选择类加成缺陷与无甲防御 | 处理 `BUG-001`/`BUG-003`/`BUG-004` 三条已知缺陷，以及武僧/野蛮人无甲防御特殊 AC 公式；`BUG-002` 不在本轮范围，继续单独延期 | 已验收 | `PHASE-07` 已验收，PRD 已正式评审确认（`REQ-025`~`REQ-028`，版本 8.0），`TASK-048`~`TASK-052` 全部完成，`AC-031`~`AC-034` 全部已验收，已于 2026-12-25 正式验收 | [Phase 08](phase-08-choice-bonuses-and-unarmored-defense.md) |
-| `PHASE-09` 核对/交付页面视觉复刻 | 核对/交付页面的视觉版式从朴素表格改为复刻 2014 PHB 官方角色卡第一页的视觉效果，覆盖官方卡第一页全部区块 | 进行中 | `PHASE-08` 已验收，PRD 已正式评审确认（`REQ-029`，版本 9.0），`ADR-0001` 已追加视觉复刻授权风险的 Amendment，`TASK-053`~`TASK-058` 已拆解，`TASK-053`/`TASK-054` 已完成 | [Phase 09](phase-09-review-page-visual-replication.md) |
+| `PHASE-09` 核对/交付页面视觉复刻 | 核对/交付页面的视觉版式从朴素表格改为复刻 2014 PHB 官方角色卡第一页的视觉效果，覆盖官方卡第一页全部区块 | 进行中 | `PHASE-08` 已验收，PRD 已正式评审确认（`REQ-029`，版本 9.0），`ADR-0001` 已追加视觉复刻授权风险的 Amendment，`TASK-053`~`TASK-058` 已拆解，`TASK-053`~`TASK-055` 已完成 | [Phase 09](phase-09-review-page-visual-replication.md) |
 
 ## Roadmap 评审出口
 
