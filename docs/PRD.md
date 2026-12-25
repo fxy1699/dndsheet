@@ -1,12 +1,12 @@
 # D&D 面团车卡器 PRD
 
 状态：已确认
-版本：8.0
-基线日期：2026-12-10
+版本：9.0
+基线日期：2026-12-25
 维护角色：产品需求维护人
 状态确认日期：2026-12-25
 
-本文记录面团车卡器的产品需求。`PHASE-01` 对应的 `REQ-001`~`REQ-007`、`PHASE-02` 对应的 `REQ-008`~`REQ-011`、`PHASE-03` 对应的 `REQ-012`~`REQ-014`、`PHASE-04` 对应的 `REQ-015`~`REQ-018`、`PHASE-05` 对应的 `REQ-019`~`REQ-020`、`PHASE-06` 对应的 `REQ-021`~`REQ-022`、`PHASE-07` 对应的 `REQ-023`~`REQ-024`、`PHASE-08` 对应的 `REQ-025`~`REQ-028` 均已完成评审确认，分别作为对应 Phase 的实施依据，不因后续讨论重新改动；正文中的 `REQ-NNN` 登记在[需求与验收追踪表](traceability.md)。变化记录见[项目 Changelog](changelog.md)。
+本文记录面团车卡器的产品需求。`PHASE-01` 对应的 `REQ-001`~`REQ-007`、`PHASE-02` 对应的 `REQ-008`~`REQ-011`、`PHASE-03` 对应的 `REQ-012`~`REQ-014`、`PHASE-04` 对应的 `REQ-015`~`REQ-018`、`PHASE-05` 对应的 `REQ-019`~`REQ-020`、`PHASE-06` 对应的 `REQ-021`~`REQ-022`、`PHASE-07` 对应的 `REQ-023`~`REQ-024`、`PHASE-08` 对应的 `REQ-025`~`REQ-028`、`PHASE-09` 对应的 `REQ-029` 均已完成评审确认，分别作为对应 Phase 的实施依据，不因后续讨论重新改动；正文中的 `REQ-NNN` 登记在[需求与验收追踪表](traceability.md)。变化记录见[项目 Changelog](changelog.md)。
 
 ## 当前产品方向
 
@@ -148,7 +148,7 @@
 
 ## 待评审问题
 
-当前没有阻塞 `PHASE-01`、`PHASE-02`、`PHASE-03`、`PHASE-04`、`PHASE-05`、`PHASE-06`、`PHASE-07`、`PHASE-08` 实施的待评审事项。后续新的需求或范围变化重新进入评审流程。
+当前没有阻塞 `PHASE-01`、`PHASE-02`、`PHASE-03`、`PHASE-04`、`PHASE-05`、`PHASE-06`、`PHASE-07`、`PHASE-08`、`PHASE-09` 实施的待评审事项。后续新的需求或范围变化重新进入评审流程。
 
 ## 正式需求与验收
 
@@ -184,8 +184,9 @@
 | `REQ-026` 技能检定支持专精 | `PHASE-08` | [技能检定支持专精](#技能检定支持专精-req-026) | `AC-032` |
 | `REQ-027` 超魔法选择的文字展示 | `PHASE-08` | [超魔法选择的文字展示](#超魔法选择的文字展示-req-027) | `AC-033` |
 | `REQ-028` 武僧/野蛮人无甲防御 | `PHASE-08` | [武僧/野蛮人无甲防御](#武僧野蛮人无甲防御-req-028) | `AC-034` |
+| `REQ-029` 页面区块复刻范围 | `PHASE-09` | [页面区块复刻范围](#页面区块复刻范围-req-029) | `AC-035` |
 
-验收场景的完整定义和验证证据见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)、[`PHASE-02`](development/phase-02-expand-race-class.md)、[`PHASE-03`](development/phase-03-full-spellcasting.md)、[`PHASE-04`](development/phase-04-level-range-2-5.md)、[`PHASE-05`](development/phase-05-expand-backgrounds.md)、[`PHASE-06`](development/phase-06-subclasses.md)、[`PHASE-07`](development/phase-07-armor-shield.md)、`PHASE-08`（文档待建立）。
+验收场景的完整定义和验证证据见 [`PHASE-01`](development/phase-01-character-sheet-mvp.md)、[`PHASE-02`](development/phase-02-expand-race-class.md)、[`PHASE-03`](development/phase-03-full-spellcasting.md)、[`PHASE-04`](development/phase-04-level-range-2-5.md)、[`PHASE-05`](development/phase-05-expand-backgrounds.md)、[`PHASE-06`](development/phase-06-subclasses.md)、[`PHASE-07`](development/phase-07-armor-shield.md)、[`PHASE-08`](development/phase-08-choice-bonuses-and-unarmored-defense.md)、`PHASE-09`（文档待建立）。
 
 ## `PHASE-03` 已确认的评审结论
 
@@ -401,6 +402,32 @@
 
 - 具体样例清单在 Phase 任务拆解时确定，覆盖要求：至少一个半精灵样例验证属性/技能选择类加成；至少一个 1 级游荡者和一个 3 级以上吟游诗人样例验证专精；至少一个 3 级以上术士样例验证超魔法展示；至少一个武僧和一个野蛮人样例验证无甲防御公式（野蛮人样例需覆盖持盾情况）。
 - 不需要穷举所有可能组合，计算引擎的通用规则保障其余场景。
+
+## `PHASE-09` 已确认的评审结论
+
+### `PHASE-09` 产品方向
+
+- 核对/交付页面的视觉版式从目前朴素的表格/网格样式，改为复刻 2014 PHB 官方角色卡纸质表单第一页的视觉效果（版式、图形元素、字体排印），不止是 `REQ-010`（`PHASE-02`）已确认的"分区逻辑对应"。
+- 填卡表单（选择控件）本身不改视觉风格，继续现有网页交互范式；只有核对/交付页面做视觉复刻。
+- 授权依据：`ADR-0001` 2026-12-25 的 Amendment 已记录这一决策的授权风险——WotC Fan Content Policy 没有明确澄清"复刻官方表单视觉版式"是否属于被禁止的"verbatim copying"，用户在知悉这一灰色地带后，明确选择接受风险继续推进。
+- 官方卡的外观/背景故事页和法术详情页仍不在本轮范围（沿用 `REQ-010` 既有边界）。
+
+### 页面区块复刻范围 `REQ-029`
+
+验收场景：`AC-035`。
+
+- 覆盖官方卡第一页全部区块，不仅限于已有的四个分区（属性调整值区、AC/生命值/攻击区、技能与豁免熟练区、特性与熟练项区）。
+- 有对应数据的区块（角色名、职业与等级、背景、种族、玩家信息、属性与调整值、豁免/技能熟练、AC、生命值、速度、熟练加值、被动感知、生命骰等）复刻官方卡的视觉样式并填入项目已计算出的真实数据。
+- 项目明确不建模的机制（攻击与法术施法表格，需要武器/战斗动作数据）复刻空白框架，不假装有数据，保持和项目一贯"不建模战斗动作"的风格一致。
+- 灵感（Inspiration）、死亡豁免（Death Saves）等依赖持续游戏进程追踪、本项目不追踪游戏状态的复选框区块，复刻空白框架，不接入任何交互。
+- "性格特质/理想/羁绊/缺点"区块：项目当前没有对应数据，升级为新增的开放文本输入框（不止是视觉复刻，是产品范围的小幅扩展），`CharacterDraft` 扩展对应的四个自由文本字段，核对页面按官方卡对应区块的位置展示。
+- 具体区块清单（含官方卡第一页逐项核对表）在 Phase 任务拆解时确定。
+
+### `PHASE-09` 本轮验收样例
+
+- 覆盖至少一个已有数据的完整角色样例（核对所有有数据区块的视觉还原和取值正确性）。
+- 覆盖性格特质/理想/羁绊/缺点四个新文本字段的填写与核对页面展示。
+- 具体样例清单在 Phase 任务拆解时确定。
 
 ## 变更历史
 
