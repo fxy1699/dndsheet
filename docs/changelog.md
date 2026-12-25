@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-25（续 8）
+
+- **开发** 完成 `TASK-051`（武僧/野蛮人无甲防御）：`CharacterClass` 新增 `unarmoredDefenseAbility` 字段（武僧 WIS，野蛮人 CON），`calculateArmorClass` 新增可选参数，只在未选择任何护甲时才叠加这个第二属性的调整值，选了护甲后完全不生效；野蛮人持盾时这个加值继续生效，武僧本来就没有持盾选项所以不需要额外判断。对应 `REQ-028`。详见 [Phase 08 实际交付](development/phase-08-choice-bonuses-and-unarmored-defense.md#实际交付)。
+
 ### 2026-12-25（续 7）
 
 - **开发** 完成 `TASK-050`（超魔法选择的文字展示），关闭 `BUG-004`：`CharacterClass` 新增 `metamagic` 字段（术士 3 级起，选 2 项，8 个固定选项），填卡表单新增对应选择交互，`deriveCharacterSheet.ts` 把已选项名称并入 `classFeatures`，纯文字展示不接入计算。顺带把 `CharacterReview.tsx` 内联的 `translateTrait()` 提取成共享模块 `src/i18n/translateTrait.ts`。修复过程中发现并改正一处翻译归档错误（8 条翻译最初被加进了错误的 JSON 区块）。对应 `REQ-027`。详见 [Phase 08 实际交付](development/phase-08-choice-bonuses-and-unarmored-defense.md#实际交付)、[`BUG-004`](development/buglist.md#bug-004)。

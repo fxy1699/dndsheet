@@ -596,6 +596,45 @@ describe('TASK-050 Metamagic plain-text display (REQ-027, closes BUG-004)', () =
   })
 })
 
+describe('TASK-051 Unarmored Defense (REQ-028)', () => {
+  it("uses Monk's 10 + DEX + WIS when no armor is selected", () => {
+    const sheet = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'monk',
+      baseAbilityScores: { STR: 10, DEX: 14, CON: 10, INT: 10, WIS: 16, CHA: 10 },
+    })
+    expect(sheet.armorClass.total).toBe(15) // 10 + DEX +2 + WIS +3
+  })
+
+  it("uses Barbarian's 10 + DEX + CON when no armor is selected, and keeps it with a shield", () => {
+    const sheet = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'barbarian',
+      hasShield: true,
+      baseAbilityScores: { STR: 10, DEX: 10, CON: 16, INT: 10, WIS: 10, CHA: 10 },
+    })
+    expect(sheet.armorClass.total).toBe(15) // 10 + DEX +0 + CON +3 + shield +2
+  })
+
+  it('falls back to the normal armor formula once armor is actually selected', () => {
+    const sheet = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'barbarian',
+      armorId: 'chain-shirt',
+      baseAbilityScores: { STR: 10, DEX: 10, CON: 16, INT: 10, WIS: 10, CHA: 10 },
+    })
+    expect(sheet.armorClass.total).toBe(13) // chain shirt 13 + DEX +0, no CON at all
+  })
+
+  it('does not apply Unarmored Defense for a class without unarmoredDefenseAbility', () => {
+    const sheet = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 16, CHA: 10 },
+    })
+    expect(sheet.armorClass.total).toBe(10) // just 10 + DEX +0, no WIS bonus for bard
+  })
+})
+
 describe('TASK-046 armor class with armor/shield (REQ-023/REQ-024)', () => {
   it('uses the selected armor and shield instead of the unarmored default', () => {
     const unarmored = deriveCharacterSheet({

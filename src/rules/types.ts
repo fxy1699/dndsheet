@@ -134,6 +134,15 @@ export interface CharacterClass extends RuleSource {
    */
   metamagic?: { fromLevel: number; count: number; options: string[] }
   /**
+   * Unarmored Defense (REQ-028): when the character has no armor selected
+   * (`CharacterDraft.armorId` is empty), AC uses this ability's modifier
+   * alongside DEX's instead of the generic "10 + DEX" default (Monk: WIS,
+   * Barbarian: CON, who also keeps this while using a shield). Ignored
+   * entirely once any armor is selected — `calculateArmorClass` then uses
+   * that armor's own formula instead.
+   */
+  unarmoredDefenseAbility?: AbilityKey
+  /**
    * The ability used for spell save DC and spell attack bonus (REQ-009).
    * Undefined for non-spellcasting classes. PHASE-02 only derives this flag
    * and its two numeric values — no spell slots or spell list management.
