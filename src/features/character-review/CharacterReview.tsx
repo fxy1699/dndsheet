@@ -554,6 +554,35 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
               </tr>
             </tbody>
           </table>
+
+          {/* REQ-029: TASK-054's four open-text fields, shown here for the
+              first time — the creation form collected them but nothing
+              displayed them before this task. Plain text like the features/
+              background tables above: never part of the calculation basis,
+              never overridable. */}
+          <table className={styles.table}>
+            <caption>{t('characterReview.personalityBlockTitle')}</caption>
+            <tbody>
+              <tr>
+                <th>{t('characterReview.personalityTraitsLabel')}</th>
+                <td>
+                  {draft.personalityTraits || t('characterReview.personalityEmptyPlaceholder')}
+                </td>
+              </tr>
+              <tr>
+                <th>{t('characterReview.idealsLabel')}</th>
+                <td>{draft.ideals || t('characterReview.personalityEmptyPlaceholder')}</td>
+              </tr>
+              <tr>
+                <th>{t('characterReview.bondsLabel')}</th>
+                <td>{draft.bonds || t('characterReview.personalityEmptyPlaceholder')}</td>
+              </tr>
+              <tr>
+                <th>{t('characterReview.flawsLabel')}</th>
+                <td>{draft.flaws || t('characterReview.personalityEmptyPlaceholder')}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
