@@ -1,8 +1,8 @@
 # 需求与验收追踪表
 
 状态：维护中
-版本：0.9
-基线日期：2026-12-10
+版本：2.7
+基线日期：2026-12-23
 维护角色：需求与验收追踪维护人
 状态确认日期：待定
 
@@ -37,6 +37,23 @@
 | `REQ-009` | 法术系统范围：施法类职业仅展示标记与派生数值 | `PHASE-02` | [PRD](PRD.md#法术系统范围-req-009) |
 | `REQ-010` | 核对与交付版式：参照官方角色卡分区布局 | `PHASE-02` | [PRD](PRD.md#核对与交付版式-req-010) |
 | `REQ-011` | 计算引擎扩展范围：仅数值类特性纳入计算依据 | `PHASE-02` | [PRD](PRD.md#计算引擎扩展范围-req-011) |
+| `REQ-012` | 法术清单范围：收录 SRD 1 级法术全集，覆盖 6 个 1 级施法职业 | `PHASE-03` | [PRD](PRD.md#法术清单范围-req-012) |
+| `REQ-013` | 施法机制与法术位范围：统一"选 N 个"机制，法术位仅静态展示 | `PHASE-03` | [PRD](PRD.md#施法机制与法术位范围-req-013) |
+| `REQ-014` | 法术选择填卡交互：抽屉浮层 + 筛选按钮 | `PHASE-03` | [PRD](PRD.md#法术选择填卡交互-req-014) |
+| `REQ-015` | 等级范围开放：2~5 级，单一职业，取代 `REQ-002` 的等级限制 | `PHASE-04` | [PRD](PRD.md#等级范围开放-req-015) |
+| `REQ-016` | 等级相关数值计算范围：生命值/熟练加值/ASI | `PHASE-04` | [PRD](PRD.md#等级相关数值计算范围-req-016) |
+| `REQ-017` | 法术环阶与法术位扩展：2/3 环法术数据，法术位随等级增长 | `PHASE-04` | [PRD](PRD.md#法术环阶与法术位扩展-req-017) |
+| `REQ-018` | 职业特性计算范围：自动数值型接入计算，选择型延期登记缺陷 | `PHASE-04` | [PRD](PRD.md#职业特性计算范围-req-018) |
+| `REQ-019` | 背景范围扩大：新增 11 个 2014 PHB 标准背景，走 Fan Content Policy 授权 | `PHASE-05` | [PRD](PRD.md#背景范围扩大-req-019) |
+| `REQ-020` | 背景详情展示：工具熟练/语言数/起始装备/背景特性接入核对页面展示 | `PHASE-05` | [PRD](PRD.md#背景详情展示-req-020) |
+| `REQ-021` | 子职业选择范围：12 个职业全部开放 2014 PHB 全部子职业选择，走 Fan Content Policy 授权，只收录 5 级以内特性 | `PHASE-06` | [PRD](PRD.md#子职业选择范围-req-021) |
+| `REQ-022` | 子职业特性计算范围：沿用 `REQ-018` 分级原则，法术类子职业全部纳入 | `PHASE-06` | [PRD](PRD.md#子职业特性计算范围-req-022) |
+| `REQ-023` | 护甲/盾牌数据范围：收录 SRD 全部护甲/盾牌，按职业熟练过滤可选项 | `PHASE-07` | [PRD](PRD.md#护甲盾牌数据范围-req-023) |
+| `REQ-024` | AC 计算接入护甲/盾牌：按真实护甲公式计算，无甲防御特殊公式延期 | `PHASE-07` | [PRD](PRD.md#ac-计算接入护甲盾牌-req-024) |
+| `REQ-025` | 种族选择类加成：半精灵任选属性/技能加成接入计算（`BUG-001`） | `PHASE-08` | [PRD](PRD.md#种族选择类加成-req-025) |
+| `REQ-026` | 技能检定支持专精：游荡者/吟游诗人双倍熟练加值（`BUG-003`） | `PHASE-08` | [PRD](PRD.md#技能检定支持专精-req-026) |
+| `REQ-027` | 超魔法选择的文字展示（`BUG-004`） | `PHASE-08` | [PRD](PRD.md#超魔法选择的文字展示-req-027) |
+| `REQ-028` | 武僧/野蛮人无甲防御特殊 AC 公式 | `PHASE-08` | [PRD](PRD.md#武僧野蛮人无甲防御-req-028) |
 
 ## 验收登记
 
@@ -53,6 +70,23 @@
 | `AC-015` | 施法类职业展示法术标记与派生数值，不含法术位管理交互 | 已验收 | `PHASE-02` | `REQ-009` | [Phase 02 验收](development/phase-02-expand-race-class.md#验收场景和验证方法) |
 | `AC-016` | 核对/交付页面版式按官方角色卡分区布局重做 | 已验收 | `PHASE-02` | `REQ-010` | [Phase 02 验收](development/phase-02-expand-race-class.md#验收场景和验证方法) |
 | `AC-017` | 代表性组合的数值类特性计算依据正确，非数值特性以文字展示 | 已验收 | `PHASE-02` | `REQ-011` | [Phase 02 验收](development/phase-02-expand-race-class.md#验收场景和验证方法) |
+| `AC-018` | 代表性施法职业能从 SRD 1 级法术全集中选出法术 | 已验收 | `PHASE-03` | `REQ-012` | [Phase 03 验收](development/phase-03-full-spellcasting.md#验收场景和验证方法) |
+| `AC-019` | 法术选择统一按"选 N 个"机制实现，法术位仅静态展示 | 已验收 | `PHASE-03` | `REQ-013` | [Phase 03 验收](development/phase-03-full-spellcasting.md#验收场景和验证方法) |
+| `AC-020` | 法术选择的居中弹窗交互符合设计，不同池子大小的职业均可正常选择 | 已验收 | `PHASE-03` | `REQ-014` | [Phase 03 验收](development/phase-03-full-spellcasting.md#验收场景和验证方法) |
+| `AC-021` | 角色能创建到 2~5 级，单一职业模型 | 已验收 | `PHASE-04` | `REQ-015` | [Phase 04 验收](development/phase-04-level-range-2-5.md#验收场景和验证方法) |
+| `AC-022` | 生命值/熟练加值随等级正确增长，4 级 ASI 两种分配方式均可用且不超过属性上限 | 已验收 | `PHASE-04` | `REQ-016` | [Phase 04 验收](development/phase-04-level-range-2-5.md#验收场景和验证方法) |
+| `AC-023` | 施法职业的法术位、2/3 环法术选择随等级正确展开 | 已验收 | `PHASE-04` | `REQ-017` | [Phase 04 验收](development/phase-04-level-range-2-5.md#验收场景和验证方法) |
+| `AC-024` | 自动数值型职业特性计算正确，选择型特性登记为已知缺陷 | 已验收 | `PHASE-04` | `REQ-018` | [Phase 04 验收](development/phase-04-level-range-2-5.md#验收场景和验证方法) |
+| `AC-025` | 代表性新背景能完成建卡，技能熟练计算正确 | 已验收 | `PHASE-05` | `REQ-019` | [Phase 05 验收](development/phase-05-expand-backgrounds.md#验收场景和验证方法) |
+| `AC-026` | 核对页面正确展示背景详情（工具熟练/语言数/起始装备/背景特性），覆盖新老背景 | 已验收 | `PHASE-05` | `REQ-020` | [Phase 05 验收](development/phase-05-expand-backgrounds.md#验收场景和验证方法) |
+| `AC-027` | 12 个职业都能选到子职业并完成建卡，覆盖至少一个法术类子职业样例 | 已验收 | `PHASE-06` | `REQ-021` | [Phase 06 验收](development/phase-06-subclasses.md#验收场景和验证方法) |
+| `AC-028` | 自动数值型子职业特性计算正确，选择型特性登记为已知缺陷 | 已验收 | `PHASE-06` | `REQ-022` | [Phase 06 验收](development/phase-06-subclasses.md#验收场景和验证方法) |
+| `AC-029` | 代表性职业能选到符合自己熟练范围的护甲/盾牌并正确计算 AC，覆盖轻/中/重甲和无护甲 | 已验收 | `PHASE-07` | `REQ-023`、`REQ-024` | [Phase 07 验收](development/phase-07-armor-shield.md#验收场景和验证方法) |
+| `AC-030` | 职业不熟练的护甲种类不出现在可选项里，没有护甲熟练的职业只能选无护甲 | 已验收 | `PHASE-07` | `REQ-023` | [Phase 07 验收](development/phase-07-armor-shield.md#验收场景和验证方法) |
+| `AC-031` | 半精灵能选择属性/技能加成，并体现在核对页面计算依据 | 已验收 | `PHASE-08` | `REQ-025` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
+| `AC-032` | 游荡者/吟游诗人专精选择后，对应技能检定计算依据体现双倍熟练加值 | 已验收 | `PHASE-08` | `REQ-026` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
+| `AC-033` | 超魔法选项在职业特性区块正确展示已选内容 | 已验收 | `PHASE-08` | `REQ-027` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
+| `AC-034` | 野蛮人/武僧选择无护甲时 AC 使用对应的特殊公式 | 已验收 | `PHASE-08` | `REQ-028` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
 
 ## 更新时机
 

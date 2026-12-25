@@ -1,9 +1,9 @@
 import type { CharacterClass } from '../types'
 
 // 2014 rules, SRD 5.1 "Sorcerer". Sorcerer chooses its subclass (Sorcerous
-// Origin) at level 1, so the SRD's only Sorcerous Origin (Draconic
-// Bloodline) level-1 features are included here, unlike classes whose
-// subclass is chosen at a later level.
+// Origin) at level 1 (REQ-021); its features now live in
+// ../subclasses/draconic-bloodline.ts instead of being baked into this
+// class's own feature lists.
 export const sorcerer: CharacterClass = {
   license: 'CC-BY-4.0',
   reference: 'SRD 5.1',
@@ -18,11 +18,115 @@ export const sorcerer: CharacterClass = {
     count: 2,
     options: ['Arcana', 'Deception', 'Insight', 'Intimidation', 'Persuasion', 'Religion'],
   },
-  level1Features: [
-    'Spellcasting',
-    'Sorcerous Origin (Draconic Bloodline)',
-    'Dragon Ancestor (from Draconic Bloodline)',
-    'Draconic Resilience (from Draconic Bloodline)',
+  level1Features: ['Spellcasting'],
+  // REQ-018: Font of Magic isn't modeled (sorcery points resource, no
+  // resource tracking). Metamagic (choose metamagic options that modify how
+  // spells are cast) is now modeled via the `metamagic` field below
+  // (REQ-027, closes BUG-004) — the chosen options are shown as plain text,
+  // since none of them change any value this project tracks.
+  higherLevelFeatures: [
+    { level: 2, features: ['Font of Magic'] },
+    { level: 3, features: ['Metamagic'] },
   ],
+  metamagic: {
+    fromLevel: 3,
+    count: 2,
+    options: [
+      'Careful Spell',
+      'Distant Spell',
+      'Empowered Spell',
+      'Extended Spell',
+      'Heightened Spell',
+      'Quickened Spell',
+      'Subtle Spell',
+      'Twinned Spell',
+    ],
+  },
   spellcastingAbility: 'CHA',
+  spellcasterType: 'full',
+  spellSelection: {
+    cantrips: {
+      count: { kind: 'fixed', base: 4, levelFourBonus: 1 },
+      pool: [
+        'acid-splash',
+        'chill-touch',
+        'dancing-lights',
+        'fire-bolt',
+        'light',
+        'mage-hand',
+        'mending',
+        'message',
+        'minor-illusion',
+        'poison-spray',
+        'prestidigitation',
+        'ray-of-frost',
+        'shocking-grasp',
+        'true-strike',
+      ],
+    },
+    spells: {
+      // REQ-017: SRD "Spells Known" table, levels 1~5.
+      count: { kind: 'knownByLevel', byLevel: [2, 3, 4, 5, 6] },
+      pool: [
+        'burning-hands',
+        'charm-person',
+        'color-spray',
+        'comprehend-languages',
+        'detect-magic',
+        'disguise-self',
+        'expeditious-retreat',
+        'false-life',
+        'feather-fall',
+        'fog-cloud',
+        'jump',
+        'mage-armor',
+        'magic-missile',
+        'shield',
+        'silent-image',
+        'sleep',
+        'thunderwave',
+        'alter-self',
+        'blindness-deafness',
+        'blur',
+        'darkness',
+        'darkvision',
+        'detect-thoughts',
+        'enhance-ability',
+        'enlarge-reduce',
+        'gust-of-wind',
+        'hold-person',
+        'invisibility',
+        'knock',
+        'levitate',
+        'mirror-image',
+        'misty-step',
+        'scorching-ray',
+        'see-invisibility',
+        'shatter',
+        'spider-climb',
+        'suggestion',
+        'web',
+        'blink',
+        'clairvoyance',
+        'counterspell',
+        'daylight',
+        'dispel-magic',
+        'fear',
+        'fireball',
+        'fly',
+        'gaseous-form',
+        'haste',
+        'hypnotic-pattern',
+        'lightning-bolt',
+        'major-image',
+        'protection-from-energy',
+        'sleet-storm',
+        'slow',
+        'stinking-cloud',
+        'tongues',
+        'water-breathing',
+        'water-walk',
+      ],
+    },
+  },
 }

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { createDefaultDraft, type CharacterDraft } from '../character-creation/types'
@@ -139,6 +139,31 @@ describe('CharacterReview', () => {
     expect(abilityRow?.textContent).toContain('INT')
   })
 
+  it('shows chosen cantrips and spells in the spellcasting block (REQ-013/REQ-014/REQ-017)', () => {
+    const draft: CharacterDraft = {
+      ...createDefaultDraft(),
+      chosenCantrips: ['mage-hand', 'light'],
+      chosenSpells: ['healing-word', 'sleep'],
+    }
+    render(<Harness initialDraft={draft} />)
+
+    const spellcastingTable = screen.getByRole('table', {
+      name: zhCNCommon.characterReview.spellcastingTitle,
+    })
+    expect(
+      within(spellcastingTable).getByText(zhCNCommon.spellNames['Mage Hand']),
+    ).toBeInTheDocument()
+    expect(within(spellcastingTable).getByText(zhCNCommon.spellNames.Light)).toBeInTheDocument()
+    // Non-cantrip spells show their level alongside the name (REQ-017: the
+    // list can now mix 1st~3rd-level spells, unlike the cantrip-only list).
+    expect(
+      within(spellcastingTable).getByText(`${zhCNCommon.spellNames['Healing Word']}（1 环）`),
+    ).toBeInTheDocument()
+    expect(
+      within(spellcastingTable).getByText(`${zhCNCommon.spellNames.Sleep}（1 环）`),
+    ).toBeInTheDocument()
+  })
+
   it('hides the spellcasting block for a non-caster and for paladin/ranger at level 1 (REQ-009)', () => {
     for (const classId of ['fighter', 'paladin', 'ranger']) {
       const draft: CharacterDraft = { ...createDefaultDraft(), classId }
@@ -167,6 +192,70 @@ describe('CharacterReview', () => {
         zhCNCommon.characterReview.combatStatsTitle,
         zhCNCommon.characterReview.featuresTitle,
       ]),
+    )
+  })
+
+  it('shows background details (tool proficiencies, languages, equipment, feature) for the default background (REQ-020)', () => {
+    render(<Harness initialDraft={createDefaultDraft()} />) // default background is Noble
+
+    const detailsTable = screen.getByRole('table', {
+      name: zhCNCommon.characterReview.backgroundDetailsTitle,
+    })
+    expect(
+      within(detailsTable).getByText(zhCNCommon.traitTexts['one type of gaming set']),
+    ).toBeInTheDocument()
+    expect(
+      within(detailsTable).getByText(
+        zhCNCommon.characterReview.languageCountValue.replace('{{count}}', '1'),
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(detailsTable).getByText(zhCNCommon.traitTexts['a signet ring']),
+    ).toBeInTheDocument()
+    expect(
+      within(detailsTable).getByText(new RegExp(zhCNCommon.traitTexts['Position of Privilege'])),
+    ).toBeInTheDocument()
+  })
+
+  it('shows background details for a new PHASE-05 background (Sage) with no tool proficiencies', () => {
+    const draft: CharacterDraft = { ...createDefaultDraft(), backgroundId: 'sage' }
+    render(<Harness initialDraft={draft} />)
+
+    const detailsTable = screen.getByRole('table', {
+      name: zhCNCommon.characterReview.backgroundDetailsTitle,
+    })
+    expect(within(detailsTable).getByText(zhCNCommon.characterReview.noTraits)).toBeInTheDocument()
+    expect(
+      within(detailsTable).getByText(
+        zhCNCommon.characterReview.languageCountValue.replace('{{count}}', '2'),
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('shows the chosen subclass name in the features table (REQ-022)', () => {
+    const draft: CharacterDraft = {
+      ...createDefaultDraft(),
+      classId: 'cleric',
+      subclassId: 'knowledge-domain',
+    }
+    render(<Harness initialDraft={draft} />)
+
+    const featuresTable = screen.getByRole('table', {
+      name: zhCNCommon.characterReview.featuresTitle,
+    })
+    expect(
+      within(featuresTable).getByText(zhCNCommon.contentNames['Knowledge Domain']),
+    ).toBeInTheDocument()
+  })
+
+  it('shows "无" for the subclass row when none is chosen yet (REQ-022)', () => {
+    render(<Harness initialDraft={createDefaultDraft()} />) // default class is bard, no subclass yet
+
+    const subclassRow = screen
+      .getAllByRole('row')
+      .find((row) => row.textContent?.startsWith(zhCNCommon.characterReview.subclassLabel))
+    expect(subclassRow?.textContent).toBe(
+      zhCNCommon.characterReview.subclassLabel + zhCNCommon.characterReview.noTraits,
     )
   })
 

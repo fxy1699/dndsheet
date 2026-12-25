@@ -27,4 +27,11 @@ export const fighter: CharacterClass = {
     ],
   },
   level1Features: ['Fighting Style', 'Second Wind'],
+  // REQ-018: Action Surge/Extra Attack aren't modeled (no attack-roll or
+  // extra-action tracking), same as every other unmodeled combat-action
+  // feature in this project.
+  higherLevelFeatures: [
+    { level: 2, features: ['Action Surge'] },
+    { level: 5, features: ['Extra Attack'] },
+  ],
 }

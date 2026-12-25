@@ -1,8 +1,8 @@
 # 文档与项目变更记录
 
 状态：维护中
-版本：0.5
-基线日期：2026-12-10
+版本：2.0
+基线日期：2026-12-23
 维护角色：变更记录维护人
 状态确认日期：待定
 
@@ -19,8 +19,150 @@
 
 ## 变更记录
 
+### 2026-12-25（续 10）
+
+- **产品** `PHASE-08`（集中处理选择类加成缺陷与无甲防御）正式验收通过：用户复核 `TASK-052` 的 Agent 自测证据（6 个代表性样例在真实浏览器里走完建卡→核对流程的记录）后确认，`AC-031`~`AC-034` 状态改为"已验收"，`PHASE-08` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-08` 全部验收完成，`BUG-001`/`BUG-003`/`BUG-004` 全部关闭，下一步是规划后续 Phase 方向。详见 [Phase 08](development/phase-08-choice-bonuses-and-unarmored-defense.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
+
+### 2026-12-25（续 9）
+
+- **开发** 完成 `TASK-052`（确定并执行代表性验收样例）：确定 6 个代表性样例（样例 BA~BF，覆盖半精灵选择类加成、游荡者/吟游诗人专精、术士超魔法展示、武僧/野蛮人无甲防御），用 Playwright 逐一走完整填卡→核对流程执行，对应 `AC-031`~`AC-034`。执行过程中发现一处测试方法问题（本地自动保存导致样例间草稿残留，不是产品缺陷），改成每个样例用独立浏览器上下文后全部通过。`AC-031`~`AC-034` 已记录 Agent 自测结果，状态仍为"待验收"，等待用户复核后正式确认。`PHASE-08` 整体状态改为"待验收"。详见 [Phase 08 实际交付](development/phase-08-choice-bonuses-and-unarmored-defense.md#实际交付)。
+
+### 2026-12-25（续 8）
+
+- **开发** 完成 `TASK-051`（武僧/野蛮人无甲防御）：`CharacterClass` 新增 `unarmoredDefenseAbility` 字段（武僧 WIS，野蛮人 CON），`calculateArmorClass` 新增可选参数，只在未选择任何护甲时才叠加这个第二属性的调整值，选了护甲后完全不生效；野蛮人持盾时这个加值继续生效，武僧本来就没有持盾选项所以不需要额外判断。对应 `REQ-028`。详见 [Phase 08 实际交付](development/phase-08-choice-bonuses-and-unarmored-defense.md#实际交付)。
+
+### 2026-12-25（续 7）
+
+- **开发** 完成 `TASK-050`（超魔法选择的文字展示），关闭 `BUG-004`：`CharacterClass` 新增 `metamagic` 字段（术士 3 级起，选 2 项，8 个固定选项），填卡表单新增对应选择交互，`deriveCharacterSheet.ts` 把已选项名称并入 `classFeatures`，纯文字展示不接入计算。顺带把 `CharacterReview.tsx` 内联的 `translateTrait()` 提取成共享模块 `src/i18n/translateTrait.ts`。修复过程中发现并改正一处翻译归档错误（8 条翻译最初被加进了错误的 JSON 区块）。对应 `REQ-027`。详见 [Phase 08 实际交付](development/phase-08-choice-bonuses-and-unarmored-defense.md#实际交付)、[`BUG-004`](development/buglist.md#bug-004)。
+
+### 2026-12-25（续 6）
+
+- **开发** 完成 `TASK-049`（技能检定支持专精），关闭 `BUG-003`：`CharacterClass` 新增 `expertise` 字段（游荡者 1 级起、吟游诗人 3 级起，各选 2 项），`calculateSkillCheck` 新增专精档位（只在已熟练时生效，再叠加一次熟练加值），填卡表单新增"从已熟练技能里选 N 项"的交互（选项范围随当前已熟练技能动态变化）。复查后确认不需要专门设计新引擎，复用既有的"可选修饰量参数"计算模式即可。对应 `REQ-026`。详见 [Phase 08 实际交付](development/phase-08-choice-bonuses-and-unarmored-defense.md#实际交付)、[`BUG-003`](development/buglist.md#bug-003)。
+
+### 2026-12-25（续 5）
+
+- **开发** 完成 `TASK-048`（种族选择类加成数据模型与填卡表单接入），关闭 `BUG-001`：`Ancestry` 类型扩展出通用的 `choiceAbilityBonus`/`skillChoice` 字段，半精灵数据更新，填卡表单新增对应选择交互，`calculateAbilityScore` 和技能熟练计算接入这两项选择，核对页面计算依据自动体现。对应 `REQ-025`。详见 [Phase 08 实际交付](development/phase-08-choice-bonuses-and-unarmored-defense.md#实际交付)、[`BUG-001`](development/buglist.md#bug-001)。
+
+### 2026-12-25（续 4）
+
+- **开发** `PHASE-08`（集中处理选择类加成缺陷与无甲防御）任务拆解完成：登记 `TASK-048`~`TASK-052`（种族选择类加成、技能检定支持专精、超魔法选择的文字展示、武僧/野蛮人无甲防御、代表性验收样例），`docs/traceability.md` 同步补上 `AC-031`~`AC-034` 的证据链接，`docs/development/timeline.md` 更新下一步。详见 [Phase 08 任务拆解](development/phase-08-choice-bonuses-and-unarmored-defense.md#任务拆解)。
+
+### 2026-12-25（续 3）
+
+- **产品** `PHASE-08`（集中处理选择类加成缺陷与无甲防御）PRD 正式评审确认：`REQ-025`（种族选择类加成，`BUG-001`）、`REQ-026`（技能检定支持专精，`BUG-003`）、`REQ-027`（超魔法选择的文字展示，`BUG-004`）、`REQ-028`（武僧/野蛮人无甲防御）。`BUG-002` 不在本轮范围，继续单独延期。讨论后确认本轮复用既有"可选修饰量参数"计算模式，不需要新建 ADR。`docs/PRD.md` 版本升到 8.0，登记 `AC-031`~`AC-034`，建立 [Phase 08](development/phase-08-choice-bonuses-and-unarmored-defense.md) 文档，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。下一步是 `PHASE-08` 任务拆解。
+
+### 2026-12-25（续 2）
+
+- **产品** `PHASE-07`（开放护甲/盾牌装备系统）正式验收通过：用户复核 `TASK-047` 的 Agent 自测证据（4 个代表性样例在真实浏览器里走完建卡→核对流程的记录）后确认，`AC-029`~`AC-030` 状态改为"已验收"，`PHASE-07` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-07` 全部验收完成，下一步是规划后续 Phase 方向。详见 [Phase 07](development/phase-07-armor-shield.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
+
+### 2026-12-25（续）
+
+- **开发** 完成 `TASK-047`（确定并执行代表性验收样例）：确定 4 个代表性样例（样例 AA~AD，覆盖轻/中/重甲、无护甲和盾牌加值），用 Playwright 逐一走完整填卡→核对流程执行，对应 `AC-029`~`AC-030`。整理验收样例时发现 `TASK-046` 的"实际交付"说明此前因工具链一次瞬时文件系统错误而没有真正保存，已在本轮补回，相关记录见 [Phase 07 计划偏差](development/phase-07-armor-shield.md#计划偏差与延期事项)。`AC-029`~`AC-030` 已记录 Agent 自测结果，状态仍为"待验收"，等待用户复核后正式确认。`PHASE-07` 整体状态改为"待验收"。详见 [Phase 07 实际交付](development/phase-07-armor-shield.md#实际交付)。
+
+### 2026-12-25
+
+- **开发** 完成 `TASK-046`（AC 计算接入护甲/盾牌）：`calculateArmorClass` 扩展为可选接受护甲和是否持盾，不选护甲时行为和之前完全一致（向后兼容）；选了护甲后按护甲基础值和 DEX 加值上限三态语义（轻甲不限、中甲正值封顶负值不封顶、重甲完全不受 DEX 影响）计算，加盾牌再 +2。`deriveCharacterSheet.ts` 接入，核对页面沿用现有的计算依据展示机制自动显示护甲/盾牌步骤。对应 `REQ-024`。详见 [Phase 07 实际交付](development/phase-07-armor-shield.md#实际交付)。
+
+### 2026-12-24（续 9）
+
+- **开发** 完成 `TASK-045`（填卡表单接入护甲/盾牌选择）：`CharacterDraft` 新增 `armorId`/`hasShield` 字段，填卡表单新增护甲下拉（按职业熟练过滤）和盾牌勾选框（只在职业熟练盾牌时出现），切换职业时重置已选护甲/盾牌。对应 `REQ-023`。详见 [Phase 07 实际交付](development/phase-07-armor-shield.md#实际交付)。
+
+### 2026-12-24（续 8）
+
+- **开发** 完成 `TASK-044`（护甲/盾牌数据整理）：新增 `Armor` 类型和 `ARMORS`/`ARMOR_BY_ID` 聚合，收录 2014 SRD 5.1 全部 12 件护甲；新增 `SHIELD_AC_BONUS` 常量（盾牌固定 +2，不作为 `Armor` 建模）；新增 `armorCategoriesForClass()`/`armorsForClass()`，从职业的 `armorProficiencies` 自由文本解析出实际能穿的护甲类别和是否能持盾。对应 `REQ-023`。详见 [Phase 07 实际交付](development/phase-07-armor-shield.md#实际交付)。
+
+### 2026-12-24（续 7）
+
+- **开发** `PHASE-07`（开放护甲/盾牌装备系统）任务拆解完成：登记 `TASK-044`~`TASK-047`（护甲/盾牌数据整理、填卡表单接入护甲/盾牌选择、AC 计算接入护甲/盾牌、代表性验收样例），`docs/traceability.md` 同步补上 `AC-029`~`AC-030` 的证据链接，`docs/development/timeline.md` 更新下一步。详见 [Phase 07 任务拆解](development/phase-07-armor-shield.md#任务拆解)。
+
+### 2026-12-24（续 6）
+
+- **产品** `PHASE-07`（开放护甲/盾牌装备系统）PRD 正式评审确认：`REQ-023`（护甲/盾牌数据范围，收录 SRD 全部护甲/盾牌，下拉选项按职业护甲熟练过滤）、`REQ-024`（AC 计算接入护甲/盾牌，按真实护甲公式计算，武僧/野蛮人的无甲防御特殊公式延期），`docs/PRD.md` 版本升到 7.0，登记 `AC-029`~`AC-030`，建立 [Phase 07](development/phase-07-armor-shield.md) 文档，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。下一步是 `PHASE-07` 任务拆解。
+
+### 2026-12-24（续 5）
+
+- **产品** `PHASE-06`（开放子职业选择）正式验收通过：用户复核 `TASK-043` 的 Agent 自测证据（12 个代表性样例在真实浏览器里走完建卡→核对流程的记录，含发现并修复魔法盗贼戏法池缺陷的过程）后确认，`AC-027`~`AC-028` 状态改为"已验收"，`PHASE-06` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-06` 全部验收完成，下一步是规划后续 Phase 方向。详见 [Phase 06](development/phase-06-subclasses.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
+
+### 2026-12-24（续 4）
+
+- **开发** 完成 `TASK-043`（确定并执行代表性验收样例）：确定 12 个代表性样例（样例 O~Z，每个职业一个新增子职业），用 Playwright 逐一走完整填卡→核对流程执行，对应 `AC-027`~`AC-028`。执行过程中发现并修复了魔法盗贼（`arcane-trickster`）戏法池数量不足导致核对按钮永远禁用的阻塞性缺陷：补上官方规则里魔法盗贼额外免费获得的"法手"戏法，使戏法池恢复到足够数量；新增一条回归测试防止同类问题再次出现。`AC-027`~`AC-028` 已记录 Agent 自测结果，状态仍为"待验收"，等待用户复核后正式确认。`PHASE-06` 整体状态改为"待验收"。详见 [Phase 06 实际交付](development/phase-06-subclasses.md#实际交付)。
+
+### 2026-12-24（续 3）
+
+- **开发** 完成 `TASK-042`（核对页面接入子职业特性展示）：子职业特性和子职业额外法术在实现 `TASK-038`/`TASK-040` 时就已自动接入核对页面的现有展示区块；本任务补上此前缺失的展示项——新增 `subclassName` 字段和"子职业"展示行，核对页面现在会明确显示当前选的是哪个子职业，覆盖全部 40 个子职业。详见 [Phase 06 实际交付](development/phase-06-subclasses.md#实际交付)。
+
+### 2026-12-24（续 2）
+
+- **开发** 完成 `TASK-041`（自动数值型子职业特性接入计算）：逐一复核全部 40 个子职业的特性文字，确认只有术士龙裔血脉的"龙鳞坚韧"（生命值上限每级 +1）符合"自动获得、不需要玩家选择"的接入条件。新增 `Subclass.hitPointBonusPerLevel` 字段，`calculateHitPoints()` 新增可选的子职业加值参数（和 `calculateSpeed` 的职业速度加值参数同一模式），`deriveCharacterSheet.ts` 接入。其余 39 个子职业特性继续按既有风格做纯文字展示，不登记新的已知缺陷。详见 [Phase 06 实际交付](development/phase-06-subclasses.md#实际交付)。
+
+### 2026-12-24（续）
+
+- **开发** 完成 `TASK-040`（整理牵涉法术的子职业数据与法术机制扩展）：`SUBCLASSES` 总数从 26 个增加到 40 个。新增牧师知识/光明/自然/风暴/诡术/战争 6 个领域（领域法术自动常备）、邪术师魔仙/远古者 2 个主顾（恩惠法术扩展可选池子，不自动获得）、圣骑士虔诚/远古/复仇全部 3 个誓言（誓言法术自动常备，虔诚誓言的誓言法术是本项目此前从未建模的缺口）、武僧四象之道（纯文字）、战士魔导骑士和盗贼魔法盗贼（让原本不施法的职业获得独立施法位）。`Subclass` 类型新增 `bonusSpells`/`spellPoolExtension`/`spellcasting` 三个字段区分不同的法术机制，新增 `resolveCasterProfile()` 统一解析"当前实际生效的施法来源"，`deriveCharacterSheet.ts`/`CharacterCreationForm.tsx`/`validation.ts` 原先直接读职业自身施法字段的地方都改为通过这个解析函数读取。部分 2014 PHB 原文法术本项目法术数据库尚未收录，对应列表暂时只收录数据库里已有的部分，缺口记录在 [Phase 06 计划偏差](development/phase-06-subclasses.md#计划偏差与延期事项)。详见 [Phase 06 实际交付](development/phase-06-subclasses.md#实际交付)。
+
+### 2026-12-24
+
+- **开发** 完成 `TASK-039`（整理不牵涉法术的子职业数据）：`SUBCLASSES` 总数从 3 个增加到 26 个，补上 8 个职业此前从未真正建模过的 SRD 默认子职业（野蛮人狂战士之路、吟游诗人博学院、德鲁伊大地结界、战士冠军、武僧开掌之道、游侠猎人、盗贼盗贼公会、法师塑能学派），新增 15 个 Fan Content Policy 子职业（野蛮人图腾战士之路、吟游诗人勇气学院、德鲁伊月环、战士战斗大师、武僧暗影之道、游侠兽群守护者、盗贼刺客、术士狂野魔法、法师其余 7 学派）。任务拆解时发现的范围偏差（原计划 16 个，实际 23 个；圣骑士誓言整体移到 `TASK-040`）记录在 [Phase 06 计划偏差](development/phase-06-subclasses.md#计划偏差与延期事项)。详见 [Phase 06 实际交付](development/phase-06-subclasses.md#实际交付)。
+
+### 2026-12-23
+
+- **开发** 完成 `TASK-038`（子职业数据模型与选择交互基础设施）：新增 `Subclass` 类型和 `SUBCLASSES`/`SUBCLASS_BY_ID` 聚合，把原来硬编码进牧师/术士/邪术师三个职业特性文字里的子职业（生命领域、龙裔血脉、邪魔）迁移成独立数据，填卡表单新增子职业下拉选择控件，核对页面的职业特性计算合并选定子职业的特性，对应 `REQ-021`、`REQ-022`。详见 [Phase 06 实际交付](development/phase-06-subclasses.md#实际交付)。
+
+- **开发** `PHASE-06`（开放子职业选择）任务拆解完成：登记 `TASK-038`~`TASK-043`（数据模型与选择交互基础设施、不牵涉法术的 16 个子职业数据、牵涉法术的 10 个子职业数据与法术机制扩展、自动数值型特性接入计算、核对页面展示、代表性验收样例），`docs/traceability.md` 同步补上 `AC-027`~`AC-028` 的证据链接，`docs/development/timeline.md` 更新下一步。详见 [Phase 06 任务拆解](development/phase-06-subclasses.md#任务拆解)。
+
+- **产品** `PHASE-06`（开放子职业选择）PRD 正式评审确认：`REQ-021`（子职业选择范围，12 个职业全部开放 2014 PHB 全部子职业，走 Fan Content Policy 授权，只收录 5 级以内特性）、`REQ-022`（子职业特性计算范围，沿用 `REQ-018` 分级原则，法术类子职业全部纳入），`docs/PRD.md` 版本升到 6.0，登记 `AC-027`~`AC-028`，建立 [Phase 06](development/phase-06-subclasses.md) 文档，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。下一步是 `PHASE-06` 任务拆解。
+
+- **产品** `PHASE-05`（扩大背景范围）正式验收通过：用户复核 `TASK-037` 的 Agent 自测证据（4 个代表性样例在真实浏览器里走完建卡→核对流程的记录）后确认，`AC-025`~`AC-026` 状态改为"已验收"，`PHASE-05` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-05` 全部验收完成，下一步是规划后续 Phase 方向。详见 [Phase 05](development/phase-05-expand-backgrounds.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
+
+- **开发** 完成 `TASK-037`（确定并执行代表性验收样例）：确定 4 个代表性样例（矮人战士罪犯、龙裔德鲁伊贤者、半身人邪术师士兵、人类吟游诗人贵族），覆盖新背景的技能熟练计算和背景详情展示，确认老背景的展示缺口已修复，对应 `AC-025`~`AC-026`。详见 [Phase 05 实际交付](development/phase-05-expand-backgrounds.md#实际交付)。
+
+- **开发** 完成 `TASK-036`（核对页面接入背景详情展示）：新增"背景详情"区块，展示工具熟练、语言数、起始装备、背景特性，覆盖全部 13 个背景（含已有的 Acolyte、Noble），对应 `REQ-020`。修复了从 `PHASE-01` 起就存在的展示缺口。详见 [Phase 05 实际交付](development/phase-05-expand-backgrounds.md#实际交付)。
+
+- **开发** 完成 `TASK-035`（整理 11 个新背景数据）：新增 Charlatan、Criminal、Entertainer、Folk Hero、Guild Artisan、Hermit、Outlander、Sage、Sailor、Soldier、Urchin 共 11 个背景，走 Fan Content Policy 授权，对应 `REQ-019`。背景总数从 2 个变成 13 个。详见 [Phase 05 实际交付](development/phase-05-expand-backgrounds.md#实际交付)。
+
+### 2026-12-22
+
+- **产品** 建立 `PHASE-05` 文档（[Phase 05](development/phase-05-expand-backgrounds.md)），拆解 `TASK-035`~`TASK-037`：整理 11 个新背景数据、核对页面接入背景详情展示、确定并执行代表性验收样例。`docs/development/timeline.md`、`roadmap.md` 同步链接到新文档。
+- **产品** 正式评审确认 `PHASE-05` PRD：分配 `REQ-019`（背景范围扩大，新增 11 个 2014 PHB 标准背景，走 Fan Content Policy 授权）、`REQ-020`（背景详情展示：工具熟练/语言数/起始装备/背景特性接入核对页面，覆盖新老背景），登记到[需求与验收追踪表](traceability.md)（新增 `AC-025`~`AC-026`，状态"待验收"）。讨论中发现 2014 SRD 5.1 只收录 Acolyte 一个背景（`ADR-0001`），新背景和已有 Noble 一样走 Fan Content Policy；同时发现背景的工具熟练/语言数/起始装备/背景特性从 `PHASE-01` 起从未在核对页面展示过，本轮一并修复。PRD 状态保持"已确认"（版本 5.0）。详见 [PRD](PRD.md#phase-05-已确认的评审结论)。
+
+- **产品** `PHASE-04`（等级范围开放，2~5 级）正式验收通过：用户复核 `TASK-033`/`TASK-034` 的 Agent 自测证据（4 个代表性样例在真实浏览器里走完建卡→核对流程的记录）后确认，`AC-021`~`AC-024` 状态改为"已验收"，`PHASE-04` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-04` 全部验收完成，下一步是规划后续 Phase 方向。详见 [Phase 04](development/phase-04-level-range-2-5.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
+
+- **开发** 确认 `TASK-034`（执行验收场景并记录证据）已随 `TASK-033` 一并交付：确定代表性验收样例后紧接着就用这些样例跑完了 `AC-021`~`AC-024` 的验收步骤，两者是同一次 Playwright 会话的产出，无法拆成两次独立提交。`AC-021`~`AC-024` 的实际结果、证据、日期已写入 Phase 文档，状态暂标"待验收"，等待用户/维护角色复核。`PHASE-04` 任务拆解表同步标记 `TASK-034` 为"已完成"。详见 [Phase 04 实际交付](development/phase-04-level-range-2-5.md#实际交付)。
+
+- **开发** 完成 `TASK-033`（梳理 2~5 级职业特性的计算范围并确定验收样例）：逐一核对 12 个职业在 2~5 级解锁的核心特性，自动数值型（野蛮人快速移动、武僧无甲移动/气点数、游荡者偷袭骰、吟游诗人全才）接入对应派生数值计算；选择型且影响已显示数值的（游荡者/吟游诗人的专精、术士的超魔法）登记为已知缺陷 `BUG-003`/`BUG-004`，延期处理；确定 4 个代表性验收样例（侏儒法师、半兽人圣骑士、提夫林游荡者、矮人武僧），对应 `REQ-018`。详见 [Phase 04 实际交付](development/phase-04-level-range-2-5.md#实际交付)。
+- **开发** 登记 [`BUG-003`](development/buglist.md#bug-003)（`Deferred`，P1）和 [`BUG-004`](development/buglist.md#bug-004)（`Deferred`，P2）：分别是游荡者/吟游诗人的"专精"（会改变已显示的技能检定数值）和术士的"超魔法"（不影响任何已显示数值，优先级更低）未接入计算/未实现选择交互。`PHASE-04` 文档同步补充链接。
+
+- **开发** 确认 `TASK-032`（填卡表单接入等级相关的法术选择）已随 `TASK-031` 一并交付：法术池数据模型改成按最高可选环阶过滤后，表单必须同时改成按这个过滤结果渲染，两者是同一处代码改动，无法拆成两次独立提交。`TASK-032` 要求的人工测试已在 `TASK-031` 交付时用 Playwright 核对过，单元测试对应 `CharacterCreationForm.test.tsx` 的 5 个用例。`PHASE-04` 任务拆解表同步标记 `TASK-032` 为"已完成"。详见 [Phase 04 实际交付](development/phase-04-level-range-2-5.md#实际交付)。
+- **开发** 登记 [`BUG-002`](development/buglist.md#bug-002)（`Deferred`，P2）：法术数据按"职业持有候选 id 列表"组织，每个法术 id 要在所有能选它的职业文件里各列一次，新增法术或新增职业候选时要改多处；`TASK-031` 给圣骑士补充 2 条法术时实际碰到这个重复维护成本。讨论后决定延期，不影响任何玩家可见功能，适合后续集中安排时间单独重构（法术数据改成自带候选职业标注，职业文件的法术池通过筛选得到）。`PHASE-04` 文档同步补充链接。
+
+### 2026-12-21
+
+- **开发** 完成 `TASK-031`（扩展法术池数据模型支持多环阶、随等级变化的数量与游侠/圣骑士）：`SpellPoolRule.count` 改用新的 `SpellCountRule` 联合类型（固定值/已知表格/等级+调整值/半等级+调整值 四种形状，覆盖 8 个施法职业在 1~5 级的所有数量算法）；法术池从"按环阶分别设置独立字段"改成"1~3 环合并成一个池子，按角色当前最高可选环阶过滤显示"，更贴近 SRD 规则本身（已知/已准备数量是跨环阶合计，不是按环阶拆分）；游侠、圣骑士新增为施法职业（半血统，2 级起）。`CharacterDraft.chosenLevel1Spells` 改名为 `chosenSpells`。对应 `REQ-017`。详见 [Phase 04 实际交付](development/phase-04-level-range-2-5.md#实际交付)和[计划偏差](development/phase-04-level-range-2-5.md#计划偏差与延期事项)。
+- **开发** 完成 `TASK-030`（整理 2 环、3 环法术数据）：新增 52 条 2 环法术、42 条 3 环法术（`src/rules/spells/level2.ts`/`level3.ts`），对照官方 SRD 5.1 原文核实；游侠、圣骑士各自新增 1 条专属 1 环法术（猎人印记、神恩术），1 环法术总数从 47 条变成 49 条；`Spell.level` 类型扩展支持 2/3 环，对应 `REQ-017`。研究过程中额外核实了法术位格数、已知/准备数公式、戏法数量随等级增长的规律，记录供 `TASK-031` 使用，其中发现邪术师的魔契魔法法术位结构和其他职业不同（整体升级到最高环阶，不叠加），现有数据模型需要为此扩展。详见 [Phase 04 实际交付](development/phase-04-level-range-2-5.md#实际交付)。
+- **开发** 完成 `TASK-029`（实现 4 级属性加值提升 ASI 交互）：`CharacterDraft` 新增 `abilityScoreImprovement` 字段（2 个槽位，支持"同一属性 +2"或"两项属性各 +1"），填卡表单在等级 ≥ 4 时渲染 ASI 选择区，选项按属性最终值不超过 20 的规则禁用，`validateDraft` 新增 `missingASICount` 校验，对应 `REQ-016`。详见 [Phase 04 实际交付](development/phase-04-level-range-2-5.md#实际交付)。
+- **开发** 完成 `TASK-028`（生命值与熟练加值随等级计算）：`calculateHitPoints` 新增 `level` 参数，2~5 级按 SRD 固定值选项（生命骰平均数向上取整）逐级增长；`deriveCharacterSheet` 删掉写死的 1 级常量，改用角色实际等级驱动熟练加值和生命值计算，对应 `REQ-016`。详见 [Phase 04 实际交付](development/phase-04-level-range-2-5.md#实际交付)。
+- **开发** 完成 `TASK-027`（开放等级选择，扩展角色草稿数据结构）：`CharacterDraft` 新增 `level` 字段（默认 1 级，向后兼容旧存档），填卡表单的等级从固定展示"1"改成 1~5 的下拉选择，对应 `REQ-015`。本任务只开放选等级和存草稿，生命值/熟练加值/ASI/法术随等级变化留给后续任务。详见 [Phase 04 实际交付](development/phase-04-level-range-2-5.md#实际交付)。
+- **产品** 建立 `PHASE-04` 文档（[Phase 04](development/phase-04-level-range-2-5.md)），拆解 `TASK-027`~`TASK-034`：开放等级选择、生命值与熟练加值随等级计算、4 级 ASI 交互、整理 2/3 环法术数据、扩展法术池数据模型（含游侠/圣骑士新增为施法职业）、填卡表单接入等级相关法术选择、梳理职业特性计算范围并确定验收样例、执行验收。`docs/development/timeline.md`、`roadmap.md` 同步链接到新文档。
+- **产品** 正式评审确认 `PHASE-04` PRD：分配 `REQ-015`（等级范围开放，取代 `REQ-002` 的等级限制）、`REQ-016`（等级相关数值计算范围：生命值/熟练加值/ASI）、`REQ-017`（法术环阶与法术位扩展，含游侠/圣骑士从 2 级起纳入施法职业）、`REQ-018`（职业特性计算范围：自动数值型接入计算，选择型延期登记缺陷），登记到[需求与验收追踪表](traceability.md)（新增 `AC-021`~`AC-024`，状态"待验收"）。范围限定 2~5 级、单一职业模型，不做多重职业和专长替代 ASI。PRD 状态保持"已确认"（版本 4.0）。详见 [PRD](PRD.md#phase-04-已确认的评审结论)。
+- **产品** `PHASE-03`（完整法术机制）正式验收通过：用户复核 `TASK-026` 的 Agent 自测证据（三个样例职业在真实浏览器里走完建卡→核对流程的截图）后确认，`AC-018`~`AC-020` 状态改为"已验收"，`PHASE-03` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-03` 全部验收完成，下一步是规划后续 Phase 方向。详见 [Phase 03](development/phase-03-full-spellcasting.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
+
+### 2026-12-18
+
+- **开发** 执行 `TASK-026`（`AC-018`~`AC-020` 验收）：用样例 D/E/F（法师/吟游诗人/牧师）在真实浏览器（Playwright 驱动的无头浏览器）里各自走完建卡→核对完整流程，三项验收的功能均符合预期。过程中发现并当场修复一处真实 CSS 缺陷：法术筛选弹窗里当前选中的筛选按钮文字不可见（`.filterRow button` 选择器优先级覆盖了 `.filterActive`，背景和边框被重置成透明/默认色，只剩白色文字叠在浅色背景上）。三项验收结果已记录到 Phase 文档，状态暂标"待验收"，等待用户/维护角色复核后正式确认。详见 [Phase 03 验收场景和验证方法](development/phase-03-full-spellcasting.md#验收场景和验证方法)。
+- **产品** 修订 `REQ-014`：`TASK-023` 的法术选择浮层人工核对后，从参考 Daggerheart 社区车卡器做的贴底部抽屉改成居中弹窗（筛选按钮 + 勾选列表的交互机制不变，只改外层容器定位和动画）。PRD 对应小节文字同步更新（版本 3.0 → 3.1），不新增 `REQ-NNN` 编号。详见 [PRD](PRD.md#phase-03-已确认的评审结论) 和 [Phase 03 计划偏差](development/phase-03-full-spellcasting.md#计划偏差与延期事项)。
+- **开发** 完成 `TASK-025`（确定并实现代表性验收样例）：确定 3 个覆盖 `REQ-013` 三种法术池子机制的样例（精灵法师/法术书型、龙裔吟游诗人/已知型、矮人牧师/全清单型），与 `PHASE-02` 用过的组合不重复，新增对应单元测试逐项核对计算结果，并把样例写入 `AC-018`/`AC-019`/`AC-020` 的验收场景定义。详见 [Phase 03 验收场景和验证方法](development/phase-03-full-spellcasting.md#验收场景和验证方法)。
+- **开发** 完成 `TASK-024`（核对页面展示已选法术）：`deriveCharacterSheet` 的 `spellcasting` 字段新增 `cantrips`/`level1Spells`，把已选法术 id 解析成完整记录，并入核对页面已有的"施法"区块纯文字展示，对应 `REQ-013`/`REQ-014` 的讨论结论（具体位置不强制，留到后续 UI 重新设计时再调整）。详见 [Phase 03 实际交付](development/phase-03-full-spellcasting.md#实际交付)。
+- **开发** 完成 `TASK-023`（实现法术选择的抽屉浮层交互）的代码部分：新增 `SpellDrawer` 组件（筛选按钮 + 勾选列表），`CharacterCreationForm.tsx` 为施法类职业渲染戏法/1 环法术两个抽屉，`CharacterDraft` 新增 `chosenCantrips`/`chosenLevel1Spells`，`validateDraft` 扩展法术数量校验，对应 `REQ-014`。新增 71 条法术名称和 8 个法术学派的中文翻译。状态标记"待验收"：本环境没有无头浏览器工具，浮层的真实视觉效果留给 `TASK-026` 执行 `AC-020` 验收时在浏览器里实际检查。详见 [Phase 03 已知缺陷](development/phase-03-full-spellcasting.md#已知缺陷与后续工作)。
+- **开发** 完成 `TASK-022`（扩展职业数据支持法术池与选择数量）：`CharacterClass` 新增 `spellSelection` 字段（`SpellPoolRule`：池子 + 数量，数量支持固定值或按施法属性调整值缩放），把 SRD 法术书/已知/全清单三种机制统一成"选 N 个"，对应 `REQ-013`。新增 `resolveSpellCount` 帮助函数处理缩放计算。6 个 1 级施法职业的法术池对照官方 SRD 每职业法术数量核对。详见 [Phase 03 实际交付](development/phase-03-full-spellcasting.md#实际交付)。
+- **开发** 完成 `TASK-021`（整理 1 环法术数据）：新增 47 条去重后的 1 环法术数据（`src/rules/spells/level1.ts`），对照官方 SRD 5.1 PDF 原文核实字段，对应 `REQ-012`。详见 [Phase 03 实际交付](development/phase-03-full-spellcasting.md#实际交付)。
+- **开发** 完成 `TASK-020`（设计法术数据类型并整理戏法数据）：新增 `Spell` 类型（`src/rules/types.ts`），整理 24 条戏法数据（`src/rules/spells/cantrips.ts`），对照官方 SRD 5.1 PDF 原文核实字段，对应 `REQ-012`。法术数据改按"戏法/1 环"分文件存数组，不沿用种族/职业/背景"一个内容一个文件"的组织方式（法术数量大、字段结构统一，更接近 `skills.ts` 的组织方式）。`PHASE-03` 状态改为"进行中"。详见 [Phase 03 实际交付](development/phase-03-full-spellcasting.md#实际交付)。
+- **产品** 建立 `PHASE-03` 文档（[Phase 03](development/phase-03-full-spellcasting.md)），拆解 `TASK-020`~`TASK-026`：设计法术数据类型并整理戏法数据、整理 1 环法术数据、扩展职业数据支持法术池与选择数量、实现法术选择的抽屉浮层交互、核对页面展示已选法术、确定代表性验收样例、执行 `AC-018`~`AC-020` 验收。`docs/development/timeline.md`、`roadmap.md` 同步链接到新文档。
+- **产品** 正式评审确认 `PHASE-03` PRD：分配 `REQ-012`（法术清单范围）、`REQ-013`（施法机制与法术位范围）、`REQ-014`（法术选择填卡交互），登记到[需求与验收追踪表](traceability.md)（新增 `AC-018`~`AC-020`，状态"待验收"）。法术清单对照官方 SRD 5.1 原文核实为 71 条（24 戏法 + 47 条 1 环法术）；施法机制统一简化成"从法术池子选 N 个"；法术选择用抽屉浮层交互（参考 Daggerheart 社区车卡器 `RidRisR/DaggerHeart-CharacterSheet` 的"领域卡抽屉"设计）；验收样例选定法师、吟游诗人、牧师。PRD 状态改为"已确认"（版本 3.0）。详见 [PRD](PRD.md#phase-03-已确认的评审结论)。
+- **产品** 建立 `PHASE-03` 的 PRD 草稿：在 `PHASE-02` 已有的"会施法"标记基础上，开放完整的法术选择，范围限定 1 级（戏法 + 1 环法术，覆盖全部 6 个 1 级施法职业）。讨论结论：收录 SRD 1 级法术全集（不做精简清单）；施法方式参考 Foundry VTT `dnd5e` 系统的建模思路，统一简化成"从法术池子选 N 个"，复用 `SkillChoice` 模式，不照搬法术书/已知/全清单三套机制；法术位只做静态展示，不做动态消耗/重置追踪；验收样例挑 3 个代表覆盖三种法术池子来源。`docs/development/roadmap.md` 登记 `PHASE-03`（状态"待做"）。详见 [PRD](PRD.md#phase-03-已确认的评审结论) 和 [Roadmap](development/roadmap.md)。
+- **开发** 登记 [`BUG-001`](development/buglist.md#bug-001)（`Deferred`，P1）：半精灵（Half-Elf）"任选两项不同属性各 +1"和"任选两项技能熟练"这两项选择类加成未计入自动计算，`TASK-012` 期间已发现，讨论后决定延期到后续 Phase 集中扩展规则数据模型时一并处理，当前通过房规手动覆盖功能（`REQ-007`）兜底。`PHASE-02` 文档同步补充链接（版本 1.1）。详见 [`docs/development/buglist.md`](development/buglist.md)。
+
 ### 2026-12-17
 
+- **技术** 修复 `develop`→`main` 发布合并的历史冲突问题：`v0.1.0` 发布时用 squash merge 把 `develop` 的历史压成了 `main` 上的一个提交，导致两条分支的祖先关系断开；`v0.2.0` 发布时再次合并 `develop` 触发了 18+ 个文件的虚假 add/add 冲突。处理方式：关闭 `main` 分支的"线性历史"限制、开启仓库级"允许 merge commit"，发布 PR 改用普通 merge commit 保留祖先关系（`develop` 自身的分支保护规则未改动）；用一次性的 `release/v0.2.0` 分支解决冲突，验证合并后的文件树和 `develop` 实际内容逐字节一致。第一次合并（PR #35）实际落地的还是单亲提交——仓库设置开放了 merge commit 选项后，网页合并按钮默认选中的仍是 squash，没有达到保留祖先关系的目的；发现后又提交了一个内容无变化、只接血缘关系的 merge commit（PR #36，合并时在命令行显式指定 `--merge` 而不是用网页按钮），确认 `develop` 当前提交已经成为 `main` 的祖先。更新 [`docs/development/git-workflow.md`](development/git-workflow.md) 的合并策略：feature/fix/docs 分支合并进 `develop` 继续用 squash merge，`develop` 合并进 `main` 的发布 PR 改用普通 merge commit，且要在命令行里明确选择合并方式，不依赖网页按钮的默认选项。此后的发布不再需要这个一次性分支。
 - **产品** `PHASE-02`（扩大种族/职业范围）正式验收通过：`TASK-012`~`TASK-019` 全部完成，`AC-014`~`AC-017` 全部已验收。`PHASE-02` 文档状态改为"已验收"（版本 1.0），`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。下一步：规划后续 Phase 方向（完整法术机制、等级范围等待评审问题）。详见 [Phase 02](development/phase-02-expand-race-class.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
 - **产品** 完成 `TASK-019`（执行验收场景并记录证据）：用 3 个代表性样例（龙裔+术士+贵族、精灵+游侠+信徒、半身人+法师+贵族）在浏览器里实际走完建卡→核对→打印流程，`AC-014`~`AC-017` 全部"已验收"。`PHASE-02` 的 `TASK-012`~`TASK-019` 全部完成，Phase 状态改为"待验收"，等待维护角色确认是否正式标记为"已验收"。详见 [Phase 02 验收场景和验证方法](development/phase-02-expand-race-class.md#验收场景和验证方法)。
 - **开发** 人工核对 `TASK-017` 版式后发现并修复两处真实缺陷：（1）打印预览/导出 PDF 时技能检定表格整段跳到第 2 页、其余栏在第 1 页留出大片空白——CSS Grid 在打印分页时的已知缺陷，修复为打印时把分区容器降级成普通块级流式布局，屏幕核对仍保留网格分区；（2）核对页面（屏幕）"属性值"栏和"豁免检定"栏文字互相穿插——表格默认按内容自然宽度分配列宽，数值输入框+计算依据文字超出了窄列的网格轨道宽度导致横向溢出，修复为给表格加 `table-layout: fixed` 并给输入框限定固定宽度。两轮都是先经人工核对发现问题、确认修复后才算完成，延续 `PHASE-01` `TASK-009`"没有人工验证就不能认为'修好了'"的教训。`TASK-017` 状态改为"已完成"。详见 [Phase 02 实际交付](development/phase-02-expand-race-class.md#实际交付)。

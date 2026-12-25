@@ -1,21 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import zhCNCommon from '../../i18n/locales/zh-CN/common.json'
+import { translateTrait } from '../../i18n/translateTrait'
 import { SKILL_ABILITY } from '../../rules/skills'
 import type { CharacterDraft } from '../character-creation/types'
 import { CalculatedValueDisplay } from './CalculatedValueDisplay'
 import styles from './CharacterReview.module.css'
 import { deriveCharacterSheet } from './deriveCharacterSheet'
-
-// Trait/feature text is freeform English sentences (from SRD 5.1 rule data),
-// not a fixed enum like contentNames/skillNames, and some of it contains
-// literal "." characters (e.g. "Darkvision (60 ft.)") that would break
-// i18next's dot-based nested-key lookup if looked up via t(`traitTexts.${text}`).
-// The resource JSON is read directly instead, matching the app's current
-// zh-CN-only scope (see src/i18n/index.ts).
-const TRAIT_TEXTS: Record<string, string> = zhCNCommon.traitTexts
-function translateTrait(text: string): string {
-  return TRAIT_TEXTS[text] ?? text
-}
 
 interface CharacterReviewProps {
   draft: CharacterDraft
@@ -230,6 +219,31 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
                     />
                   </td>
                 </tr>
+                {/* REQ-014: chosen spells are plain text, like the features
+                    list below — not part of the calculation basis above. */}
+                <tr>
+                  <th>{t('characterReview.cantripsKnownLabel')}</th>
+                  <td>
+                    <ul>
+                      {sheet.spellcasting.cantrips.map((spell) => (
+                        <li key={spell.id}>{t(`spellNames.${spell.name}`)}</li>
+                      ))}
+                    </ul>
+                  </td>
+                </tr>
+                <tr>
+                  <th>{t('characterReview.spellsKnownLabel')}</th>
+                  <td>
+                    <ul>
+                      {sheet.spellcasting.spells.map((spell) => (
+                        <li key={spell.id}>
+                          {t(`spellNames.${spell.name}`) +
+                            t('characterReview.spellLevelSuffix', { level: spell.level })}
+                        </li>
+                      ))}
+                    </ul>
+                  </td>
+                </tr>
               </tbody>
             </table>
           ) : null}
@@ -256,6 +270,14 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
                 </td>
               </tr>
               <tr>
+                <th>{t('characterReview.subclassLabel')}</th>
+                <td>
+                  {sheet.subclassName
+                    ? t(`contentNames.${sheet.subclassName}`)
+                    : t('characterReview.noTraits')}
+                </td>
+              </tr>
+              <tr>
                 <th>{t('characterReview.classFeaturesLabel')}</th>
                 <td>
                   <ul>
@@ -263,6 +285,57 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
                       <li key={feature}>{translateTrait(feature)}</li>
                     ))}
                   </ul>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          {/* REQ-020: background flavor fields, plain text like the
+              ancestry/class features above — never shown before PHASE-05
+              even for the existing Acolyte/Noble backgrounds. */}
+          <table className={styles.table}>
+            <caption>{t('characterReview.backgroundDetailsTitle')}</caption>
+            <tbody>
+              <tr>
+                <th>{t('characterReview.toolProficienciesLabel')}</th>
+                <td>
+                  <ul>
+                    {sheet.backgroundDetails.toolProficiencies.length === 0 ? (
+                      <li>{t('characterReview.noTraits')}</li>
+                    ) : (
+                      sheet.backgroundDetails.toolProficiencies.map((tool) => (
+                        <li key={tool}>{translateTrait(tool)}</li>
+                      ))
+                    )}
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <th>{t('characterReview.languageCountLabel')}</th>
+                <td>
+                  {sheet.backgroundDetails.languageCount === 0
+                    ? t('characterReview.noLanguages')
+                    : t('characterReview.languageCountValue', {
+                        count: sheet.backgroundDetails.languageCount,
+                      })}
+                </td>
+              </tr>
+              <tr>
+                <th>{t('characterReview.equipmentLabel')}</th>
+                <td>
+                  <ul>
+                    {sheet.backgroundDetails.equipment.map((item) => (
+                      <li key={item}>{translateTrait(item)}</li>
+                    ))}
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <th>{t('characterReview.backgroundFeatureLabel')}</th>
+                <td>
+                  {translateTrait(sheet.backgroundDetails.feature.name) +
+                    '：' +
+                    translateTrait(sheet.backgroundDetails.feature.description)}
                 </td>
               </tr>
             </tbody>
