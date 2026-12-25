@@ -25,6 +25,22 @@ export interface Ancestry extends RuleSource {
   size: 'Small' | 'Medium'
   traits: string[]
   languages: string[]
+  /**
+   * A choice-type ability bonus (REQ-025, closes `BUG-001`): the player
+   * picks `count` distinct abilities (other than any in `excludeKeys`, e.g.
+   * Half-Elf's guaranteed +2 CHA) to each receive `amount`. This is a
+   * generic field, not hardcoded to Half-Elf — any future ancestry with the
+   * same shape of choice can reuse it instead of growing a new case.
+   */
+  choiceAbilityBonus?: { count: number; amount: number; excludeKeys?: AbilityKey[] }
+  /**
+   * A choice-type skill proficiency (REQ-025, closes `BUG-001`): the player
+   * picks `count` skills from `options`. Reuses the same `SkillChoice`
+   * shape as a class's skill choice, but `options` is typically every
+   * skill (e.g. Half-Elf's Skill Versatility) rather than a narrow
+   * class-specific list.
+   */
+  skillChoice?: SkillChoice
 }
 
 export interface SkillChoice {

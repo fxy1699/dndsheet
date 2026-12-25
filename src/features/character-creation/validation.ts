@@ -17,6 +17,10 @@ export interface DraftValidation {
   missingAbilityScores: (typeof ABILITY_KEYS)[number][]
   /** The chosen class requires choosing exactly `skillChoices.count` skills (REQ-008 generalizes REQ-003). */
   missingSkillCount: number
+  /** REQ-025 (closes BUG-001): how many of the ancestry's choice-type ability bonus slots still need an ability picked; 0 for ancestries without `choiceAbilityBonus`. */
+  missingAncestryAbilityBonusCount: number
+  /** REQ-025 (closes BUG-001): how many more skills the ancestry's own skill choice still needs; 0 for ancestries without `skillChoice`. */
+  missingAncestrySkillCount: number
   /** REQ-021: true when the class has a subclass option available at the current level but none is chosen yet. */
   missingSubclass: boolean
   /** The chosen class's `spellSelection` counts (REQ-013/REQ-017); 0 for non-spellcasting classes or when no spell level is available yet (half-casters below level 2). */
@@ -32,6 +36,20 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
   )
   const chosenClass = CLASS_BY_ID[draft.classId] ?? bard
   const missingSkillCount = Math.max(0, chosenClass.skillChoices.count - draft.chosenSkills.length)
+
+  // REQ-025 (closes BUG-001): the ancestry's own choice-type bonuses, when
+  // present, are required the same way a class's skill choice is.
+  const chosenAncestry = ANCESTRY_BY_ID[draft.ancestryId] ?? human
+  const missingAncestryAbilityBonusCount = chosenAncestry.choiceAbilityBonus
+    ? Math.max(
+        0,
+        chosenAncestry.choiceAbilityBonus.count -
+          draft.chosenAbilityBonuses.filter((picked) => picked !== null).length,
+      )
+    : 0
+  const missingAncestrySkillCount = chosenAncestry.skillChoice
+    ? Math.max(0, chosenAncestry.skillChoice.count - draft.chosenAncestrySkills.length)
+    : 0
 
   const availableSubclasses = subclassesForClass(draft.classId).filter(
     (subclass) => draft.level >= subclass.chosenAtLevel,
@@ -54,6 +72,7 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
       draft.baseAbilityScores[ability],
       ancestry,
       asiBonusFor(draft.abilityScoreImprovement, ability),
+      draft.chosenAbilityBonuses,
     ).total
     const modifier = abilityModifier(finalScore)
     if (casterProfile.cantrips) {
@@ -74,12 +93,16 @@ export function validateDraft(draft: CharacterDraft): DraftValidation {
     isValid:
       missingAbilityScores.length === 0 &&
       missingSkillCount === 0 &&
+      missingAncestryAbilityBonusCount === 0 &&
+      missingAncestrySkillCount === 0 &&
       !missingSubclass &&
       missingCantripCount === 0 &&
       missingSpellCount === 0 &&
       missingASICount === 0,
     missingAbilityScores,
     missingSkillCount,
+    missingAncestryAbilityBonusCount,
+    missingAncestrySkillCount,
     missingSubclass,
     missingCantripCount,
     missingSpellCount,

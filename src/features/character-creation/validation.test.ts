@@ -58,6 +58,46 @@ describe('validateDraft spell selection (REQ-013)', () => {
   })
 })
 
+describe('validateDraft ancestry choice-type bonuses (REQ-025, closes BUG-001)', () => {
+  it('does not require anything for an ancestry without choiceAbilityBonus/skillChoice (human)', () => {
+    const validation = validateDraft(createDefaultDraft())
+    expect(validation.missingAncestryAbilityBonusCount).toBe(0)
+    expect(validation.missingAncestrySkillCount).toBe(0)
+  })
+
+  it('requires 2 ability picks and 2 skill picks for half-elf', () => {
+    const draft = { ...createDefaultDraft(), ancestryId: 'half-elf' }
+    const validation = validateDraft(draft)
+    expect(validation.missingAncestryAbilityBonusCount).toBe(2)
+    expect(validation.missingAncestrySkillCount).toBe(2)
+    expect(validation.isValid).toBe(false)
+  })
+
+  it('is satisfied once both ability picks and both skill picks are made', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      ancestryId: 'half-elf',
+      chosenAbilityBonuses: ['STR', 'DEX'] as (AbilityKey | null)[],
+      chosenAncestrySkills: ['Athletics', 'Survival'],
+      chosenSkills: ['Performance', 'Insight', 'Arcana'],
+      chosenCantrips: ['dancing-lights', 'light'],
+      chosenSpells: ['animal-friendship', 'bane', 'charm-person', 'comprehend-languages'],
+    }
+    const validation = validateDraft(draft)
+    expect(validation.missingAncestryAbilityBonusCount).toBe(0)
+    expect(validation.missingAncestrySkillCount).toBe(0)
+  })
+
+  it('counts a null (unfilled) slot as still missing', () => {
+    const draft = {
+      ...createDefaultDraft(),
+      ancestryId: 'half-elf',
+      chosenAbilityBonuses: ['STR', null] as (AbilityKey | null)[],
+    }
+    expect(validateDraft(draft).missingAncestryAbilityBonusCount).toBe(1)
+  })
+})
+
 describe('validateDraft subclass selection (REQ-021)', () => {
   it('does not require a subclass for a class that has none yet (bard)', () => {
     expect(validateDraft(createDefaultDraft()).missingSubclass).toBe(false)

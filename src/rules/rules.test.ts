@@ -111,8 +111,11 @@ describe('PHASE-02 ancestry data (REQ-008)', () => {
     expect(gnome.size).toBe('Small')
   })
 
-  it('half-elf gets a guaranteed +2 CHA (choice-based +1s are not modeled numerically)', () => {
+  it('half-elf gets a guaranteed +2 CHA, plus a choice-type +1/+1 (excluding CHA) and a 2-skill choice (REQ-025, closes BUG-001)', () => {
     expect(halfElf.abilityScoreIncrease).toEqual({ CHA: 2 })
+    expect(halfElf.choiceAbilityBonus).toEqual({ count: 2, amount: 1, excludeKeys: ['CHA'] })
+    expect(halfElf.skillChoice?.count).toBe(2)
+    expect(halfElf.skillChoice?.options.length).toBeGreaterThan(2)
   })
 
   it('half-orc gets +2 STR and +1 CON', () => {

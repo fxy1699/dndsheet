@@ -493,6 +493,42 @@ describe('TASK-040 spell-involving subclass mechanics (REQ-022)', () => {
   })
 })
 
+describe('TASK-048 ancestry choice-type bonuses (REQ-025, closes BUG-001)', () => {
+  it("applies the half-elf's chosen ability bonuses to the right abilities only", () => {
+    const sheet = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      ancestryId: 'half-elf',
+      chosenAbilityBonuses: ['STR', 'DEX'],
+      baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+    })
+    expect(sheet.abilityScores.STR.total).toBe(11) // 10 + 1 choice bonus
+    expect(sheet.abilityScores.DEX.total).toBe(11) // 10 + 1 choice bonus
+    expect(sheet.abilityScores.WIS.total).toBe(10) // not picked, unchanged
+    expect(sheet.abilityScores.CHA.total).toBe(12) // 10 + guaranteed 2, no choice bonus
+  })
+
+  it("feeds the half-elf's chosen skills into the same proficiency set as background/class skills", () => {
+    const sheet = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      ancestryId: 'half-elf',
+      chosenAncestrySkills: ['Athletics', 'Survival'],
+    })
+    expect(sheet.skills.Athletics.proficient).toBe(true)
+    expect(sheet.skills.Survival.proficient).toBe(true)
+  })
+
+  it('does not apply any choice bonus for an ancestry without choiceAbilityBonus/skillChoice', () => {
+    const sheet = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      chosenAbilityBonuses: ['STR'],
+      chosenAncestrySkills: ['Athletics'],
+      baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+    })
+    expect(sheet.abilityScores.STR.total).toBe(11) // just human's +1, no choice bonus applies
+    expect(sheet.skills.Athletics.proficient).toBe(false) // human has no skillChoice to grant it
+  })
+})
+
 describe('TASK-046 armor class with armor/shield (REQ-023/REQ-024)', () => {
   it('uses the selected armor and shield instead of the unarmored default', () => {
     const unarmored = deriveCharacterSheet({
