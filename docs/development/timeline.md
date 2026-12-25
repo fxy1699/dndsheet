@@ -21,4 +21,4 @@
 | `PHASE-06` · 开放子职业选择 | 在 12 个职业上全部开放 2014 PHB 子职业选择，走 Fan Content Policy 授权，只收录 5 级以内特性 | 已验收 | `TASK-038`~`TASK-043` 全部完成，`AC-027`~`AC-028` 已验收（2026-12-24），执行验收时发现并修复了魔法盗贼戏法池数量不足的阻塞性缺陷，`PHASE-06` 已于 2026-12-24 正式验收，详见 [Phase 06](phase-06-subclasses.md) |
 | `PHASE-07` · 开放护甲/盾牌装备系统 | 角色卡能选择护甲/盾牌，AC 计算从固定"无甲 10+DEX"改为按真实护甲公式计算 | 已验收 | `TASK-044`~`TASK-047` 全部完成，`AC-029`~`AC-030` 已验收（2026-12-25），`PHASE-07` 已于 2026-12-25 正式验收，详见 [Phase 07](phase-07-armor-shield.md) |
 | `PHASE-08` · 集中处理选择类加成缺陷与无甲防御 | 处理 `BUG-001`/`BUG-003`/`BUG-004` 和武僧/野蛮人无甲防御特殊公式 | 已验收 | `TASK-048`~`TASK-052` 全部完成，`AC-031`~`AC-034` 已验收（2026-12-25），`PHASE-08` 已于 2026-12-25 正式验收，详见 [Phase 08](phase-08-choice-bonuses-and-unarmored-defense.md) |
-| `PHASE-09` · 核对/交付页面视觉复刻 | 核对/交付页面视觉版式改为复刻 2014 PHB 官方角色卡第一页 | 待做 | 任务拆解完成（`TASK-053`~`TASK-058`），下一步从 `TASK-053` 视觉设计规范整理开始，详见 [Phase 09](phase-09-review-page-visual-replication.md) |
+| `PHASE-09` · 核对/交付页面视觉复刻 | 核对/交付页面视觉版式改为复刻 2014 PHB 官方角色卡第一页 | 进行中 | `TASK-053`（视觉设计规范整理）已完成，下一步是 `TASK-054` 数据模型扩展与填卡表单接入，详见 [Phase 09](phase-09-review-page-visual-replication.md) |
