@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-25（续 3）
+
+- **产品** `PHASE-08`（集中处理选择类加成缺陷与无甲防御）PRD 正式评审确认：`REQ-025`（种族选择类加成，`BUG-001`）、`REQ-026`（技能检定支持专精，`BUG-003`）、`REQ-027`（超魔法选择的文字展示，`BUG-004`）、`REQ-028`（武僧/野蛮人无甲防御）。`BUG-002` 不在本轮范围，继续单独延期。讨论后确认本轮复用既有"可选修饰量参数"计算模式，不需要新建 ADR。`docs/PRD.md` 版本升到 8.0，登记 `AC-031`~`AC-034`，建立 [Phase 08](development/phase-08-choice-bonuses-and-unarmored-defense.md) 文档，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。下一步是 `PHASE-08` 任务拆解。
+
 ### 2026-12-25（续 2）
 
 - **产品** `PHASE-07`（开放护甲/盾牌装备系统）正式验收通过：用户复核 `TASK-047` 的 Agent 自测证据（4 个代表性样例在真实浏览器里走完建卡→核对流程的记录）后确认，`AC-029`~`AC-030` 状态改为"已验收"，`PHASE-07` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-07` 全部验收完成，下一步是规划后续 Phase 方向。详见 [Phase 07](development/phase-07-armor-shield.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
