@@ -21,12 +21,27 @@ export const sorcerer: CharacterClass = {
   level1Features: ['Spellcasting'],
   // REQ-018: Font of Magic isn't modeled (sorcery points resource, no
   // resource tracking). Metamagic (choose metamagic options that modify how
-  // spells are cast) is a player choice; this project doesn't model
-  // cast-time spell modifiers at all (see BUG-004), so it stays plain text.
+  // spells are cast) is now modeled via the `metamagic` field below
+  // (REQ-027, closes BUG-004) — the chosen options are shown as plain text,
+  // since none of them change any value this project tracks.
   higherLevelFeatures: [
     { level: 2, features: ['Font of Magic'] },
     { level: 3, features: ['Metamagic'] },
   ],
+  metamagic: {
+    fromLevel: 3,
+    count: 2,
+    options: [
+      'Careful Spell',
+      'Distant Spell',
+      'Empowered Spell',
+      'Extended Spell',
+      'Heightened Spell',
+      'Quickened Spell',
+      'Subtle Spell',
+      'Twinned Spell',
+    ],
+  },
   spellcastingAbility: 'CHA',
   spellcasterType: 'full',
   spellSelection: {

@@ -418,6 +418,60 @@ describe('CharacterCreationForm', () => {
     ).toBeInTheDocument()
   })
 
+  it('does not show the Metamagic section for the default class/level (bard) (REQ-027)', () => {
+    render(<Harness />)
+    expect(screen.queryByRole('group', { name: '超魔法' })).not.toBeInTheDocument()
+  })
+
+  it('shows the Metamagic section only once sorcerer reaches level 3, offering all 8 options', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
+      target: { value: 'sorcerer' },
+    })
+    expect(screen.queryByRole('group', { name: '超魔法' })).not.toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('combobox', { name: '等级' }), { target: { value: '3' } })
+    const metamagicGroup = screen.getByRole('group', { name: '超魔法' })
+    expect(within(metamagicGroup).getAllByRole('checkbox')).toHaveLength(8)
+  })
+
+  it('caps Metamagic at 2 picks and shows/clears the incomplete hint', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
+      target: { value: 'sorcerer' },
+    })
+    fireEvent.change(screen.getByRole('combobox', { name: '等级' }), { target: { value: '3' } })
+    const metamagicGroup = screen.getByRole('group', { name: '超魔法' })
+    expect(screen.getByText('还需选择 2 项超魔法选项')).toBeInTheDocument()
+
+    const checkboxes = within(metamagicGroup).getAllByRole('checkbox')
+    fireEvent.click(checkboxes[0])
+    fireEvent.click(checkboxes[1])
+    expect(within(metamagicGroup).getByText(/2\/2/)).toBeInTheDocument()
+    expect(checkboxes[2]).toBeDisabled()
+    expect(screen.queryByText('还需选择 2 项超魔法选项')).not.toBeInTheDocument()
+  })
+
+  it('resets Metamagic picks when switching class or dropping below level 3', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {
+      target: { value: 'sorcerer' },
+    })
+    fireEvent.change(screen.getByRole('combobox', { name: '等级' }), { target: { value: '3' } })
+    fireEvent.click(
+      within(screen.getByRole('group', { name: '超魔法' })).getAllByRole('checkbox')[0],
+    )
+
+    fireEvent.change(screen.getByRole('combobox', { name: '等级' }), { target: { value: '2' } })
+    expect(screen.queryByRole('group', { name: '超魔法' })).not.toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('combobox', { name: '等级' }), { target: { value: '3' } })
+    const freshCheckboxes = within(screen.getByRole('group', { name: '超魔法' })).getAllByRole(
+      'checkbox',
+    )
+    expect(freshCheckboxes.every((box) => !(box as HTMLInputElement).checked)).toBe(true)
+  })
+
   it('resets the subclass choice when switching class (REQ-021)', () => {
     render(<Harness />)
     fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {

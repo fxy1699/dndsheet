@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-25（续 7）
+
+- **开发** 完成 `TASK-050`（超魔法选择的文字展示），关闭 `BUG-004`：`CharacterClass` 新增 `metamagic` 字段（术士 3 级起，选 2 项，8 个固定选项），填卡表单新增对应选择交互，`deriveCharacterSheet.ts` 把已选项名称并入 `classFeatures`，纯文字展示不接入计算。顺带把 `CharacterReview.tsx` 内联的 `translateTrait()` 提取成共享模块 `src/i18n/translateTrait.ts`。修复过程中发现并改正一处翻译归档错误（8 条翻译最初被加进了错误的 JSON 区块）。对应 `REQ-027`。详见 [Phase 08 实际交付](development/phase-08-choice-bonuses-and-unarmored-defense.md#实际交付)、[`BUG-004`](development/buglist.md#bug-004)。
+
 ### 2026-12-25（续 6）
 
 - **开发** 完成 `TASK-049`（技能检定支持专精），关闭 `BUG-003`：`CharacterClass` 新增 `expertise` 字段（游荡者 1 级起、吟游诗人 3 级起，各选 2 项），`calculateSkillCheck` 新增专精档位（只在已熟练时生效，再叠加一次熟练加值），填卡表单新增"从已熟练技能里选 N 项"的交互（选项范围随当前已熟练技能动态变化）。复查后确认不需要专门设计新引擎，复用既有的"可选修饰量参数"计算模式即可。对应 `REQ-026`。详见 [Phase 08 实际交付](development/phase-08-choice-bonuses-and-unarmored-defense.md#实际交付)、[`BUG-003`](development/buglist.md#bug-003)。

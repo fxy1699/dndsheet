@@ -52,6 +52,12 @@ export interface CharacterDraft {
    * reached `expertise.fromLevel` yet.
    */
   chosenExpertiseSkills: string[]
+  /**
+   * REQ-027 (closes BUG-004): Metamagic options picked, shown as plain text
+   * on the review page. Empty when the class has no `metamagic` field or
+   * the level hasn't reached `metamagic.fromLevel` yet.
+   */
+  chosenMetamagicOptions: string[]
   /** Spell ids picked from the chosen class's `spellSelection` pools (REQ-013). Empty for non-spellcasting classes. */
   chosenCantrips: string[]
   /** Non-cantrip spells (levels 1~3, REQ-017); a single combined pick, not split per spell level (SRD doesn't split known/prepared counts that way either). */
@@ -99,6 +105,7 @@ export function createDefaultDraft(): CharacterDraft {
     baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
     chosenSkills: [],
     chosenExpertiseSkills: [],
+    chosenMetamagicOptions: [],
     chosenCantrips: [],
     chosenSpells: [],
     abilityScoreImprovement: [null, null],

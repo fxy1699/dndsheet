@@ -571,6 +571,31 @@ describe('TASK-049 Expertise (REQ-026, closes BUG-003)', () => {
   })
 })
 
+describe('TASK-050 Metamagic plain-text display (REQ-027, closes BUG-004)', () => {
+  it('lists the chosen Metamagic options among classFeatures once available (sorcerer, level 3)', () => {
+    const sheet = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'sorcerer',
+      subclassId: 'draconic-bloodline',
+      level: 3,
+      chosenMetamagicOptions: ['Quickened Spell', 'Subtle Spell'],
+    })
+    expect(sheet.classFeatures).toContain('Quickened Spell')
+    expect(sheet.classFeatures).toContain('Subtle Spell')
+  })
+
+  it('does not list anything before the class reaches metamagic.fromLevel', () => {
+    const sheet = deriveCharacterSheet({
+      ...createDefaultDraft(),
+      classId: 'sorcerer',
+      subclassId: 'draconic-bloodline',
+      level: 2,
+      chosenMetamagicOptions: ['Quickened Spell'],
+    })
+    expect(sheet.classFeatures).not.toContain('Quickened Spell')
+  })
+})
+
 describe('TASK-046 armor class with armor/shield (REQ-023/REQ-024)', () => {
   it('uses the selected armor and shield instead of the unarmored default', () => {
     const unarmored = deriveCharacterSheet({
