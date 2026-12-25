@@ -34,4 +34,11 @@ export const monk: CharacterClass = {
     { level: 5, features: ['Extra Attack', 'Stunning Strike'] },
   ],
   speedBonus: { fromLevel: 2, amount: 10, sourceKey: 'unarmoredMovement' },
+  // REQ-028: Unarmored Defense (10 + DEX + WIS while wearing no armor) is
+  // automatic and numeric once PHASE-07 made "no armor" a real, chosen
+  // state rather than the only possibility — `calculateArmorClass` applies
+  // it whenever no armor is selected. Monk never gets a shield option at
+  // all (`armorProficiencies` is empty), which happens to match the SRD's
+  // "and not wielding a shield" condition without any extra check needed.
+  unarmoredDefenseAbility: 'WIS',
 }

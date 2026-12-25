@@ -1,6 +1,6 @@
 import { abilityModifier } from './abilityScore'
 import { sumSteps, type CalculatedValue, type CalculationStep } from './types'
-import type { Armor } from '../rules/types'
+import type { AbilityKey, Armor } from '../rules/types'
 
 // Level 1 hit points use the hit die's maximum, not a roll (SRD 5.1/5.2).
 // Levels 2~5 (REQ-016) each add a fixed average instead of a roll: the SRD's
@@ -55,13 +55,16 @@ export function calculateHitPoints(
 // modifier at that maximum while still subtracting a negative one in full
 // (medium armor), and `null` means it never applies at all (heavy armor —
 // not even to subtract a negative modifier, unlike a cap of 0). `hasShield`
-// adds a separate, stacking +2 that doesn't touch DEX at all; this project
-// doesn't model Barbarian/Monk's Unarmored Defense (10 + DEX + CON/WIS)
-// special formulas yet (see PHASE-07 known gaps).
+// adds a separate, stacking +2 that doesn't touch DEX at all. `unarmoredDefense`
+// (REQ-028: Monk/Barbarian) adds a second ability's modifier on top of DEX's,
+// but only takes effect while `armor` is undefined — once any armor is
+// selected, the chosen armor's own formula applies instead, same as every
+// other class.
 export function calculateArmorClass(
   finalDexScore: number,
   armor?: Armor,
   hasShield?: boolean,
+  unarmoredDefense?: { ability: AbilityKey; finalScore: number },
 ): CalculatedValue {
   const dexModifier = abilityModifier(finalDexScore)
   const dexModifierCap = armor?.dexModifierCap
@@ -81,6 +84,14 @@ export function calculateArmorClass(
       sourceKey: 'abilityModifier',
       sourceParams: { ability: 'DEX' },
       value: dexModifierCap === undefined ? dexModifier : Math.min(dexModifier, dexModifierCap),
+    })
+  }
+
+  if (!armor && unarmoredDefense) {
+    steps.push({
+      sourceKey: 'abilityModifier',
+      sourceParams: { ability: unarmoredDefense.ability },
+      value: abilityModifier(unarmoredDefense.finalScore),
     })
   }
 

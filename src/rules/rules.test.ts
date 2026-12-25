@@ -157,6 +157,11 @@ describe('PHASE-02 class data (REQ-008)', () => {
     expect(bard.expertise).toEqual({ fromLevel: 3, count: 2 })
   })
 
+  it('monk and barbarian get Unarmored Defense with different secondary abilities (REQ-028)', () => {
+    expect(monk.unarmoredDefenseAbility).toBe('WIS')
+    expect(barbarian.unarmoredDefenseAbility).toBe('CON')
+  })
+
   it('sorcerer gets Metamagic from level 3, choosing 2 of 8 options (REQ-027, closes BUG-004)', () => {
     expect(sorcerer.metamagic?.fromLevel).toBe(3)
     expect(sorcerer.metamagic?.count).toBe(2)

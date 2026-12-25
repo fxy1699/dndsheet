@@ -110,6 +110,33 @@ describe('calculateSkillCheck Expertise (TASK-049, REQ-026, closes BUG-003)', ()
   })
 })
 
+describe('calculateArmorClass Unarmored Defense (TASK-051, REQ-028)', () => {
+  it("adds the second ability's modifier alongside DEX when no armor is selected", () => {
+    // DEX 14 (+2), WIS 16 (+3): 10 + 2 + 3 = 15
+    const value = calculateArmorClass(14, undefined, false, { ability: 'WIS', finalScore: 16 })
+    expect(value.total).toBe(15)
+    expect(value.steps).toEqual([
+      { sourceKey: 'unarmoredBase', value: 10 },
+      { sourceKey: 'abilityModifier', sourceParams: { ability: 'DEX' }, value: 2 },
+      { sourceKey: 'abilityModifier', sourceParams: { ability: 'WIS' }, value: 3 },
+    ])
+  })
+
+  it('a Barbarian keeps the bonus while using a shield', () => {
+    // DEX 10 (+0), CON 16 (+3), shield +2: 10 + 0 + 3 + 2 = 15
+    const value = calculateArmorClass(10, undefined, true, { ability: 'CON', finalScore: 16 })
+    expect(value.total).toBe(15)
+  })
+
+  it('is ignored once any armor is selected, even with the same unarmoredDefense argument', () => {
+    const value = calculateArmorClass(14, leather, false, { ability: 'WIS', finalScore: 16 })
+    expect(value.total).toBe(13) // 11 (leather) + 2 DEX, no WIS at all
+    expect(value.steps).not.toContainEqual(
+      expect.objectContaining({ sourceParams: { ability: 'WIS' } }),
+    )
+  })
+})
+
 describe('ancestry choice-type ability bonus (TASK-048, REQ-025, closes BUG-001)', () => {
   it('adds the choice bonus only to abilities the player actually picked', () => {
     const picked = calculateAbilityScore('STR', 12, halfElf, 0, ['STR', 'DEX'])

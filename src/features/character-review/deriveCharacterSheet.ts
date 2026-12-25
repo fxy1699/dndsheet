@@ -204,6 +204,15 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
   // Resilience).
   const subclassHitPointBonus = subclass?.hitPointBonusPerLevel
 
+  // REQ-028: Unarmored Defense (Monk/Barbarian) only applies while no armor
+  // is selected; `calculateArmorClass` ignores it once any armor is chosen.
+  const unarmoredDefense = characterClass.unarmoredDefenseAbility
+    ? {
+        ability: characterClass.unarmoredDefenseAbility,
+        finalScore: finalScores[characterClass.unarmoredDefenseAbility],
+      }
+    : undefined
+
   return {
     abilityScores,
     savingThrows,
@@ -214,7 +223,12 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
       draft.level,
       subclassHitPointBonus,
     ),
-    armorClass: calculateArmorClass(finalScores.DEX, ARMOR_BY_ID[draft.armorId], draft.hasShield),
+    armorClass: calculateArmorClass(
+      finalScores.DEX,
+      ARMOR_BY_ID[draft.armorId],
+      draft.hasShield,
+      unarmoredDefense,
+    ),
     initiative: calculateInitiative(finalScores.DEX),
     passivePerception: calculatePassivePerception(skills.Perception.value),
     speed: calculateSpeed(ancestry.speed, classSpeedBonus),
