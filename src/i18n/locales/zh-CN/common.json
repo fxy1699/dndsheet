@@ -15,6 +15,8 @@
     "subclassPlaceholder": "未选择",
     "subclassSelectionIncomplete": "请选择子职业",
     "backgroundLabel": "背景",
+    "alignmentLabel": "阵营",
+    "alignmentPlaceholder": "未选择",
     "ancestryAbilityBonusTitle": "种族选择类属性加成",
     "ancestryAbilityBonusIncomplete": "还需要分配 {{count}} 点属性加成",
     "ancestryAbilityBonusPointLabel": "第 {{index}} 点",
@@ -46,7 +48,23 @@
     "spellFilterAll": "全部",
     "incompleteFormHint": "请先完成必填项再进入核对",
     "reviewButton": "去核对",
-    "spellsLabel": "选择法术"
+    "spellsLabel": "选择法术",
+    "personalityTitle": "性格特质",
+    "personalityTraitsLabel": "性格特质",
+    "idealsLabel": "理想",
+    "bondsLabel": "羁绊",
+    "flawsLabel": "缺点"
+  },
+  "alignments": {
+    "lawful-good": "守序善良",
+    "neutral-good": "中立善良",
+    "chaotic-good": "混乱善良",
+    "lawful-neutral": "守序中立",
+    "true-neutral": "绝对中立",
+    "chaotic-neutral": "混乱中立",
+    "lawful-evil": "守序邪恶",
+    "neutral-evil": "中立邪恶",
+    "chaotic-evil": "混乱邪恶"
   },
   "characterReview": {
     "title": "核对",
