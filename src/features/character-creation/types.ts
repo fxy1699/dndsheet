@@ -20,6 +20,13 @@ export interface CharacterDraft {
    */
   subclassId: string
   backgroundId: string
+  /**
+   * Id into ARMOR_BY_ID (REQ-023). Empty string means "no armor", which is
+   * always a valid choice for every class, proficient or not.
+   */
+  armorId: string
+  /** Whether the character carries a shield (REQ-023); only meaningful when the class is proficient with shields. */
+  hasShield: boolean
   baseAbilityScores: Record<AbilityKey, number>
   /** The chosen class's skill-choice count (REQ-008 generalizes PHASE-01's bard-only "choose any three skills"). */
   chosenSkills: string[]
@@ -63,6 +70,8 @@ export function createDefaultDraft(): CharacterDraft {
     classId: 'bard',
     subclassId: '',
     backgroundId: 'noble',
+    armorId: '',
+    hasShield: false,
     baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
     chosenSkills: [],
     chosenCantrips: [],
