@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { bard, human } from '../rules'
+import { chainMail } from '../rules/armors/chain-mail'
+import { chainShirt } from '../rules/armors/chain-shirt'
+import { leather } from '../rules/armors/leather'
 import type { AbilityKey } from '../rules/types'
 import {
   abilityModifier,
@@ -216,5 +219,50 @@ describe('spellcasting derived values (REQ-009)', () => {
 
   it('spell attack bonus is proficiency bonus + ability modifier', () => {
     expect(calculateSpellAttackBonus('INT', 15, 2).total).toBe(4)
+  })
+})
+
+describe('calculateArmorClass with armor/shield (TASK-046, REQ-023/REQ-024)', () => {
+  it('still behaves like unarmored AC when no armor is given (REQ-009~REQ-022 baseline unchanged)', () => {
+    const ac = calculateArmorClass(16) // DEX modifier +3
+    expect(ac.total).toBe(13)
+    expect(ac.steps).toEqual([
+      { sourceKey: 'unarmoredBase', value: 10 },
+      { sourceKey: 'abilityModifier', sourceParams: { ability: 'DEX' }, value: 3 },
+    ])
+  })
+
+  it('light armor adds the full DEX modifier, uncapped', () => {
+    const ac = calculateArmorClass(20, leather) // DEX modifier +5
+    expect(ac.total).toBe(16) // 11 + 5
+    expect(ac.steps).toEqual([
+      { sourceKey: 'armorBase', sourceParams: { name: 'Leather' }, value: 11 },
+      { sourceKey: 'abilityModifier', sourceParams: { ability: 'DEX' }, value: 5 },
+    ])
+  })
+
+  it('medium armor caps a positive DEX modifier at +2, but still subtracts a negative one in full', () => {
+    const highDex = calculateArmorClass(20, chainShirt) // DEX modifier +5, capped at +2
+    expect(highDex.total).toBe(15) // 13 + 2
+    const lowDex = calculateArmorClass(6, chainShirt) // DEX modifier -2, not capped
+    expect(lowDex.total).toBe(11) // 13 - 2
+  })
+
+  it('heavy armor ignores the DEX modifier entirely, even a negative one', () => {
+    const highDex = calculateArmorClass(20, chainMail) // DEX modifier +5, ignored
+    expect(highDex.total).toBe(16)
+    const lowDex = calculateArmorClass(6, chainMail) // DEX modifier -2, still ignored (not subtracted)
+    expect(lowDex.total).toBe(16)
+    expect(lowDex.steps).toEqual([
+      { sourceKey: 'armorBase', sourceParams: { name: 'Chain Mail' }, value: 16 },
+    ])
+  })
+
+  it('a shield adds a flat +2 that stacks with any armor (or none) and ignores DEX', () => {
+    const unarmoredWithShield = calculateArmorClass(14, undefined, true) // DEX modifier +2
+    expect(unarmoredWithShield.total).toBe(14) // 10 + 2 + 2
+    const armoredWithShield = calculateArmorClass(14, chainShirt, true)
+    expect(armoredWithShield.total).toBe(17) // 13 + 2 (capped) + 2
+    expect(armoredWithShield.steps).toContainEqual({ sourceKey: 'shield', value: 2 })
   })
 })

@@ -1,5 +1,6 @@
 import { abilityModifier } from './abilityScore'
 import { sumSteps, type CalculatedValue, type CalculationStep } from './types'
+import type { Armor } from '../rules/types'
 
 // Level 1 hit points use the hit die's maximum, not a roll (SRD 5.1/5.2).
 // Levels 2~5 (REQ-016) each add a fixed average instead of a roll: the SRD's
@@ -47,16 +48,47 @@ export function calculateHitPoints(
   return sumSteps(steps)
 }
 
-// Unarmored AC only; PHASE-01 has no equipment system yet.
-export function calculateArmorClass(finalDexScore: number): CalculatedValue {
-  return sumSteps([
-    { sourceKey: 'unarmoredBase', value: 10 },
+// REQ-023/REQ-024: `armor` undefined means "no armor" (the PHASE-01~06
+// behavior: 10 + full DEX modifier, same as light armor's uncapped DEX).
+// `armor.dexModifierCap` controls how much of the DEX modifier applies:
+// `undefined` adds it in full (light armor), a number caps a *positive*
+// modifier at that maximum while still subtracting a negative one in full
+// (medium armor), and `null` means it never applies at all (heavy armor —
+// not even to subtract a negative modifier, unlike a cap of 0). `hasShield`
+// adds a separate, stacking +2 that doesn't touch DEX at all; this project
+// doesn't model Barbarian/Monk's Unarmored Defense (10 + DEX + CON/WIS)
+// special formulas yet (see PHASE-07 known gaps).
+export function calculateArmorClass(
+  finalDexScore: number,
+  armor?: Armor,
+  hasShield?: boolean,
+): CalculatedValue {
+  const dexModifier = abilityModifier(finalDexScore)
+  const dexModifierCap = armor?.dexModifierCap
+  const steps: CalculationStep[] = [
     {
+      sourceKey: armor ? 'armorBase' : 'unarmoredBase',
+      // `name` (not e.g. `armor`) matches the one special-cased sourceParams
+      // key CalculatedValueDisplay translates via contentNames, the same
+      // mechanism ancestryBonus already relies on.
+      sourceParams: armor ? { name: armor.name } : undefined,
+      value: armor ? armor.baseAC : 10,
+    },
+  ]
+
+  if (dexModifierCap !== null) {
+    steps.push({
       sourceKey: 'abilityModifier',
       sourceParams: { ability: 'DEX' },
-      value: abilityModifier(finalDexScore),
-    },
-  ])
+      value: dexModifierCap === undefined ? dexModifier : Math.min(dexModifier, dexModifierCap),
+    })
+  }
+
+  if (hasShield) {
+    steps.push({ sourceKey: 'shield', value: 2 })
+  }
+
+  return sumSteps(steps)
 }
 
 export function calculateInitiative(finalDexScore: number): CalculatedValue {

@@ -14,6 +14,7 @@ import {
 } from '../../calculator'
 import {
   ANCESTRY_BY_ID,
+  ARMOR_BY_ID,
   BACKGROUND_BY_ID,
   CLASS_BY_ID,
   SUBCLASS_BY_ID,
@@ -190,7 +191,7 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
       draft.level,
       subclassHitPointBonus,
     ),
-    armorClass: calculateArmorClass(finalScores.DEX),
+    armorClass: calculateArmorClass(finalScores.DEX, ARMOR_BY_ID[draft.armorId], draft.hasShield),
     initiative: calculateInitiative(finalScores.DEX),
     passivePerception: calculatePassivePerception(skills.Perception.value),
     speed: calculateSpeed(ancestry.speed, classSpeedBonus),
