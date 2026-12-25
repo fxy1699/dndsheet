@@ -126,6 +126,7 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
         draft.baseAbilityScores[ability],
         ancestry,
         asiBonusFor(draft.abilityScoreImprovement, ability),
+        draft.chosenAbilityBonuses,
       ),
     ]),
   ) as Record<AbilityKey, CalculatedValue>
@@ -154,7 +155,15 @@ export function deriveCharacterSheet(draft: CharacterDraft): CharacterSheetCalcu
       ? Math.floor(proficiencyBonus / 2)
       : 0
 
-  const proficientSkills = new Set([...background.skillProficiencies, ...draft.chosenSkills])
+  // REQ-025 (closes BUG-001): the ancestry's own choice-type skill
+  // proficiency (e.g. Half-Elf's Skill Versatility) feeds the same
+  // proficiency set as background/class skill choices, gated on the
+  // ancestry actually having one (same guard as `choiceAbilityBonus` below).
+  const proficientSkills = new Set([
+    ...background.skillProficiencies,
+    ...draft.chosenSkills,
+    ...(ancestry.skillChoice ? draft.chosenAncestrySkills : []),
+  ])
   const skills = Object.fromEntries(
     Object.keys(SKILL_ABILITY).map((skill) => {
       const proficient = proficientSkills.has(skill)

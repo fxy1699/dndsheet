@@ -19,6 +19,10 @@
 
 ## 变更记录
 
+### 2026-12-25（续 5）
+
+- **开发** 完成 `TASK-048`（种族选择类加成数据模型与填卡表单接入），关闭 `BUG-001`：`Ancestry` 类型扩展出通用的 `choiceAbilityBonus`/`skillChoice` 字段，半精灵数据更新，填卡表单新增对应选择交互，`calculateAbilityScore` 和技能熟练计算接入这两项选择，核对页面计算依据自动体现。对应 `REQ-025`。详见 [Phase 08 实际交付](development/phase-08-choice-bonuses-and-unarmored-defense.md#实际交付)、[`BUG-001`](development/buglist.md#bug-001)。
+
 ### 2026-12-25（续 4）
 
 - **开发** `PHASE-08`（集中处理选择类加成缺陷与无甲防御）任务拆解完成：登记 `TASK-048`~`TASK-052`（种族选择类加成、技能检定支持专精、超魔法选择的文字展示、武僧/野蛮人无甲防御、代表性验收样例），`docs/traceability.md` 同步补上 `AC-031`~`AC-034` 的证据链接，`docs/development/timeline.md` 更新下一步。详见 [Phase 08 任务拆解](development/phase-08-choice-bonuses-and-unarmored-defense.md#任务拆解)。

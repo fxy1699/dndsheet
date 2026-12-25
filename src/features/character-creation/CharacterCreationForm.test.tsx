@@ -280,6 +280,79 @@ describe('CharacterCreationForm', () => {
     expect(options).toContain(zhCNCommon.contentNames['Life Domain'])
   })
 
+  it('does not show the ancestry choice-bonus fields for the default ancestry (human) (REQ-025)', () => {
+    render(<Harness />)
+    expect(screen.queryByRole('group', { name: '种族选择类属性加成' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: '种族选择类技能熟练' })).not.toBeInTheDocument()
+  })
+
+  it('shows the ability bonus and skill choice fields for half-elf, excluding CHA from the ability options (REQ-025, closes BUG-001)', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '种族' }), {
+      target: { value: 'half-elf' },
+    })
+    const abilityGroup = screen.getByRole('group', { name: '种族选择类属性加成' })
+    const slots = within(abilityGroup).getAllByRole('combobox')
+    expect(slots).toHaveLength(2)
+    expect(within(slots[0]).queryByRole('option', { name: 'CHA' })).not.toBeInTheDocument()
+
+    expect(screen.getByRole('group', { name: '种族选择类技能熟练' })).toBeInTheDocument()
+  })
+
+  it('enforces distinct ability picks across the two half-elf bonus slots', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '种族' }), {
+      target: { value: 'half-elf' },
+    })
+    const abilityGroup = screen.getByRole('group', { name: '种族选择类属性加成' })
+    const slots = within(abilityGroup).getAllByRole('combobox')
+    fireEvent.change(slots[0], { target: { value: 'STR' } })
+    const strOptionInSecondSlot = within(slots[1]).getByRole('option', { name: 'STR' })
+    expect(strOptionInSecondSlot).toBeDisabled()
+  })
+
+  it('caps the half-elf skill choice at 2 and excludes background-granted skills', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '种族' }), {
+      target: { value: 'half-elf' },
+    })
+    // default background is Noble (History/Persuasion already granted)
+    expect(
+      screen.queryByRole('checkbox', { name: zhCNCommon.skillNames.History }),
+    ).not.toBeInTheDocument()
+
+    const skillGroup = screen.getByRole('group', { name: '种族选择类技能熟练' })
+    const checkboxes = within(skillGroup).getAllByRole('checkbox')
+    fireEvent.click(checkboxes[0])
+    fireEvent.click(checkboxes[1])
+    expect(within(skillGroup).getByText(/2\/2/)).toBeInTheDocument()
+    expect(checkboxes[2]).toBeDisabled()
+  })
+
+  it('resets the ancestry choice-bonus picks when switching ancestry (REQ-025)', () => {
+    render(<Harness />)
+    fireEvent.change(screen.getByRole('combobox', { name: '种族' }), {
+      target: { value: 'half-elf' },
+    })
+    const abilityGroup = screen.getByRole('group', { name: '种族选择类属性加成' })
+    fireEvent.change(within(abilityGroup).getAllByRole('combobox')[0], {
+      target: { value: 'STR' },
+    })
+
+    fireEvent.change(screen.getByRole('combobox', { name: '种族' }), {
+      target: { value: 'human' },
+    })
+    expect(screen.queryByRole('group', { name: '种族选择类属性加成' })).not.toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('combobox', { name: '种族' }), {
+      target: { value: 'half-elf' },
+    })
+    const freshSlots = within(
+      screen.getByRole('group', { name: '种族选择类属性加成' }),
+    ).getAllByRole('combobox')
+    expect(freshSlots[0]).toHaveValue('')
+  })
+
   it('resets the subclass choice when switching class (REQ-021)', () => {
     render(<Harness />)
     fireEvent.change(screen.getByRole('combobox', { name: '职业' }), {

@@ -1,7 +1,7 @@
 # `PHASE-08` 集中处理选择类加成缺陷与无甲防御
 
 状态：进行中
-版本：0.2
+版本：0.3
 基线日期：2026-12-25
 维护角色：阶段负责人
 状态确认日期：待定
@@ -40,7 +40,7 @@
 
 | 编号 | 任务 | 产出 | 验证方法 | 状态 |
 | --- | --- | --- | --- | --- |
-| `TASK-048` | 种族选择类加成数据模型与填卡表单接入 | `Ancestry` 类型扩展出选择类属性加成结构，半精灵数据更新，填卡表单新增属性/技能选择交互，`deriveCharacterSheet` 接入计算依据，对应 `REQ-025`/`BUG-001` | 单元测试覆盖选择类加成的计算依据正确；人工测试核对半精灵的选择交互和核对页面展示 | 待做 |
+| `TASK-048` | 种族选择类加成数据模型与填卡表单接入 | `Ancestry` 类型扩展出选择类属性加成结构，半精灵数据更新，填卡表单新增属性/技能选择交互，`deriveCharacterSheet` 接入计算依据，对应 `REQ-025`/`BUG-001` | 单元测试覆盖选择类加成的计算依据正确；人工测试核对半精灵的选择交互和核对页面展示 | 已完成 |
 | `TASK-049` | 技能检定支持专精 | 新增"从已熟练技能里选 2 项"的选择交互（游荡者 1 级、吟游诗人 3 级），`calculateSkillCheck` 新增专精档位，对应 `REQ-026`/`BUG-003` | 单元测试覆盖专精技能的双倍熟练加值计算正确；人工测试核对选择交互和等级门槛 | 待做 |
 | `TASK-050` | 超魔法选择的文字展示 | 整理超魔法选项数据，新增选择交互，结果以文字展示在职业特性区块，对应 `REQ-027`/`BUG-004` | 单元测试覆盖展示内容正确；人工测试核对选择交互 | 待做 |
 | `TASK-051` | 武僧/野蛮人无甲防御 | `calculateArmorClass` 新增两个特殊公式（10+DEX+WIS / 10+DEX+CON），只在未选护甲时生效，对应 `REQ-028` | 单元测试覆盖两个职业选择护甲/无护甲/持盾各种组合下 AC 计算正确 | 待做 |
@@ -101,7 +101,12 @@
 
 ## 实际交付
 
-（任务执行后填写）
+- `TASK-048`：完成种族选择类加成数据模型与填卡表单接入，关闭 `BUG-001`。`src/rules/types.ts` 的 `Ancestry` 类型新增 `choiceAbilityBonus`（`{ count, amount, excludeKeys? }`，通用字段，不是只为半精灵硬编码）和 `skillChoice`（复用现有 `SkillChoice` 结构）。`half-elf.ts` 更新为 `choiceAbilityBonus: { count: 2, amount: 1, excludeKeys: ['CHA'] }` 和 `skillChoice: { count: 2, options: ALL_SKILLS }`，原来只在 `traits` 文字里说明的两条选择类加成从此有了真正的数据结构；`traits` 里对应的说明文字已删除，避免信息重复。
+  - `calculateAbilityScore` 新增可选的 `chosenAbilityBonuses` 参数（`(AbilityKey | null)[]`），只在 `ancestry.choiceAbilityBonus` 存在且该属性被选中时才推一步 `ancestryChoiceBonus` 计算依据，和已有的 `ancestryBonus`（固定加成）步骤并列、互不冲突（半精灵的 CHA 固定 +2 和选中的 STR/DEX 选择类 +1 可以同时出现）。
+  - `CharacterDraft` 新增 `chosenAbilityBonuses`（沿用 `abilityScoreImprovement` 的 `null` 占位惯例）和 `chosenAncestrySkills` 字段，`storage/characterDraft.ts` 补上旧草稿默认值迁移。
+  - 填卡表单新增两个区块（只在当前种族有对应字段时出现）：属性加成选择（两个下拉，互相排斥对方已选的选项，也排斥 `excludeKeys` 里的属性）、技能熟练选择（复用技能选择的勾选框样式，选项排除背景/职业已经给过的技能）。切换种族时重置这两项选择（新种族的选择形状可能不同或没有）；切换背景时，如果新背景正好包含了之前选的种族技能，顺带把这条选择剔除掉，避免残留一个不会再显示出来的选择。
+  - `deriveCharacterSheet.ts` 把 `draft.chosenAbilityBonuses` 传给 `calculateAbilityScore`，`draft.chosenAncestrySkills` 并入技能熟练集合（同样用 `ancestry.skillChoice` 是否存在做门槛，和属性加成的门槛逻辑一致）。`validateDraft` 新增 `missingAncestryAbilityBonusCount`/`missingAncestrySkillCount`，接入整体 `isValid`。
+  - 测试覆盖：半精灵数据结构、`calculateAbilityScore` 带/不带选择类加成的计算步骤（含"选了但种族没有这个字段""属性没被选中""占位未填"等边界情况）、`deriveCharacterSheet` 端到端核算、表单的选择交互（下拉互斥、技能数量上限、切换种族重置）、`validateDraft` 的缺失计数。另外用 Playwright 在真实浏览器里核对：选半精灵后出现两个属性加成下拉和技能勾选框，选完后能顺利建卡进入核对页面，计算依据正确显示"选择类种族加成"字样，无控制台报错。验证：build/lint/format/test 均通过（223 个用例）。
 
 ## 计划偏差与延期事项
 

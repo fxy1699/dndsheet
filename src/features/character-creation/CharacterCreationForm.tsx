@@ -36,6 +36,14 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
   const chosenSkillOptions = selectedClass.skillChoices.options.filter(
     (skill) => !selectedBackground.skillProficiencies.includes(skill),
   )
+  // REQ-025 (closes BUG-001): the ancestry's own choice-type skill pool
+  // (e.g. Half-Elf's Skill Versatility), excluding skills already granted
+  // by the background or the class's own skill choice — same "don't offer
+  // a skill the player already has" rule as `chosenSkillOptions` above.
+  const ancestrySkillOptions = (selectedAncestry.skillChoice?.options ?? []).filter(
+    (skill) =>
+      !selectedBackground.skillProficiencies.includes(skill) && !value.chosenSkills.includes(skill),
+  )
   // REQ-021: only subclasses whose chosen-at level has already been reached
   // are offered — a class whose subclass is picked at level 3 shows nothing
   // here until the character is at least level 3.
@@ -87,7 +95,32 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
   }
 
   function setAncestry(ancestryId: string) {
-    onChange({ ...value, ancestryId })
+    // REQ-025: a different ancestry's choice-type bonus (if any) has a
+    // different shape (or none at all), so previous picks reset rather
+    // than carrying over a now-invalid partial selection.
+    onChange({ ...value, ancestryId, chosenAbilityBonuses: [], chosenAncestrySkills: [] })
+  }
+
+  function setAbilityBonusSlot(slotIndex: number, ability: AbilityKey | '') {
+    const chosenAbilityBonuses = [...value.chosenAbilityBonuses]
+    chosenAbilityBonuses[slotIndex] = ability === '' ? null : ability
+    onChange({ ...value, chosenAbilityBonuses })
+  }
+
+  function toggleAncestrySkill(skill: string) {
+    const isChosen = value.chosenAncestrySkills.includes(skill)
+    const count = selectedAncestry.skillChoice?.count ?? 0
+    if (isChosen) {
+      onChange({
+        ...value,
+        chosenAncestrySkills: value.chosenAncestrySkills.filter((s) => s !== skill),
+      })
+      return
+    }
+    if (value.chosenAncestrySkills.length >= count) {
+      return
+    }
+    onChange({ ...value, chosenAncestrySkills: [...value.chosenAncestrySkills, skill] })
   }
 
   function setLevel(rawLevel: string) {
@@ -161,7 +194,15 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
   }
 
   function setBackground(backgroundId: string) {
-    onChange({ ...value, backgroundId, chosenSkills: [] })
+    // REQ-025: a skill already picked for the ancestry's own skill choice
+    // might now be granted by the new background too — prune it rather
+    // than keeping a now-redundant pick that would also disappear from the
+    // ancestry skill list (which excludes background-granted skills).
+    const newBackground = BACKGROUND_BY_ID[backgroundId] ?? noble
+    const chosenAncestrySkills = value.chosenAncestrySkills.filter(
+      (skill) => !newBackground.skillProficiencies.includes(skill),
+    )
+    onChange({ ...value, backgroundId, chosenSkills: [], chosenAncestrySkills })
   }
 
   function toggleSkill(skill: string) {
@@ -216,6 +257,84 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
           ))}
         </select>
       </div>
+      {selectedAncestry.choiceAbilityBonus ? (
+        <fieldset className={styles.field}>
+          <legend>{t('characterCreation.ancestryAbilityBonusTitle')}</legend>
+          {validation.missingAncestryAbilityBonusCount > 0 ? (
+            <p className={styles.fieldError}>
+              {t('characterCreation.ancestryAbilityBonusIncomplete', {
+                count: validation.missingAncestryAbilityBonusCount,
+              })}
+            </p>
+          ) : null}
+          <div className={styles.abilityGrid}>
+            {Array.from({ length: selectedAncestry.choiceAbilityBonus.count }, (_, slotIndex) => (
+              <label key={slotIndex}>
+                {t('characterCreation.ancestryAbilityBonusPointLabel', { index: slotIndex + 1 })}
+                <select
+                  value={value.chosenAbilityBonuses[slotIndex] ?? ''}
+                  onChange={(event) =>
+                    setAbilityBonusSlot(slotIndex, event.target.value as AbilityKey | '')
+                  }
+                >
+                  <option value="">{t('characterCreation.asiPointPlaceholder')}</option>
+                  {ABILITY_KEYS.filter(
+                    (ability) =>
+                      !selectedAncestry.choiceAbilityBonus?.excludeKeys?.includes(ability),
+                  ).map((ability) => {
+                    const pickedElsewhere = value.chosenAbilityBonuses.some(
+                      (picked, index) => index !== slotIndex && picked === ability,
+                    )
+                    return (
+                      <option key={ability} value={ability} disabled={pickedElsewhere}>
+                        {ability}
+                      </option>
+                    )
+                  })}
+                </select>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
+      {selectedAncestry.skillChoice ? (
+        <fieldset className={styles.field}>
+          <legend>{t('characterCreation.ancestrySkillsTitle')}</legend>
+          <p>
+            {t('characterCreation.ancestrySkillsChooseHint', {
+              ancestryName: t(`contentNames.${selectedAncestry.name}`),
+              total: selectedAncestry.skillChoice.count,
+              count: value.chosenAncestrySkills.length,
+            })}
+          </p>
+          {validation.missingAncestrySkillCount > 0 ? (
+            <p className={styles.fieldError}>
+              {t('characterCreation.skillSelectionIncomplete', {
+                count: validation.missingAncestrySkillCount,
+              })}
+            </p>
+          ) : null}
+          <div className={styles.skillList}>
+            {ancestrySkillOptions.map((skill) => {
+              const checked = value.chosenAncestrySkills.includes(skill)
+              const disabled =
+                !checked &&
+                value.chosenAncestrySkills.length >= (selectedAncestry.skillChoice?.count ?? 0)
+              return (
+                <label key={skill}>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={disabled}
+                    onChange={() => toggleAncestrySkill(skill)}
+                  />
+                  {t(`skillNames.${skill}`)}
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+      ) : null}
       <div className={styles.field}>
         <label htmlFor="class">{t('characterCreation.classLabel')}</label>
         <select
@@ -385,6 +504,8 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
                       ability,
                       value.baseAbilityScores[ability],
                       selectedAncestry,
+                      0,
+                      value.chosenAbilityBonuses,
                     ).total
                     // REQ-016: no ability's final score (base + ancestry + ASI)
                     // can exceed 20, so an option that would push past it is

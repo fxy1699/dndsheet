@@ -11,6 +11,21 @@ export interface CharacterDraft {
   level: number
   /** Ids into ANCESTRY_BY_ID / CLASS_BY_ID / BACKGROUND_BY_ID (REQ-008: all SRD 5.1 ancestries/classes, background range unchanged). */
   ancestryId: string
+  /**
+   * REQ-025 (closes BUG-001): the abilities picked for the ancestry's
+   * choice-type ability bonus (e.g. Half-Elf's two +1 picks). `null`
+   * entries are unfilled slots, same convention as
+   * `abilityScoreImprovement`. Empty when the ancestry has no such choice
+   * (`ancestry.choiceAbilityBonus` is undefined).
+   */
+  chosenAbilityBonuses: (AbilityKey | null)[]
+  /**
+   * REQ-025 (closes BUG-001): skills picked for the ancestry's choice-type
+   * skill proficiency (e.g. Half-Elf's Skill Versatility). Separate from
+   * `chosenSkills` (the class's own skill choice) since the two have
+   * different option pools and counts.
+   */
+  chosenAncestrySkills: string[]
   classId: string
   /**
    * Id into SUBCLASS_BY_ID (REQ-021). Empty string means "not chosen yet",
@@ -67,6 +82,8 @@ export function createDefaultDraft(): CharacterDraft {
     ruleVersion: '2014',
     level: 1,
     ancestryId: 'human',
+    chosenAbilityBonuses: [],
+    chosenAncestrySkills: [],
     classId: 'bard',
     subclassId: '',
     backgroundId: 'noble',

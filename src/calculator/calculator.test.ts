@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bard, human } from '../rules'
+import { bard, halfElf, human } from '../rules'
 import { chainMail } from '../rules/armors/chain-mail'
 import { chainShirt } from '../rules/armors/chain-shirt'
 import { leather } from '../rules/armors/leather'
@@ -73,6 +73,40 @@ describe('ability scores', () => {
 
     const plusTwo = calculateAbilityScore('STR', 12, human, 2)
     expect(plusTwo.total).toBe(15)
+  })
+})
+
+describe('ancestry choice-type ability bonus (TASK-048, REQ-025, closes BUG-001)', () => {
+  it('adds the choice bonus only to abilities the player actually picked', () => {
+    const picked = calculateAbilityScore('STR', 12, halfElf, 0, ['STR', 'DEX'])
+    expect(picked.total).toBe(13)
+    expect(picked.steps).toEqual([
+      { sourceKey: 'baseScore', value: 12 },
+      { sourceKey: 'ancestryChoiceBonus', sourceParams: { name: 'Half-Elf' }, value: 1 },
+    ])
+
+    const notPicked = calculateAbilityScore('WIS', 12, halfElf, 0, ['STR', 'DEX'])
+    expect(notPicked.total).toBe(12)
+    expect(notPicked.steps).toEqual([{ sourceKey: 'baseScore', value: 12 }])
+  })
+
+  it('still applies the guaranteed CHA bonus alongside a choice bonus on a different ability', () => {
+    const cha = calculateAbilityScore('CHA', 12, halfElf, 0, ['STR', 'DEX'])
+    expect(cha.total).toBe(14) // 12 + guaranteed 2, no choice bonus (CHA is excluded)
+    expect(cha.steps).toEqual([
+      { sourceKey: 'baseScore', value: 12 },
+      { sourceKey: 'ancestryBonus', sourceParams: { name: 'Half-Elf' }, value: 2 },
+    ])
+  })
+
+  it('does nothing for an ancestry without a choiceAbilityBonus, even if chosenAbilityBonuses is non-empty', () => {
+    const result = calculateAbilityScore('STR', 12, human, 0, ['STR'])
+    expect(result.total).toBe(13) // just the +1 human ancestry bonus, no choice bonus
+  })
+
+  it('treats unfilled slots (null) as not chosen', () => {
+    const result = calculateAbilityScore('STR', 12, halfElf, 0, [null, 'DEX'])
+    expect(result.total).toBe(12)
   })
 })
 

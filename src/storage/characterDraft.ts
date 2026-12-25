@@ -38,6 +38,10 @@ export function loadDraft(): CharacterDraft | null {
       overrides: parsed.overrides ?? {},
       level: parsed.level ?? 1,
       ancestryId: parsed.ancestryId ?? 'human',
+      // Drafts saved before REQ-025 (ancestry choice-type bonuses) won't
+      // have these fields; default to "not chosen yet".
+      chosenAbilityBonuses: parsed.chosenAbilityBonuses ?? [],
+      chosenAncestrySkills: parsed.chosenAncestrySkills ?? [],
       classId: parsed.classId ?? 'bard',
       // Drafts saved before REQ-021 (subclass selection) won't have this
       // field; default to "not chosen yet" rather than rejecting the draft.
