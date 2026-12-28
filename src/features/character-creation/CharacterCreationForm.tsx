@@ -21,7 +21,7 @@ import type { AbilityKey } from '../../rules/types'
 import { translateTrait } from '../../i18n/translateTrait'
 import { SpellDrawer } from './SpellDrawer'
 import styles from './CharacterCreationForm.module.css'
-import { ABILITY_KEYS, LEVELS, asiBonusFor, type CharacterDraft } from './types'
+import { ABILITY_KEYS, ALIGNMENTS, LEVELS, asiBonusFor, type CharacterDraft } from './types'
 import { validateDraft } from './validation'
 
 interface CharacterCreationFormProps {
@@ -476,6 +476,21 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
         </select>
       </div>
       <div className={styles.field}>
+        <label htmlFor="alignment">{t('characterCreation.alignmentLabel')}</label>
+        <select
+          id="alignment"
+          value={value.alignment}
+          onChange={(event) => onChange({ ...value, alignment: event.target.value })}
+        >
+          <option value="">{t('characterCreation.alignmentPlaceholder')}</option>
+          {ALIGNMENTS.map((alignment) => (
+            <option key={alignment} value={alignment}>
+              {t(`alignments.${alignment}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className={styles.field}>
         <label htmlFor="armor">{t('characterCreation.armorLabel')}</label>
         <select id="armor" value={value.armorId} onChange={(event) => setArmor(event.target.value)}>
           <option value="">{t('characterCreation.noArmorOption')}</option>
@@ -734,6 +749,38 @@ export function CharacterCreationForm({ value, onChange }: CharacterCreationForm
           />
         </fieldset>
       ) : null}
+
+      <fieldset className={styles.field}>
+        <legend>{t('characterCreation.personalityTitle')}</legend>
+        <label>
+          {t('characterCreation.personalityTraitsLabel')}
+          <textarea
+            value={value.personalityTraits}
+            onChange={(event) => onChange({ ...value, personalityTraits: event.target.value })}
+          />
+        </label>
+        <label>
+          {t('characterCreation.idealsLabel')}
+          <textarea
+            value={value.ideals}
+            onChange={(event) => onChange({ ...value, ideals: event.target.value })}
+          />
+        </label>
+        <label>
+          {t('characterCreation.bondsLabel')}
+          <textarea
+            value={value.bonds}
+            onChange={(event) => onChange({ ...value, bonds: event.target.value })}
+          />
+        </label>
+        <label>
+          {t('characterCreation.flawsLabel')}
+          <textarea
+            value={value.flaws}
+            onChange={(event) => onChange({ ...value, flaws: event.target.value })}
+          />
+        </label>
+      </fieldset>
     </form>
   )
 }

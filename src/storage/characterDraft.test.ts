@@ -76,4 +76,25 @@ describe('characterDraft storage', () => {
 
     expect(loadDraft()?.abilityScoreImprovement).toEqual([null, null])
   })
+
+  it('defaults a pre-REQ-029 draft (no alignment/personality fields) to all empty', () => {
+    const legacyDraft = {
+      ruleVersion: '2014',
+      level: 1,
+      ancestryId: 'human',
+      classId: 'bard',
+      backgroundId: 'noble',
+      baseAbilityScores: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
+      chosenSkills: [],
+    }
+    localStorage.setItem('dndsheet:character-draft', JSON.stringify(legacyDraft))
+
+    const loaded = loadDraft()
+
+    expect(loaded?.alignment).toBe('')
+    expect(loaded?.personalityTraits).toBe('')
+    expect(loaded?.ideals).toBe('')
+    expect(loaded?.bonds).toBe('')
+    expect(loaded?.flaws).toBe('')
+  })
 })

@@ -27,10 +27,13 @@ describe('CharacterReview', () => {
     render(<Harness initialDraft={draft} />)
 
     // DEX final score is 15 (base 14 + human +1); its basis should be visible,
-    // not just the final number.
-    const dexRow = screen.getAllByRole('row').find((row) => row.textContent?.startsWith('DEX'))
-    expect(dexRow?.textContent).toContain('基础值 +14')
-    expect(dexRow?.textContent).toContain('人类 种族加成 +1')
+    // not just the final number. Ability scores render as boxes (TASK-055),
+    // not table rows, so find the box via the editable input inside it.
+    const dexBox = screen
+      .getByLabelText(dexAbilityInputLabel)
+      .closest(`.${reviewStyles.abilityBox}`)
+    expect(dexBox?.textContent).toContain('基础值 +14')
+    expect(dexBox?.textContent).toContain('人类 种族加成 +1')
   })
 
   it('marks proficient skills and saving throws', () => {
@@ -59,8 +62,8 @@ describe('CharacterReview', () => {
 
     fireEvent.change(dexInput, { target: { value: '18' } })
 
-    const dexRow = screen.getAllByRole('row').find((row) => row.textContent?.startsWith('DEX'))
-    expect(dexRow?.textContent).toContain('系统计算为 15')
+    const dexBox = dexInput.closest(`.${reviewStyles.abilityBox}`)
+    expect(dexBox?.textContent).toContain('系统计算为 15')
   })
 
   it('clears the override and its marker when set back to the calculated value', () => {
@@ -74,8 +77,8 @@ describe('CharacterReview', () => {
     fireEvent.change(dexInput, { target: { value: '18' } })
     fireEvent.change(dexInput, { target: { value: '15' } })
 
-    const dexRow = screen.getAllByRole('row').find((row) => row.textContent?.startsWith('DEX'))
-    expect(dexRow?.textContent).not.toContain('手动调整')
+    const dexBox = dexInput.closest(`.${reviewStyles.abilityBox}`)
+    expect(dexBox?.textContent).not.toContain('手动调整')
   })
 
   it('has a print-only plain-text duplicate of each value (REQ-005)', () => {
@@ -88,8 +91,9 @@ describe('CharacterReview', () => {
     }
     render(<Harness initialDraft={draft} />)
 
-    const dexRow = screen.getAllByRole('row').find((row) => row.textContent?.startsWith('DEX'))
-    const printValue = dexRow?.querySelector(`.${calculatedValueDisplayStyles.printOnlyValue}`)
+    const dexInput = screen.getByLabelText(dexAbilityInputLabel)
+    const dexBox = dexInput.closest(`.${reviewStyles.abilityBox}`)
+    const printValue = dexBox?.querySelector(`.${calculatedValueDisplayStyles.printOnlyValue}`)
     expect(printValue?.textContent).toBe('15')
   })
 
@@ -97,10 +101,11 @@ describe('CharacterReview', () => {
     const draft: CharacterDraft = { ...createDefaultDraft(), ancestryId: 'dwarf' }
     render(<Harness initialDraft={draft} />)
 
-    const speedRow = screen
-      .getAllByRole('row')
-      .find((row) => row.textContent?.startsWith(zhCNCommon.characterReview.speedLabel))
-    expect(speedRow?.textContent).toContain('25')
+    // Speed moved from a table row into a stat box (TASK-056), not a <tr>.
+    const speedBox = screen
+      .getByLabelText(zhCNCommon.characterReview.speedLabel)
+      .closest(`.${reviewStyles.statBox}`)
+    expect(speedBox?.textContent).toContain('25')
   })
 
   it('shows non-numeric ancestry traits and class features as plain Chinese text, not part of the calculation basis (REQ-011)', () => {
@@ -183,8 +188,13 @@ describe('CharacterReview', () => {
     const columns = sheet?.querySelectorAll(`.${reviewStyles.column}`) ?? []
     expect(columns).toHaveLength(4)
 
-    const captions = Array.from(sheet?.querySelectorAll('caption') ?? []).map((c) => c.textContent)
-    expect(captions).toEqual(
+    // Ability scores render as a heading (TASK-055's box layout, no table),
+    // the rest still render as table captions — both count as "the zone's
+    // title" for this check.
+    const titles = Array.from(
+      sheet?.querySelectorAll(`caption, .${reviewStyles.sectionTitle}`) ?? [],
+    ).map((element) => element.textContent)
+    expect(titles).toEqual(
       expect.arrayContaining([
         zhCNCommon.characterReview.abilityScoresTitle,
         zhCNCommon.characterReview.savingThrowsTitle,
@@ -193,6 +203,144 @@ describe('CharacterReview', () => {
         zhCNCommon.characterReview.featuresTitle,
       ]),
     )
+  })
+
+  describe('header strip (TASK-055/REQ-029)', () => {
+    it('shows class/level, background, race and alignment from the draft', () => {
+      const draft: CharacterDraft = {
+        ...createDefaultDraft(),
+        level: 3,
+        alignment: 'chaotic-good',
+      }
+      render(<Harness initialDraft={draft} />)
+
+      expect(screen.getByText('吟游诗人·3 级')).toBeInTheDocument()
+      expect(screen.getByText(zhCNCommon.contentNames.Noble)).toBeInTheDocument()
+      expect(screen.getByText(zhCNCommon.contentNames.Human)).toBeInTheDocument()
+      expect(screen.getByText(zhCNCommon.alignments['chaotic-good'])).toBeInTheDocument()
+    })
+
+    it('shows the unselected placeholder when no alignment is chosen', () => {
+      render(<Harness initialDraft={createDefaultDraft()} />)
+      expect(
+        screen.getByText(zhCNCommon.characterReview.headerUnselectedPlaceholder),
+      ).toBeInTheDocument()
+    })
+
+    it('renders character name/player name/experience points as disabled, always-empty fields', () => {
+      render(<Harness initialDraft={createDefaultDraft()} />)
+
+      const nameInput = screen.getByLabelText(
+        zhCNCommon.characterReview.headerCharacterNameLabel,
+      ) as HTMLInputElement
+      const playerInput = screen.getByLabelText(
+        zhCNCommon.characterReview.headerPlayerNameLabel,
+      ) as HTMLInputElement
+      const xpInput = screen.getByLabelText(
+        zhCNCommon.characterReview.headerExperienceLabel,
+      ) as HTMLInputElement
+
+      for (const input of [nameInput, playerInput, xpInput]) {
+        expect(input).toBeDisabled()
+        expect(input.value).toBe('')
+      }
+    })
+  })
+
+  describe('combat stats column (TASK-056/REQ-029)', () => {
+    it('shows proficiency bonus as its own calculated value', () => {
+      const draft: CharacterDraft = { ...createDefaultDraft(), level: 5 }
+      render(<Harness initialDraft={draft} />)
+
+      const profBonusInput = screen.getByLabelText(
+        zhCNCommon.characterReview.proficiencyBonusLabel,
+      ) as HTMLInputElement
+      // Level 5 -> ceil(5/4)+1 = 3.
+      expect(profBonusInput.value).toBe('3')
+    })
+
+    it('shows hit dice derived from the class hit die and level', () => {
+      const draft: CharacterDraft = { ...createDefaultDraft(), classId: 'fighter', level: 3 }
+      render(<Harness initialDraft={draft} />)
+      expect(screen.getByText('3d10')).toBeInTheDocument()
+    })
+
+    it('renders inspiration, current/temporary HP, death saves and equipment as disabled placeholders', () => {
+      render(<Harness initialDraft={createDefaultDraft()} />)
+
+      const inspiration = screen.getByLabelText(
+        zhCNCommon.characterReview.inspirationLabel,
+      ) as HTMLInputElement
+      expect(inspiration).toBeDisabled()
+      expect(inspiration.checked).toBe(false)
+
+      const currentHP = screen.getByLabelText(
+        zhCNCommon.characterReview.currentHPLabel,
+      ) as HTMLInputElement
+      const tempHP = screen.getByLabelText(
+        zhCNCommon.characterReview.tempHPLabel,
+      ) as HTMLInputElement
+      expect(currentHP).toBeDisabled()
+      expect(tempHP).toBeDisabled()
+
+      expect(
+        screen.getByRole('group', { name: zhCNCommon.characterReview.deathSavesLabel }),
+      ).toBeInTheDocument()
+
+      const equipmentTextarea = screen.getByLabelText(
+        zhCNCommon.characterReview.equipmentBoxTitle,
+      ) as HTMLTextAreaElement
+      expect(equipmentTextarea).toBeDisabled()
+    })
+
+    it('renders an empty attacks & spellcasting table (no weapon data modeled)', () => {
+      render(<Harness initialDraft={createDefaultDraft()} />)
+      const attacksTable = screen.getByRole('table', {
+        name: zhCNCommon.characterReview.attacksSpellcastingTitle,
+      })
+      expect(
+        within(attacksTable).getByText(zhCNCommon.characterReview.attacksNameHeader),
+      ).toBeInTheDocument()
+      expect(
+        within(attacksTable)
+          .queryAllByRole('cell')
+          .every((cell) => cell.textContent === ''),
+      ).toBe(true)
+    })
+  })
+
+  describe('personality block (TASK-057/REQ-029)', () => {
+    it('shows the four personality fields filled in on the creation form', () => {
+      const draft: CharacterDraft = {
+        ...createDefaultDraft(),
+        personalityTraits: '乐观开朗',
+        ideals: '自由至上',
+        bonds: '师父的教诲',
+        flaws: '容易冲动',
+      }
+      render(<Harness initialDraft={draft} />)
+
+      const personalityTable = screen.getByRole('table', {
+        name: zhCNCommon.characterReview.personalityBlockTitle,
+      })
+      expect(within(personalityTable).getByText('乐观开朗')).toBeInTheDocument()
+      expect(within(personalityTable).getByText('自由至上')).toBeInTheDocument()
+      expect(within(personalityTable).getByText('师父的教诲')).toBeInTheDocument()
+      expect(within(personalityTable).getByText('容易冲动')).toBeInTheDocument()
+    })
+
+    it('shows a placeholder for any of the four fields left blank', () => {
+      render(<Harness initialDraft={createDefaultDraft()} />)
+
+      const personalityTable = screen.getByRole('table', {
+        name: zhCNCommon.characterReview.personalityBlockTitle,
+      })
+      expect(
+        within(personalityTable).getAllByText(
+          zhCNCommon.characterReview.personalityEmptyPlaceholder,
+        ),
+      ).toHaveLength(4)
+    })
   })
 
   it('shows background details (tool proficiencies, languages, equipment, feature) for the default background (REQ-020)', () => {

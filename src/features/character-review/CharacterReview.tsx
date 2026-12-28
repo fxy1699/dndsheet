@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
+import { abilityModifier } from '../../calculator'
 import { translateTrait } from '../../i18n/translateTrait'
+import { ANCESTRY_BY_ID, BACKGROUND_BY_ID, CLASS_BY_ID, bard, human, noble } from '../../rules'
 import { SKILL_ABILITY } from '../../rules/skills'
 import type { CharacterDraft } from '../character-creation/types'
 import { CalculatedValueDisplay } from './CalculatedValueDisplay'
@@ -31,6 +33,9 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
   const abilityKeys = Object.keys(sheet.abilityScores) as (keyof typeof sheet.abilityScores)[]
   const skillNames = Object.keys(SKILL_ABILITY)
   const overrides = draft.overrides ?? {}
+  const selectedAncestry = ANCESTRY_BY_ID[draft.ancestryId] ?? human
+  const selectedClass = CLASS_BY_ID[draft.classId] ?? bard
+  const selectedBackground = BACKGROUND_BY_ID[draft.backgroundId] ?? noble
 
   function setOverride(fieldKey: string, next: number | undefined) {
     const nextOverrides = { ...overrides }
@@ -44,35 +49,132 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
 
   return (
     <section className={styles.review} aria-label={t('characterReview.title')}>
-      {/* REQ-010: four zones mirroring the official character sheet's first
-          page layout — ability scores, saving throws & skills, AC/HP/combat
-          stats, and features/proficiencies — instead of one long list. */}
+      {/* REQ-029: the official sheet's top info strip. Character name/player
+          name/experience points have no corresponding data anywhere in this
+          project (it isn't tracked), so those three render as disabled,
+          always-empty boxes rather than real inputs — visually present, not
+          functional, same treatment as Inspiration/Death Saves below. */}
+      <div className={styles.headerStrip}>
+        <div className={styles.headerField}>
+          <span className={styles.headerLabel}>
+            {t('characterReview.headerCharacterNameLabel')}
+          </span>
+          <input
+            className={styles.headerBlankInput}
+            disabled
+            aria-label={t('characterReview.headerCharacterNameLabel')}
+            placeholder={t('characterReview.headerNotTrackedPlaceholder')}
+          />
+        </div>
+        <div className={styles.headerField}>
+          <span className={styles.headerLabel}>{t('characterReview.headerClassLevelLabel')}</span>
+          <span className={styles.headerValue}>
+            {t('characterReview.headerClassLevelValue', {
+              className: t(`contentNames.${selectedClass.name}`),
+              level: draft.level,
+            })}
+          </span>
+        </div>
+        <div className={styles.headerField}>
+          <span className={styles.headerLabel}>{t('characterReview.headerBackgroundLabel')}</span>
+          <span className={styles.headerValue}>{t(`contentNames.${selectedBackground.name}`)}</span>
+        </div>
+        <div className={styles.headerField}>
+          <span className={styles.headerLabel}>{t('characterReview.headerPlayerNameLabel')}</span>
+          <input
+            className={styles.headerBlankInput}
+            disabled
+            aria-label={t('characterReview.headerPlayerNameLabel')}
+            placeholder={t('characterReview.headerNotTrackedPlaceholder')}
+          />
+        </div>
+        <div className={styles.headerField}>
+          <span className={styles.headerLabel}>{t('characterReview.headerRaceLabel')}</span>
+          <span className={styles.headerValue}>{t(`contentNames.${selectedAncestry.name}`)}</span>
+        </div>
+        <div className={styles.headerField}>
+          <span className={styles.headerLabel}>{t('characterReview.headerAlignmentLabel')}</span>
+          <span className={styles.headerValue}>
+            {draft.alignment
+              ? t(`alignments.${draft.alignment}`)
+              : t('characterReview.headerUnselectedPlaceholder')}
+          </span>
+        </div>
+        <div className={styles.headerField}>
+          <span className={styles.headerLabel}>{t('characterReview.headerExperienceLabel')}</span>
+          <input
+            className={styles.headerBlankInput}
+            disabled
+            aria-label={t('characterReview.headerExperienceLabel')}
+            placeholder={t('characterReview.headerNotTrackedPlaceholder')}
+          />
+        </div>
+      </div>
+
+      {/* REQ-010/REQ-029: four zones mirroring the official character sheet's
+          first page layout — ability scores, saving throws & skills, AC/HP/
+          combat stats, and features/proficiencies — instead of one long
+          list. */}
       <div className={styles.sheet}>
         <div className={styles.column}>
-          <table className={styles.table}>
-            <caption>{t('characterReview.abilityScoresTitle')}</caption>
-            <tbody>
-              {abilityKeys.map((ability) => {
-                const fieldKey = `ability.${ability}`
-                return (
-                  <tr key={ability}>
-                    <th>{ability}</th>
-                    <td>
-                      <CalculatedValueDisplay
-                        value={sheet.abilityScores[ability]}
-                        label={t('characterReview.abilityInputLabel', { ability })}
-                        override={overrides[fieldKey]}
-                        onOverrideChange={(next) => setOverride(fieldKey, next)}
-                      />
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+          <h2 className={styles.sectionTitle}>{t('characterReview.abilityScoresTitle')}</h2>
+          <div className={styles.abilityBoxGrid}>
+            {abilityKeys.map((ability) => {
+              const fieldKey = `ability.${ability}`
+              const total = sheet.abilityScores[ability].total
+              const modifier = Number.isNaN(total) ? 0 : abilityModifier(total)
+              return (
+                <div className={styles.abilityBox} key={ability}>
+                  <span className={styles.abilityBoxLabel}>{ability}</span>
+                  <span className={styles.abilityBoxModifier}>
+                    {modifier >= 0 ? `+${modifier}` : modifier}
+                  </span>
+                  <div className={styles.abilityBoxScore}>
+                    <CalculatedValueDisplay
+                      value={sheet.abilityScores[ability]}
+                      label={t('characterReview.abilityInputLabel', { ability })}
+                      override={overrides[fieldKey]}
+                      onOverrideChange={(next) => setOverride(fieldKey, next)}
+                    />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
         </div>
 
         <div className={styles.column}>
+          {/* REQ-029: Inspiration has no corresponding tracked state in this
+              project (it's a session-state toggle, not a build-time choice),
+              so it renders as a disabled, always-unchecked checkbox — same
+              treatment as Death Saves below. Proficiency Bonus was already
+              being computed and folded into every saving-throw/skill
+              breakdown since PHASE-01, but TASK-055 missed surfacing it as
+              its own field; added here as part of TASK-056's pass over this
+              column. */}
+          <div className={styles.combatTopRow}>
+            <div className={styles.statBox}>
+              <span className={styles.statBoxLabel}>{t('characterReview.inspirationLabel')}</span>
+              <input
+                type="checkbox"
+                disabled
+                checked={false}
+                aria-label={t('characterReview.inspirationLabel')}
+              />
+            </div>
+            <div className={styles.statBox}>
+              <span className={styles.statBoxLabel}>
+                {t('characterReview.proficiencyBonusLabel')}
+              </span>
+              <CalculatedValueDisplay
+                value={sheet.proficiencyBonus}
+                label={t('characterReview.proficiencyBonusLabel')}
+                override={overrides.proficiencyBonus}
+                onOverrideChange={(next) => setOverride('proficiencyBonus', next)}
+              />
+            </div>
+          </div>
+
           <table className={styles.table}>
             <caption>{t('characterReview.savingThrowsTitle')}</caption>
             <tbody>
@@ -81,7 +183,9 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
                 const fieldKey = `savingThrow.${ability}`
                 return (
                   <tr key={ability}>
-                    <th className={proficient ? styles.proficient : undefined}>
+                    <th
+                      className={`${styles.profRow} ${proficient ? styles.proficient : ''}`.trim()}
+                    >
                       {ability}
                       {proficient ? t('characterReview.proficientMarker') : null}
                     </th>
@@ -108,7 +212,9 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
                 const fieldKey = `skill.${skill}`
                 return (
                   <tr key={skill}>
-                    <th className={proficient ? styles.proficient : undefined}>
+                    <th
+                      className={`${styles.profRow} ${proficient ? styles.proficient : ''}`.trim()}
+                    >
                       {skillLabel}
                       {proficient ? t('characterReview.proficientMarker') : null}
                     </th>
@@ -128,39 +234,52 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
         </div>
 
         <div className={styles.column}>
+          <h2 className={styles.sectionTitle}>{t('characterReview.combatStatsTitle')}</h2>
+
+          <div className={styles.combatTopRow}>
+            <div className={styles.statBox}>
+              <span className={styles.statBoxLabel}>{t('characterReview.armorClassLabel')}</span>
+              <CalculatedValueDisplay
+                value={sheet.armorClass}
+                label={t('characterReview.armorClassLabel')}
+                override={overrides.armorClass}
+                onOverrideChange={(next) => setOverride('armorClass', next)}
+              />
+            </div>
+            <div className={styles.statBox}>
+              <span className={styles.statBoxLabel}>{t('characterReview.initiativeLabel')}</span>
+              <CalculatedValueDisplay
+                value={sheet.initiative}
+                label={t('characterReview.initiativeLabel')}
+                override={overrides.initiative}
+                onOverrideChange={(next) => setOverride('initiative', next)}
+              />
+            </div>
+            <div className={styles.statBox}>
+              <span className={styles.statBoxLabel}>{t('characterReview.speedLabel')}</span>
+              <CalculatedValueDisplay
+                value={sheet.speed}
+                label={t('characterReview.speedLabel')}
+                override={overrides.speed}
+                onOverrideChange={(next) => setOverride('speed', next)}
+              />
+            </div>
+          </div>
+
           <table className={styles.table}>
-            <caption>{t('characterReview.combatStatsTitle')}</caption>
             <tbody>
+              {/* REQ-029: only the maximum is ever calculated by this
+                  project (it's a build-time tool, not a play-time HP
+                  tracker) — current/temporary HP render as disabled, always-
+                  empty boxes, same treatment as the header's blank fields. */}
               <tr>
-                <th>{t('characterReview.armorClassLabel')}</th>
+                <th>{t('characterReview.currentHPLabel')}</th>
                 <td>
-                  <CalculatedValueDisplay
-                    value={sheet.armorClass}
-                    label={t('characterReview.armorClassLabel')}
-                    override={overrides.armorClass}
-                    onOverrideChange={(next) => setOverride('armorClass', next)}
-                  />
-                </td>
-              </tr>
-              <tr>
-                <th>{t('characterReview.initiativeLabel')}</th>
-                <td>
-                  <CalculatedValueDisplay
-                    value={sheet.initiative}
-                    label={t('characterReview.initiativeLabel')}
-                    override={overrides.initiative}
-                    onOverrideChange={(next) => setOverride('initiative', next)}
-                  />
-                </td>
-              </tr>
-              <tr>
-                <th>{t('characterReview.speedLabel')}</th>
-                <td>
-                  <CalculatedValueDisplay
-                    value={sheet.speed}
-                    label={t('characterReview.speedLabel')}
-                    override={overrides.speed}
-                    onOverrideChange={(next) => setOverride('speed', next)}
+                  <input
+                    className={styles.headerBlankInput}
+                    disabled
+                    aria-label={t('characterReview.currentHPLabel')}
+                    placeholder={t('characterReview.headerNotTrackedPlaceholder')}
                   />
                 </td>
               </tr>
@@ -176,6 +295,26 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
                 </td>
               </tr>
               <tr>
+                <th>{t('characterReview.tempHPLabel')}</th>
+                <td>
+                  <input
+                    className={styles.headerBlankInput}
+                    disabled
+                    aria-label={t('characterReview.tempHPLabel')}
+                    placeholder={t('characterReview.headerNotTrackedPlaceholder')}
+                  />
+                </td>
+              </tr>
+              <tr>
+                <th>{t('characterReview.hitDiceLabel')}</th>
+                <td>
+                  {t('characterReview.hitDiceValue', {
+                    count: draft.level,
+                    die: selectedClass.hitDie,
+                  })}
+                </td>
+              </tr>
+              <tr>
                 <th>{t('characterReview.passivePerceptionLabel')}</th>
                 <td>
                   <CalculatedValueDisplay
@@ -188,6 +327,81 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
               </tr>
             </tbody>
           </table>
+
+          {/* REQ-029: Death Saves track in-session state this build-time tool
+              never tracks (no combat/HP-loss simulation); the six circles are
+              decorative placeholders, not interactive. */}
+          <fieldset className={styles.deathSaves}>
+            <legend>{t('characterReview.deathSavesLabel')}</legend>
+            <div className={styles.deathSavesRow}>
+              <span>{t('characterReview.deathSavesSuccessLabel')}</span>
+              {[0, 1, 2].map((i) => (
+                <span key={i} className={styles.deathSaveCircle} aria-hidden="true" />
+              ))}
+            </div>
+            <div className={styles.deathSavesRow}>
+              <span>{t('characterReview.deathSavesFailureLabel')}</span>
+              {[0, 1, 2].map((i) => (
+                <span key={i} className={styles.deathSaveCircle} aria-hidden="true" />
+              ))}
+            </div>
+          </fieldset>
+
+          {/* REQ-029: attacks/weapon data is out of this project's scope
+              (REQ-024/PHASE-07's "no combat actions" boundary) — the table
+              renders its header and empty rows only, never real data, same
+              treatment as the blank header fields above. */}
+          <table className={styles.table}>
+            <caption>{t('characterReview.attacksSpellcastingTitle')}</caption>
+            <thead>
+              <tr>
+                <th>{t('characterReview.attacksNameHeader')}</th>
+                <th>{t('characterReview.attacksAtkBonusHeader')}</th>
+                <th>{t('characterReview.attacksDamageHeader')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[0, 1, 2].map((i) => (
+                <tr key={i}>
+                  <td />
+                  <td />
+                  <td />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          {/* REQ-029: equipment/currency tracking needs an item/currency
+              system this project doesn't have — blank framework only. */}
+          <fieldset className={styles.equipmentBox}>
+            <legend>{t('characterReview.equipmentBoxTitle')}</legend>
+            <textarea
+              className={styles.equipmentTextarea}
+              disabled
+              aria-label={t('characterReview.equipmentBoxTitle')}
+              placeholder={t('characterReview.headerNotTrackedPlaceholder')}
+            />
+            <div className={styles.currencyRow}>
+              {(
+                [
+                  'currencyCPLabel',
+                  'currencySPLabel',
+                  'currencyEPLabel',
+                  'currencyGPLabel',
+                  'currencyPPLabel',
+                ] as const
+              ).map((key) => (
+                <label key={key} className={styles.currencyField}>
+                  {t(`characterReview.${key}`)}
+                  <input
+                    className={styles.headerBlankInput}
+                    disabled
+                    aria-label={t(`characterReview.${key}`)}
+                  />
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
           {sheet.spellcasting ? (
             <table className={styles.table}>
@@ -337,6 +551,35 @@ export function CharacterReview({ draft, onDraftChange }: CharacterReviewProps) 
                     '：' +
                     translateTrait(sheet.backgroundDetails.feature.description)}
                 </td>
+              </tr>
+            </tbody>
+          </table>
+
+          {/* REQ-029: TASK-054's four open-text fields, shown here for the
+              first time — the creation form collected them but nothing
+              displayed them before this task. Plain text like the features/
+              background tables above: never part of the calculation basis,
+              never overridable. */}
+          <table className={styles.table}>
+            <caption>{t('characterReview.personalityBlockTitle')}</caption>
+            <tbody>
+              <tr>
+                <th>{t('characterReview.personalityTraitsLabel')}</th>
+                <td>
+                  {draft.personalityTraits || t('characterReview.personalityEmptyPlaceholder')}
+                </td>
+              </tr>
+              <tr>
+                <th>{t('characterReview.idealsLabel')}</th>
+                <td>{draft.ideals || t('characterReview.personalityEmptyPlaceholder')}</td>
+              </tr>
+              <tr>
+                <th>{t('characterReview.bondsLabel')}</th>
+                <td>{draft.bonds || t('characterReview.personalityEmptyPlaceholder')}</td>
+              </tr>
+              <tr>
+                <th>{t('characterReview.flawsLabel')}</th>
+                <td>{draft.flaws || t('characterReview.personalityEmptyPlaceholder')}</td>
               </tr>
             </tbody>
           </table>

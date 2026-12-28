@@ -1,8 +1,8 @@
 # 文档与项目变更记录
 
 状态：维护中
-版本：2.0
-基线日期：2026-12-23
+版本：2.9
+基线日期：2026-12-28
 维护角色：变更记录维护人
 状态确认日期：待定
 
@@ -18,6 +18,51 @@
 - 同一变化只在本文件写一次。关联文档通过链接引用这条变化，避免维护两份相同历史。
 
 ## 变更记录
+
+### 2026-12-28（续）
+
+- **产品** `PHASE-09`（核对/交付页面视觉复刻）正式验收通过：用户复核 `TASK-058` 的 Agent 自测证据（样例 CA/CB 在真实浏览器里走完建卡→核对流程的记录，含打印预览核对）后确认，`AC-035` 状态改为"已验收"，`PHASE-09` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-09` 全部验收完成。下一步是规划后续 Phase 方向。详见 [Phase 09](development/phase-09-review-page-visual-replication.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
+
+### 2026-12-28
+
+- **产品** 完成 `TASK-058`（确定并执行代表性验收样例），`PHASE-09` 全部任务完成：用 2 个代表性样例（样例 CA：5 级人类战士/链甲+盾牌/阵营/性格特质全填；样例 CB：3 级精灵法师/阵营未选择/性格字段留空）通过 Playwright 走完建卡→核对流程，覆盖全部"有数据"区块取值、阵营选择与未选占位、性格特质四字段填写与"未填写"占位、施法区块在新版式下的展示、12 个禁用态空白字段、打印预览下内容完整。`AC-035` 已记录 Agent 自测结果，状态为"待验收"，`PHASE-09` 文档状态改为"待验收"，等待用户复核后正式确认。`docs/traceability.md`、`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。详见 [Phase 09 实际交付](development/phase-09-review-page-visual-replication.md#task-058-确定并执行代表性验收样例对应-ac-035)。
+
+### 2026-12-25（续 19）
+
+- **开发** 完成 `TASK-057`（核对页面特性与性格区重做）：核对页面第 4 列新增"性格特质"表格，展示 `TASK-054` 收集但此前从未显示过的性格特质/理想/羁绊/缺点四个字段（空字段显示"未填写"占位）。确认"特性与熟练项区"/"其他熟练项与语言"本身已在 `PHASE-02`/`05` 存在、且已从 `TASK-055` 的全局 `.table` 样式继承视觉效果，本任务不改动其结构；`TASK-053` 设计规范把"其他熟练与语言"画在第 2 列，但保持现状不搬迁，理由记录在 Phase 文档。单元测试 264→266；另用 Playwright 在真实浏览器核对展示效果。`PHASE-09` 下一步是 `TASK-058` 确定并执行代表性验收样例。详见 [Phase 09 实际交付](development/phase-09-review-page-visual-replication.md#task-057-核对页面特性与性格区重做)。
+
+### 2026-12-25（续 18）
+
+- **开发** 完成 `TASK-056`（核对页面 AC/生命值/攻击区重做）：`deriveCharacterSheet.ts` 新增 `proficiencyBonus` 字段（修正 `TASK-055` 遗漏——熟练加值早就在计算依据里用到但从未单独展示）；核对页面第 2 列顶部新增灵感（空白禁用）+ 熟练加值（数据）方框；第 3 列 AC/先攻/速度改成三格一行方框，生命值拆成当前（空白）/最大（数据）/临时（空白）三行，新增生命骰文本展示、死亡豁免（空白装饰圆圈）、攻击与法术施法（空白表格）、装备（空白文本框+货币格）。单元测试 259→264。另发现本地检查清单一直缺了 `pnpm format:check`，`TASK-055` 的 PR 曾因此在 CI 才被挡下，`TASK-056` 起补上。详见 [Phase 09 实际交付](development/phase-09-review-page-visual-replication.md#task-056-核对页面-ac生命值攻击区重做)。
+
+### 2026-12-25（续 17）
+
+- **开发** 完成 `TASK-055`（核对页面头部与属性/豁免/技能区重做）：核对页面整体应用纸张底色/暗红棕色双线边框/衬线字体（保留 `Noto Sans SC` 中文回退，避免重新引入 `REQ-005` 的打印丢字问题）；新增头部信息条（角色名/玩家姓名/经验值为禁用态空白框，职业与等级/背景/种族/阵营填真实数据）；属性区从表格改成盾牌状方框（大号调整值+可编辑分数，圆角而非真圆形裁剪，因为计算依据文字和手动调整标记裁不进圆里）；豁免/技能表格加上双线框和熟练圆点标记（纯装饰，不改变原有文字）。单元测试 256→259（4 个依赖"属性是表格行"的旧测试改为用 `closest('.abilityBox')` 定位）；另用 Playwright 在真实浏览器截图核对视觉效果。详见 [Phase 09 实际交付](development/phase-09-review-page-visual-replication.md#task-055-核对页面头部与属性豁免技能区重做)。
+
+### 2026-12-25（续 16）
+
+- **开发** 完成 `TASK-054`（数据模型扩展与填卡表单接入）：`CharacterDraft` 新增 `alignment`（9 选 1 下拉）、`personalityTraits`/`ideals`/`bonds`/`flaws`（四个开放文本框），均不接入计算依据、不参与必填校验。填卡表单新增对应交互，`storage/characterDraft.ts` 补上旧草稿迁移默认值。单元测试 252→256；额外用 Playwright 在真实浏览器核对填写与 `REQ-006` 自动保存/恢复正确，不止是单元测试通过。顺带修正 `TASK-053` 设计规范里一处事实错误（先攻其实早在 `PHASE-01` 就已展示，不是本轮新增）。`PHASE-09` 下一步是 `TASK-055`。详见 [Phase 09 实际交付](development/phase-09-review-page-visual-replication.md#task-054-数据模型扩展与填卡表单接入)。
+
+### 2026-12-25（续 15）
+
+- **开发** 完成 `TASK-053`（视觉设计规范整理）：产出核对/交付页面视觉复刻的设计 token（纸张底色/暗红棕色框线/衬线字体等风格致敬级别规范，不照搬官方字体/图形文件）、四列版面结构和字段级渲染对照表，供 `TASK-054`~`TASK-057` 实施参照。`PHASE-09`、Roadmap、开发进度状态改为"进行中"。详见 [Phase 09 实际交付](development/phase-09-review-page-visual-replication.md#实际交付)。
+
+### 2026-12-25（续 14）
+
+- **开发** `PHASE-09`（核对/交付页面视觉复刻）完成任务拆解：核对官方卡第一页完整区块清单，按"有数据/不建模机制/不追踪游戏进程/新增数据字段"四类处理方式逐一分类（新增字段为阵营下拉 + 性格特质/理想/羁绊/缺点四个文本框），登记 `TASK-053`~`TASK-058`。`docs/development/timeline.md` 更新下一步。详见 [Phase 09 任务拆解](development/phase-09-review-page-visual-replication.md#任务拆解)。
+
+### 2026-12-25（续 13）
+
+- **产品** `PHASE-09`（核对/交付页面视觉复刻）PRD 正式评审确认：`REQ-029`/`AC-035` 登记，PRD 升级到版本 9.0。核对/交付页面的视觉版式从朴素表格改为复刻 2014 PHB 官方角色卡第一页的视觉效果，覆盖官方卡第一页全部区块；项目不建模的机制（攻击与法术施法表格）复刻空白框架不填数据；"性格特质/理想/羁绊/缺点"升级为新增的开放文本输入框。`docs/development/roadmap.md`、`docs/development/timeline.md` 同步新增 `PHASE-09` 行。详见 [PRD](PRD.md#phase-09-已确认的评审结论)。
+- **架构** `ADR-0001` 追加 Amendment（版本 1.1→1.2）：记录"完全复刻官方角色卡视觉版式"这个决策的授权风险——WotC Fan Content Policy 没有明确澄清"重新绘制一份视觉上相同的表单版式"是否属于被禁止的"verbatim copying"，用户在知悉这一灰色地带后明确选择接受风险继续推进。详见 [ADR-0001 Amendment](architecture/decisions/0001-dnd-rule-content-sourcing.md#2026-12-25角色卡视觉版式复刻的授权风险)。
+
+### 2026-12-25（续 12）
+
+- **发布** 发布 `v0.3.0`：`develop` 分支合并到 `main`（`gh pr merge --merge`，保留合并提交而非 squash，避免重复此前 `v0.2.0` 发布时的祖先关系断裂问题），打上 annotated tag `v0.3.0` 并推送，锁定 `PHASE-03`~`PHASE-08`、PRD 版本基线 8.0、`AC-018`~`AC-034`。同步发布 GitHub Release，按 Conventional Commits 的 `type`（feat/fix/docs）分组整理本轮提交记录。详见 [GitHub Release](https://github.com/fxy1699/dndsheet/releases/tag/v0.3.0)。
+
+### 2026-12-25（续 11）
+
+- **文档** README 更新产品范围说明到 `PHASE-08`：版本 0.1→0.2，基线日期更新，替换掉仍停留在首版固定组合（人类/吟游诗人/贵族）的过时描述，改为准确反映当前 9 种族/12 职业（含约 40 个子职业）/13 个标准背景/护甲盾牌系统/选择类加成等职业特性的范围。详见 [README](../README.md)。
 
 ### 2026-12-25（续 10）
 

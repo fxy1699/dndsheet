@@ -59,6 +59,13 @@ export function loadDraft(): CharacterDraft | null {
       chosenSpells: parsed.chosenSpells ?? legacy.chosenLevel1Spells ?? [],
       // Drafts saved before REQ-016 (ASI) won't have this field either.
       abilityScoreImprovement: parsed.abilityScoreImprovement ?? [null, null],
+      // Drafts saved before REQ-029 (alignment/personality block) won't have
+      // these fields; default to "not filled in" (all empty).
+      alignment: parsed.alignment ?? '',
+      personalityTraits: parsed.personalityTraits ?? '',
+      ideals: parsed.ideals ?? '',
+      bonds: parsed.bonds ?? '',
+      flaws: parsed.flaws ?? '',
     }
   } catch (error) {
     console.error('Failed to load character draft', error)

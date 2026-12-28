@@ -569,4 +569,33 @@ describe('CharacterCreationForm', () => {
     fireEvent.change(screen.getByRole('combobox', { name: '等级' }), { target: { value: '1' } })
     expect(screen.getByRole('button', { name: /选择法术.*0\// })).toBeInTheDocument()
   })
+
+  describe('alignment and personality block (TASK-054/REQ-029)', () => {
+    it('defaults alignment to unselected and offers all 9 options', () => {
+      render(<Harness />)
+      const alignmentSelect = screen.getByRole('combobox', { name: '阵营' })
+      expect(alignmentSelect).toHaveValue('')
+      expect(within(alignmentSelect).getAllByRole('option')).toHaveLength(10)
+    })
+
+    it('updates the draft when an alignment is picked', () => {
+      render(<Harness />)
+      fireEvent.change(screen.getByRole('combobox', { name: '阵营' }), {
+        target: { value: 'chaotic-good' },
+      })
+      expect(screen.getByRole('combobox', { name: '阵营' })).toHaveValue('chaotic-good')
+    })
+
+    it('updates the draft when the four personality text fields are filled in', () => {
+      render(<Harness />)
+      fireEvent.change(screen.getByLabelText('性格特质'), { target: { value: '乐观' } })
+      fireEvent.change(screen.getByLabelText('理想'), { target: { value: '自由' } })
+      fireEvent.change(screen.getByLabelText('羁绊'), { target: { value: '师父' } })
+      fireEvent.change(screen.getByLabelText('缺点'), { target: { value: '冲动' } })
+      expect(screen.getByLabelText('性格特质')).toHaveValue('乐观')
+      expect(screen.getByLabelText('理想')).toHaveValue('自由')
+      expect(screen.getByLabelText('羁绊')).toHaveValue('师父')
+      expect(screen.getByLabelText('缺点')).toHaveValue('冲动')
+    })
+  })
 })
