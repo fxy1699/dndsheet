@@ -1,8 +1,8 @@
 # 需求与验收追踪表
 
 状态：维护中
-版本：2.8
-基线日期：2026-12-25
+版本：2.9
+基线日期：2026-12-28
 维护角色：需求与验收追踪维护人
 状态确认日期：待定
 
@@ -88,7 +88,7 @@
 | `AC-032` | 游荡者/吟游诗人专精选择后，对应技能检定计算依据体现双倍熟练加值 | 已验收 | `PHASE-08` | `REQ-026` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
 | `AC-033` | 超魔法选项在职业特性区块正确展示已选内容 | 已验收 | `PHASE-08` | `REQ-027` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
 | `AC-034` | 野蛮人/武僧选择无护甲时 AC 使用对应的特殊公式 | 已验收 | `PHASE-08` | `REQ-028` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
-| `AC-035` | 核对/交付页面按官方角色卡第一页视觉还原，有数据区块取值正确，新增文本区块可填写并展示 | 待验收 | `PHASE-09` | `REQ-029` | Phase 09 文档待建立 |
+| `AC-035` | 核对/交付页面按官方角色卡第一页视觉还原，有数据区块取值正确，新增文本区块可填写并展示 | 待验收 | `PHASE-09` | `REQ-029` | [Phase 09 验收](development/phase-09-review-page-visual-replication.md#验收场景和验证方法) |
 
 ## 更新时机
 
