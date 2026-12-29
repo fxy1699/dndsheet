@@ -1,7 +1,7 @@
 # 文档与项目变更记录
 
 状态：维护中
-版本：3.0
+版本：3.1
 基线日期：2026-12-29
 维护角色：变更记录维护人
 状态确认日期：待定
@@ -18,6 +18,10 @@
 - 同一变化只在本文件写一次。关联文档通过链接引用这条变化，避免维护两份相同历史。
 
 ## 变更记录
+
+### 2026-12-29（续）
+
+- **开发** `PHASE-10`（核对/交付流程合并）完成任务拆解：确定实现方案——`CharacterCreationForm`/`CharacterReview` 合并成一个组件，每个字段的渲染改成"控件+紧跟计算结果"一体；新增预览/导出模式开关（参照 `DaggerHeart-CharacterSheet` 的 `isPreviewMode`），控件在预览模式下换成只读文字展示。登记 `TASK-059`~`TASK-064`。`docs/development/timeline.md` 更新下一步。详见 [Phase 10 任务拆解](development/phase-10-merge-review-into-creation.md#任务拆解)。
 
 ### 2026-12-29
 
