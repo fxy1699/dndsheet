@@ -1,12 +1,12 @@
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 1.5rem;
-}
-
+/* REQ-031 (TASK-061): these fieldset/grid/list utility classes are now used
+   directly inside the sheet's columns (see CharacterSheet.sheet.module.css)
+   instead of inside a separate narrow `.form` wrapper — that wrapper and the
+   lone `.abilityInput` rule it styled were removed once every control moved
+   into the sheet layout. The print stopgap from TASK-060 (hiding a separate
+   `.form` block) is gone for the same reason: there's no longer a distinct
+   block to hide, since controls are interleaved with the calculated content
+   they affect. TASK-063's delivery-mode toggle will handle print/preview
+   properly by swapping controls for read-only text. */
 .field {
   display: flex;
   flex-direction: column;
@@ -19,10 +19,6 @@
   gap: 0.75rem;
 }
 
-.abilityInput {
-  width: 100%;
-}
-
 .skillList {
   display: flex;
   flex-direction: column;
@@ -32,15 +28,4 @@
 .fieldError {
   color: #c0392b;
   font-size: 0.85em;
-}
-
-/* TASK-060: the form and the sheet now render on the same page (no more
-   separate "review" step), so printing would otherwise include the raw
-   editable controls above the sheet. Hiding the form on print is a stopgap
-   until TASK-063's delivery-mode toggle replaces controls with read-only
-   text throughout — printing already only wants the sheet. */
-@media print {
-  .form {
-    display: none;
-  }
 }

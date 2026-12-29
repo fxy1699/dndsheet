@@ -135,7 +135,9 @@ describe('CharacterSheet', () => {
 
     it('caps the bard skill choice at 3', () => {
       render(<Harness />)
-      const checkboxes = screen.getAllByRole('checkbox')
+      const checkboxes = within(screen.getByRole('group', { name: '技能熟练' })).getAllByRole(
+        'checkbox',
+      )
       fireEvent.click(checkboxes[0])
       fireEvent.click(checkboxes[1])
       fireEvent.click(checkboxes[2])
@@ -156,7 +158,9 @@ describe('CharacterSheet', () => {
 
     it('switching class resets the skill choice to fit the new class (REQ-008)', () => {
       render(<Harness />)
-      const checkboxes = screen.getAllByRole('checkbox')
+      const checkboxes = within(screen.getByRole('group', { name: '技能熟练' })).getAllByRole(
+        'checkbox',
+      )
       fireEvent.click(checkboxes[0])
       expect(screen.getByText(/1\/3/)).toBeInTheDocument()
 
@@ -808,8 +812,8 @@ describe('CharacterSheet', () => {
       )
     })
 
-    describe('header strip (REQ-029)', () => {
-      it('shows class/level, background, race and alignment from the draft', () => {
+    describe('header strip (REQ-029/REQ-031)', () => {
+      it('shows class/level/background/race/alignment as selects with the draft values (TASK-061)', () => {
         const draft: CharacterDraft = {
           ...createDefaultDraft(),
           level: 3,
@@ -817,26 +821,21 @@ describe('CharacterSheet', () => {
         }
         render(<Harness initialDraft={draft} />)
 
-        // Several of these strings also appear as <option> text in the form
-        // section now that both render on the same page, so these assertions
-        // scope to the header's display spans specifically rather than
-        // `getByText` (which would otherwise be ambiguous).
-        const headerValues = () =>
-          Array.from(document.querySelectorAll(`.${reviewStyles.headerValue}`)).map(
-            (el) => el.textContent,
-          )
-        expect(screen.getByText('吟游诗人·3 级')).toBeInTheDocument()
-        expect(headerValues()).toContain(zhCNCommon.contentNames.Noble)
-        expect(headerValues()).toContain(zhCNCommon.contentNames.Human)
-        expect(headerValues()).toContain(zhCNCommon.alignments['chaotic-good'])
+        // REQ-031: these are now the same selects the "form controls" tests
+        // exercise, relocated into the header strip — not read-only spans.
+        expect(screen.getByRole('combobox', { name: '等级' })).toHaveValue('3')
+        expect(screen.getByRole('combobox', { name: '职业' })).toHaveValue('bard')
+        expect(screen.getByRole('combobox', { name: '背景' })).toHaveValue('noble')
+        expect(screen.getByRole('combobox', { name: '种族' })).toHaveValue('human')
+        expect(screen.getByRole('combobox', { name: '阵营' })).toHaveValue('chaotic-good')
       })
 
-      it('shows the unselected placeholder when no alignment is chosen', () => {
+      it('shows the unselected placeholder option when no alignment is chosen', () => {
         render(<Harness initialDraft={createDefaultDraft()} />)
-        const headerValues = Array.from(
-          document.querySelectorAll(`.${reviewStyles.headerValue}`),
-        ).map((el) => el.textContent)
-        expect(headerValues).toContain(zhCNCommon.characterReview.headerUnselectedPlaceholder)
+        expect(screen.getByRole('combobox', { name: '阵营' })).toHaveValue('')
+        expect(
+          screen.getByRole('option', { name: zhCNCommon.characterCreation.alignmentPlaceholder }),
+        ).toBeInTheDocument()
       })
 
       it('renders character name/player name/experience points as disabled, always-empty fields', () => {
