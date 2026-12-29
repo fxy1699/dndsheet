@@ -33,3 +33,14 @@
   color: #c0392b;
   font-size: 0.85em;
 }
+
+/* TASK-060: the form and the sheet now render on the same page (no more
+   separate "review" step), so printing would otherwise include the raw
+   editable controls above the sheet. Hiding the form on print is a stopgap
+   until TASK-063's delivery-mode toggle replaces controls with read-only
+   text throughout — printing already only wants the sheet. */
+@media print {
+  .form {
+    display: none;
+  }
+}
