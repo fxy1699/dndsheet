@@ -1,7 +1,7 @@
 # 需求与验收追踪表
 
 状态：维护中
-版本：3.2
+版本：3.3
 基线日期：2026-12-29
 维护角色：需求与验收追踪维护人
 状态确认日期：待定
@@ -92,9 +92,9 @@
 | `AC-033` | 超魔法选项在职业特性区块正确展示已选内容 | 已验收 | `PHASE-08` | `REQ-027` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
 | `AC-034` | 野蛮人/武僧选择无护甲时 AC 使用对应的特殊公式 | 已验收 | `PHASE-08` | `REQ-028` | [Phase 08 验收](development/phase-08-choice-bonuses-and-unarmored-defense.md#验收场景和验证方法) |
 | `AC-035` | 核对/交付页面按官方角色卡第一页视觉还原，有数据区块取值正确，新增文本区块可填写并展示 | 已验收 | `PHASE-09` | `REQ-029` | [Phase 09 验收](development/phase-09-review-page-visual-replication.md#验收场景和验证方法) |
-| `AC-036` | 填卡页面合并了原核对步骤，交付通过页面内模式切换触发，不跳转独立页面 | 待验收 | `PHASE-10` | `REQ-030` | [Phase 10 验收](development/phase-10-merge-review-into-creation.md#ac-036-核对交付流程合并填卡页面本身即最终卡面交付通过页面内模式切换触发) |
-| `AC-037` | 填卡页面每个字段旁实时展示计算依据，支持手动覆盖，不需要进入核对才能看到 | 待验收 | `PHASE-10` | `REQ-031` | [Phase 10 验收](development/phase-10-merge-review-into-creation.md#ac-037-填卡页面每个字段旁实时展示计算依据支持手动覆盖不需要进入核对才能看到) |
-| `AC-038` | 必填项未填完时仍可查看结果/触发交付，基础值缺失时计算结果显示占位符而非 NaN | 待验收 | `PHASE-10` | `REQ-032` | [Phase 10 验收](development/phase-10-merge-review-into-creation.md#ac-038-必填项未填完时仍可查看结果触发交付基础值缺失时计算结果显示占位符而非-nan) |
+| `AC-036` | 填卡页面合并了原核对步骤，交付通过页面内模式切换触发，不跳转独立页面 | 已验收 | `PHASE-10` | `REQ-030` | [Phase 10 验收](development/phase-10-merge-review-into-creation.md#ac-036-核对交付流程合并填卡页面本身即最终卡面交付通过页面内模式切换触发) |
+| `AC-037` | 填卡页面每个字段旁实时展示计算依据，支持手动覆盖，不需要进入核对才能看到 | 已验收 | `PHASE-10` | `REQ-031` | [Phase 10 验收](development/phase-10-merge-review-into-creation.md#ac-037-填卡页面每个字段旁实时展示计算依据支持手动覆盖不需要进入核对才能看到) |
+| `AC-038` | 必填项未填完时仍可查看结果/触发交付，基础值缺失时计算结果显示占位符而非 NaN | 已验收 | `PHASE-10` | `REQ-032` | [Phase 10 验收](development/phase-10-merge-review-into-creation.md#ac-038-必填项未填完时仍可查看结果触发交付基础值缺失时计算结果显示占位符而非-nan) |
 
 ## 更新时机
 
