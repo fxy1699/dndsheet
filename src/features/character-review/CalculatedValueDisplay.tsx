@@ -20,6 +20,13 @@ interface CalculatedValueDisplayProps {
   /** Current house-rule override for this field, if any (REQ-007). */
   override?: number
   onOverrideChange: (next: number | undefined) => void
+  /**
+   * REQ-030 (TASK-063): delivery/preview mode shows the final value as plain
+   * text instead of an editable input — the sheet is meant to look finished,
+   * not still-editable, once the player switches into it. The breakdown and
+   * manual-adjustment marker stay visible either way.
+   */
+  readOnly?: boolean
 }
 
 // REQ-004: every calculated value on the review screen shows its basis, not
@@ -30,6 +37,7 @@ export function CalculatedValueDisplay({
   label,
   override,
   onOverrideChange,
+  readOnly = false,
 }: CalculatedValueDisplayProps) {
   const { t } = useTranslation()
   const isOverridden = override !== undefined && override !== value.total
@@ -58,21 +66,28 @@ export function CalculatedValueDisplay({
     onOverrideChange(next === value.total ? undefined : next)
   }
 
+  const textValue = isMissingBase ? t('characterReview.missingValuePlaceholder') : displayedValue
+
   return (
     <span>
-      <input
-        aria-label={label}
-        type="number"
-        className={styles.screenOnlyInput}
-        value={isMissingBase ? '' : displayedValue}
-        placeholder={isMissingBase ? t('characterReview.missingValuePlaceholder') : undefined}
-        onChange={(event) => handleChange(event.target.value)}
-      />
-      {/* Printing a live <input> value is unreliable across browsers, so the
-          delivered sheet (REQ-005) shows this plain-text duplicate instead. */}
-      <span className={styles.printOnlyValue}>
-        {isMissingBase ? t('characterReview.missingValuePlaceholder') : displayedValue}
-      </span>
+      {readOnly ? (
+        <span>{textValue}</span>
+      ) : (
+        <>
+          <input
+            aria-label={label}
+            type="number"
+            className={styles.screenOnlyInput}
+            value={isMissingBase ? '' : displayedValue}
+            placeholder={isMissingBase ? t('characterReview.missingValuePlaceholder') : undefined}
+            onChange={(event) => handleChange(event.target.value)}
+          />
+          {/* Printing a live <input> value is unreliable across browsers, so
+              the delivered sheet (REQ-005) shows this plain-text duplicate
+              instead. */}
+          <span className={styles.printOnlyValue}>{textValue}</span>
+        </>
+      )}
       {isSystemValueMissing ? (
         <span className={styles.breakdown}> ({t('characterReview.missingValueHint')})</span>
       ) : (
