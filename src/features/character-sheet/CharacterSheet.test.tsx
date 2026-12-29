@@ -986,14 +986,85 @@ describe('CharacterSheet', () => {
       )
     })
 
-    it('has a visible print button that calls window.print()', () => {
+    it('shows the print button only after entering preview mode, and it calls window.print()', () => {
       const printSpy = vi.spyOn(window, 'print').mockImplementation(() => undefined)
       render(<Harness initialDraft={createDefaultDraft()} />)
 
+      expect(
+        screen.queryByRole('button', { name: zhCNCommon.characterReview.printButton }),
+      ).not.toBeInTheDocument()
+      fireEvent.click(
+        screen.getByRole('button', { name: zhCNCommon.characterCreation.enterPreviewButton }),
+      )
       fireEvent.click(screen.getByRole('button', { name: zhCNCommon.characterReview.printButton }))
 
       expect(printSpy).toHaveBeenCalledOnce()
       printSpy.mockRestore()
+    })
+
+    describe('delivery/preview mode (TASK-063/REQ-030)', () => {
+      it('replaces selects, checkboxes and text inputs with plain text once in preview mode', () => {
+        const draft: CharacterDraft = {
+          ...createDefaultDraft(),
+          classId: 'fighter',
+          chosenSkills: ['Athletics', 'Intimidation'],
+          personalityTraits: '沉默寡言',
+        }
+        render(<Harness initialDraft={draft} />)
+
+        fireEvent.click(
+          screen.getByRole('button', { name: zhCNCommon.characterCreation.enterPreviewButton }),
+        )
+
+        expect(screen.queryByRole('combobox', { name: '职业' })).not.toBeInTheDocument()
+        expect(screen.getByText(zhCNCommon.contentNames.Fighter)).toBeInTheDocument()
+        expect(screen.queryByLabelText('STR', { exact: true })).not.toBeInTheDocument()
+        expect(
+          screen.queryByRole('checkbox', { name: zhCNCommon.skillNames.Athletics }),
+        ).not.toBeInTheDocument()
+        expect(
+          screen.getByText(
+            `${zhCNCommon.skillNames.Athletics}、${zhCNCommon.skillNames.Intimidation}`,
+          ),
+        ).toBeInTheDocument()
+        expect(screen.queryByLabelText('性格特质')).not.toBeInTheDocument()
+        expect(screen.getByText(/沉默寡言/)).toBeInTheDocument()
+      })
+
+      it('restores every control when returning to edit mode', () => {
+        render(<Harness />)
+        fireEvent.click(
+          screen.getByRole('button', { name: zhCNCommon.characterCreation.enterPreviewButton }),
+        )
+        fireEvent.click(
+          screen.getByRole('button', { name: zhCNCommon.characterCreation.exitPreviewButton }),
+        )
+
+        expect(screen.getByRole('combobox', { name: '职业' })).toBeInTheDocument()
+        expect(screen.getByLabelText('STR', { exact: true })).toBeInTheDocument()
+        expect(
+          screen.queryByRole('button', { name: zhCNCommon.characterReview.printButton }),
+        ).not.toBeInTheDocument()
+      })
+
+      it('keeps the calculated values and overrides visible as read-only text in preview mode', () => {
+        const draft: CharacterDraft = {
+          ...createDefaultDraft(),
+          baseAbilityScores: { STR: 12, DEX: 14, CON: 13, INT: 10, WIS: 8, CHA: 15 },
+        }
+        render(<Harness initialDraft={draft} />)
+        fireEvent.click(
+          screen.getByRole('button', { name: zhCNCommon.characterCreation.enterPreviewButton }),
+        )
+
+        expect(
+          screen.queryByLabelText(
+            zhCNCommon.characterReview.abilityInputLabel.replace('{{ability}}', 'DEX'),
+          ),
+        ).not.toBeInTheDocument()
+        const dexBreakdown = screen.getByText(/基础值 \+14/)
+        expect(dexBreakdown.parentElement?.textContent).toContain('15')
+      })
     })
 
     describe('completeness no longer blocks any action (REQ-032)', () => {
@@ -1005,6 +1076,9 @@ describe('CharacterSheet', () => {
         const printSpy = vi.spyOn(window, 'print').mockImplementation(() => undefined)
         render(<Harness initialDraft={blankDraft} />)
 
+        fireEvent.click(
+          screen.getByRole('button', { name: zhCNCommon.characterCreation.enterPreviewButton }),
+        )
         const printButton = screen.getByRole('button', {
           name: zhCNCommon.characterReview.printButton,
         })

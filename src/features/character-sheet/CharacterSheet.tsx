@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { abilityModifier, calculateAbilityScore } from '../../calculator'
 import { translateTrait } from '../../i18n/translateTrait'
 import {
   ANCESTRIES,
   ANCESTRY_BY_ID,
+  ARMOR_BY_ID,
   BACKGROUNDS,
   BACKGROUND_BY_ID,
   CLASSES,
@@ -63,6 +65,10 @@ async function printWhenFontsReady(): Promise<void> {
 
 export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
   const { t } = useTranslation()
+  // REQ-030 (TASK-063): a view-only toggle, not part of the character data —
+  // it decides how controls render, not what the draft contains, so it's
+  // local state rather than a `CharacterDraft` field.
+  const [isPreviewMode, setPreviewMode] = useState(false)
   const selectedAncestry = ANCESTRY_BY_ID[value.ancestryId] ?? human
   const selectedClass = CLASS_BY_ID[value.classId] ?? bard
   const selectedBackground = BACKGROUND_BY_ID[value.backgroundId] ?? noble
@@ -354,6 +360,16 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
     onChange({ ...value, overrides: nextOverrides })
   }
 
+  // REQ-030 (TASK-063): preview mode shows what was picked as plain text
+  // instead of a checkbox list — translates skill ids, falls back to
+  // `characterReview.noTraits` ("无") when nothing is chosen yet, same as
+  // every other empty-list spot on the sheet.
+  function chosenSkillsText(chosen: string[]): string {
+    return chosen.length === 0
+      ? t('characterReview.noTraits')
+      : chosen.map((skill) => t(`skillNames.${skill}`)).join('、')
+  }
+
   return (
     <form className={reviewStyles.review} aria-label={t('characterCreation.title')}>
       {/* REQ-031: the header strip now carries the rule version/level/class/
@@ -374,63 +390,99 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
           />
         </div>
         <div className={reviewStyles.headerField}>
-          <label className={reviewStyles.headerLabel} htmlFor="rule-version">
+          <label
+            className={reviewStyles.headerLabel}
+            htmlFor={isPreviewMode ? undefined : 'rule-version'}
+          >
             {t('characterCreation.ruleVersionLabel')}
           </label>
-          <select
-            id="rule-version"
-            value={value.ruleVersion}
-            onChange={(event) => onChange({ ...value, ruleVersion: event.target.value as '2014' })}
-          >
-            <option value="2014">{t('characterCreation.ruleVersion2014')}</option>
-            <option value="2024" disabled>
-              {t('characterCreation.ruleVersion2024')}
-            </option>
-          </select>
+          {isPreviewMode ? (
+            <span className={reviewStyles.headerValue}>
+              {value.ruleVersion === '2014'
+                ? t('characterCreation.ruleVersion2014')
+                : t('characterCreation.ruleVersion2024')}
+            </span>
+          ) : (
+            <select
+              id="rule-version"
+              value={value.ruleVersion}
+              onChange={(event) =>
+                onChange({ ...value, ruleVersion: event.target.value as '2014' })
+              }
+            >
+              <option value="2014">{t('characterCreation.ruleVersion2014')}</option>
+              <option value="2024" disabled>
+                {t('characterCreation.ruleVersion2024')}
+              </option>
+            </select>
+          )}
         </div>
         <div className={reviewStyles.headerField}>
-          <label className={reviewStyles.headerLabel} htmlFor="level">
+          <label className={reviewStyles.headerLabel} htmlFor={isPreviewMode ? undefined : 'level'}>
             {t('characterCreation.levelLabel')}
           </label>
-          <select id="level" value={value.level} onChange={(event) => setLevel(event.target.value)}>
-            {LEVELS.map((level) => (
-              <option key={level} value={level}>
-                {level}
-              </option>
-            ))}
-          </select>
+          {isPreviewMode ? (
+            <span className={reviewStyles.headerValue}>{value.level}</span>
+          ) : (
+            <select
+              id="level"
+              value={value.level}
+              onChange={(event) => setLevel(event.target.value)}
+            >
+              {LEVELS.map((level) => (
+                <option key={level} value={level}>
+                  {level}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
         <div className={reviewStyles.headerField}>
-          <label className={reviewStyles.headerLabel} htmlFor="class">
+          <label className={reviewStyles.headerLabel} htmlFor={isPreviewMode ? undefined : 'class'}>
             {t('characterCreation.classLabel')}
           </label>
-          <select
-            id="class"
-            value={value.classId}
-            onChange={(event) => setCharacterClass(event.target.value)}
-          >
-            {CLASSES.map((characterClass) => (
-              <option key={characterClass.id} value={characterClass.id}>
-                {t(`contentNames.${characterClass.name}`)}
-              </option>
-            ))}
-          </select>
+          {isPreviewMode ? (
+            <span className={reviewStyles.headerValue}>
+              {t(`contentNames.${selectedClass.name}`)}
+            </span>
+          ) : (
+            <select
+              id="class"
+              value={value.classId}
+              onChange={(event) => setCharacterClass(event.target.value)}
+            >
+              {CLASSES.map((characterClass) => (
+                <option key={characterClass.id} value={characterClass.id}>
+                  {t(`contentNames.${characterClass.name}`)}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
         <div className={reviewStyles.headerField}>
-          <label className={reviewStyles.headerLabel} htmlFor="background">
+          <label
+            className={reviewStyles.headerLabel}
+            htmlFor={isPreviewMode ? undefined : 'background'}
+          >
             {t('characterCreation.backgroundLabel')}
           </label>
-          <select
-            id="background"
-            value={value.backgroundId}
-            onChange={(event) => setBackground(event.target.value)}
-          >
-            {BACKGROUNDS.map((background) => (
-              <option key={background.id} value={background.id}>
-                {t(`contentNames.${background.name}`)}
-              </option>
-            ))}
-          </select>
+          {isPreviewMode ? (
+            <span className={reviewStyles.headerValue}>
+              {t(`contentNames.${selectedBackground.name}`)}
+            </span>
+          ) : (
+            <select
+              id="background"
+              value={value.backgroundId}
+              onChange={(event) => setBackground(event.target.value)}
+            >
+              {BACKGROUNDS.map((background) => (
+                <option key={background.id} value={background.id}>
+                  {t(`contentNames.${background.name}`)}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
         <div className={reviewStyles.headerField}>
           <span className={reviewStyles.headerLabel}>
@@ -444,37 +496,57 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
           />
         </div>
         <div className={reviewStyles.headerField}>
-          <label className={reviewStyles.headerLabel} htmlFor="ancestry">
+          <label
+            className={reviewStyles.headerLabel}
+            htmlFor={isPreviewMode ? undefined : 'ancestry'}
+          >
             {t('characterCreation.ancestryLabel')}
           </label>
-          <select
-            id="ancestry"
-            value={value.ancestryId}
-            onChange={(event) => setAncestry(event.target.value)}
-          >
-            {ANCESTRIES.map((ancestry) => (
-              <option key={ancestry.id} value={ancestry.id}>
-                {t(`contentNames.${ancestry.name}`)}
-              </option>
-            ))}
-          </select>
+          {isPreviewMode ? (
+            <span className={reviewStyles.headerValue}>
+              {t(`contentNames.${selectedAncestry.name}`)}
+            </span>
+          ) : (
+            <select
+              id="ancestry"
+              value={value.ancestryId}
+              onChange={(event) => setAncestry(event.target.value)}
+            >
+              {ANCESTRIES.map((ancestry) => (
+                <option key={ancestry.id} value={ancestry.id}>
+                  {t(`contentNames.${ancestry.name}`)}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
         <div className={reviewStyles.headerField}>
-          <label className={reviewStyles.headerLabel} htmlFor="alignment">
+          <label
+            className={reviewStyles.headerLabel}
+            htmlFor={isPreviewMode ? undefined : 'alignment'}
+          >
             {t('characterCreation.alignmentLabel')}
           </label>
-          <select
-            id="alignment"
-            value={value.alignment}
-            onChange={(event) => onChange({ ...value, alignment: event.target.value })}
-          >
-            <option value="">{t('characterCreation.alignmentPlaceholder')}</option>
-            {ALIGNMENTS.map((alignment) => (
-              <option key={alignment} value={alignment}>
-                {t(`alignments.${alignment}`)}
-              </option>
-            ))}
-          </select>
+          {isPreviewMode ? (
+            <span className={reviewStyles.headerValue}>
+              {value.alignment
+                ? t(`alignments.${value.alignment}`)
+                : t('characterReview.headerUnselectedPlaceholder')}
+            </span>
+          ) : (
+            <select
+              id="alignment"
+              value={value.alignment}
+              onChange={(event) => onChange({ ...value, alignment: event.target.value })}
+            >
+              <option value="">{t('characterCreation.alignmentPlaceholder')}</option>
+              {ALIGNMENTS.map((alignment) => (
+                <option key={alignment} value={alignment}>
+                  {t(`alignments.${alignment}`)}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
         <div className={reviewStyles.headerField}>
           <span className={reviewStyles.headerLabel}>
@@ -497,96 +569,119 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
           {value.level >= 4 ? (
             <fieldset className={formStyles.field}>
               <legend>{t('characterCreation.asiTitle')}</legend>
-              <p>{t('characterCreation.asiHint')}</p>
-              {validation.missingASICount > 0 ? (
-                <p className={formStyles.fieldError}>
-                  {t('characterCreation.asiIncomplete', { count: validation.missingASICount })}
+              {isPreviewMode ? (
+                <p>
+                  {value.abilityScoreImprovement
+                    .map((ability) => ability ?? t('characterCreation.asiPointPlaceholder'))
+                    .join('、')}
                 </p>
-              ) : null}
-              <div className={formStyles.abilityGrid}>
-                {[0, 1].map((slotIndex) => (
-                  <label key={slotIndex}>
-                    {t('characterCreation.asiPointLabel', { index: slotIndex + 1 })}
-                    <select
-                      value={value.abilityScoreImprovement[slotIndex] ?? ''}
-                      onChange={(event) =>
-                        setASISlot(slotIndex, event.target.value as AbilityKey | '')
-                      }
-                    >
-                      <option value="">{t('characterCreation.asiPointPlaceholder')}</option>
-                      {ABILITY_KEYS.map((ability) => {
-                        const otherSlotCount = value.abilityScoreImprovement.filter(
-                          (picked, index) => index !== slotIndex && picked === ability,
-                        ).length
-                        const scoreBeforeASI = calculateAbilityScore(
-                          ability,
-                          value.baseAbilityScores[ability],
-                          selectedAncestry,
-                          0,
-                          value.chosenAbilityBonuses,
-                        ).total
-                        // REQ-016: no ability's final score (base + ancestry +
-                        // ASI) can exceed 20, so an option that would push past
-                        // it is disabled rather than allowed and flagged
-                        // afterward.
-                        const disabled =
-                          !Number.isNaN(scoreBeforeASI) && scoreBeforeASI + otherSlotCount + 1 > 20
-                        return (
-                          <option key={ability} value={ability} disabled={disabled}>
-                            {ability}
-                          </option>
-                        )
-                      })}
-                    </select>
-                  </label>
-                ))}
-              </div>
+              ) : (
+                <>
+                  <p>{t('characterCreation.asiHint')}</p>
+                  {validation.missingASICount > 0 ? (
+                    <p className={formStyles.fieldError}>
+                      {t('characterCreation.asiIncomplete', { count: validation.missingASICount })}
+                    </p>
+                  ) : null}
+                  <div className={formStyles.abilityGrid}>
+                    {[0, 1].map((slotIndex) => (
+                      <label key={slotIndex}>
+                        {t('characterCreation.asiPointLabel', { index: slotIndex + 1 })}
+                        <select
+                          value={value.abilityScoreImprovement[slotIndex] ?? ''}
+                          onChange={(event) =>
+                            setASISlot(slotIndex, event.target.value as AbilityKey | '')
+                          }
+                        >
+                          <option value="">{t('characterCreation.asiPointPlaceholder')}</option>
+                          {ABILITY_KEYS.map((ability) => {
+                            const otherSlotCount = value.abilityScoreImprovement.filter(
+                              (picked, index) => index !== slotIndex && picked === ability,
+                            ).length
+                            const scoreBeforeASI = calculateAbilityScore(
+                              ability,
+                              value.baseAbilityScores[ability],
+                              selectedAncestry,
+                              0,
+                              value.chosenAbilityBonuses,
+                            ).total
+                            // REQ-016: no ability's final score (base +
+                            // ancestry + ASI) can exceed 20, so an option that
+                            // would push past it is disabled rather than
+                            // allowed and flagged afterward.
+                            const disabled =
+                              !Number.isNaN(scoreBeforeASI) &&
+                              scoreBeforeASI + otherSlotCount + 1 > 20
+                            return (
+                              <option key={ability} value={ability} disabled={disabled}>
+                                {ability}
+                              </option>
+                            )
+                          })}
+                        </select>
+                      </label>
+                    ))}
+                  </div>
+                </>
+              )}
             </fieldset>
           ) : null}
 
           {selectedAncestry.choiceAbilityBonus ? (
             <fieldset className={formStyles.field}>
               <legend>{t('characterCreation.ancestryAbilityBonusTitle')}</legend>
-              {validation.missingAncestryAbilityBonusCount > 0 ? (
-                <p className={formStyles.fieldError}>
-                  {t('characterCreation.ancestryAbilityBonusIncomplete', {
-                    count: validation.missingAncestryAbilityBonusCount,
-                  })}
+              {isPreviewMode ? (
+                <p>
+                  {value.chosenAbilityBonuses
+                    .map((ability) => ability ?? t('characterCreation.asiPointPlaceholder'))
+                    .join('、')}
                 </p>
-              ) : null}
-              <div className={formStyles.abilityGrid}>
-                {Array.from(
-                  { length: selectedAncestry.choiceAbilityBonus.count },
-                  (_, slotIndex) => (
-                    <label key={slotIndex}>
-                      {t('characterCreation.ancestryAbilityBonusPointLabel', {
-                        index: slotIndex + 1,
+              ) : (
+                <>
+                  {validation.missingAncestryAbilityBonusCount > 0 ? (
+                    <p className={formStyles.fieldError}>
+                      {t('characterCreation.ancestryAbilityBonusIncomplete', {
+                        count: validation.missingAncestryAbilityBonusCount,
                       })}
-                      <select
-                        value={value.chosenAbilityBonuses[slotIndex] ?? ''}
-                        onChange={(event) =>
-                          setAbilityBonusSlot(slotIndex, event.target.value as AbilityKey | '')
-                        }
-                      >
-                        <option value="">{t('characterCreation.asiPointPlaceholder')}</option>
-                        {ABILITY_KEYS.filter(
-                          (ability) =>
-                            !selectedAncestry.choiceAbilityBonus?.excludeKeys?.includes(ability),
-                        ).map((ability) => {
-                          const pickedElsewhere = value.chosenAbilityBonuses.some(
-                            (picked, index) => index !== slotIndex && picked === ability,
-                          )
-                          return (
-                            <option key={ability} value={ability} disabled={pickedElsewhere}>
-                              {ability}
-                            </option>
-                          )
-                        })}
-                      </select>
-                    </label>
-                  ),
-                )}
-              </div>
+                    </p>
+                  ) : null}
+                  <div className={formStyles.abilityGrid}>
+                    {Array.from(
+                      { length: selectedAncestry.choiceAbilityBonus.count },
+                      (_, slotIndex) => (
+                        <label key={slotIndex}>
+                          {t('characterCreation.ancestryAbilityBonusPointLabel', {
+                            index: slotIndex + 1,
+                          })}
+                          <select
+                            value={value.chosenAbilityBonuses[slotIndex] ?? ''}
+                            onChange={(event) =>
+                              setAbilityBonusSlot(slotIndex, event.target.value as AbilityKey | '')
+                            }
+                          >
+                            <option value="">{t('characterCreation.asiPointPlaceholder')}</option>
+                            {ABILITY_KEYS.filter(
+                              (ability) =>
+                                !selectedAncestry.choiceAbilityBonus?.excludeKeys?.includes(
+                                  ability,
+                                ),
+                            ).map((ability) => {
+                              const pickedElsewhere = value.chosenAbilityBonuses.some(
+                                (picked, index) => index !== slotIndex && picked === ability,
+                              )
+                              return (
+                                <option key={ability} value={ability} disabled={pickedElsewhere}>
+                                  {ability}
+                                </option>
+                              )
+                            })}
+                          </select>
+                        </label>
+                      ),
+                    )}
+                  </div>
+                </>
+              )}
             </fieldset>
           ) : null}
 
@@ -613,13 +708,19 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
                         ? `+${modifier}`
                         : modifier}
                   </span>
-                  <input
-                    type="number"
-                    aria-label={ability}
-                    value={Number.isNaN(score) ? '' : score}
-                    onChange={(event) => setAbilityScore(ability, event.target.value)}
-                  />
-                  {isMissing ? (
+                  {isPreviewMode ? (
+                    <span>
+                      {Number.isNaN(score) ? t('characterReview.missingValuePlaceholder') : score}
+                    </span>
+                  ) : (
+                    <input
+                      type="number"
+                      aria-label={ability}
+                      value={Number.isNaN(score) ? '' : score}
+                      onChange={(event) => setAbilityScore(ability, event.target.value)}
+                    />
+                  )}
+                  {isMissing && !isPreviewMode ? (
                     <span className={formStyles.fieldError}>
                       {t('characterCreation.abilityScoreRequired')}
                     </span>
@@ -630,6 +731,7 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
                       label={t('characterReview.abilityInputLabel', { ability })}
                       override={overrides[fieldKey]}
                       onOverrideChange={(next) => setOverride(fieldKey, next)}
+                      readOnly={isPreviewMode}
                     />
                   </div>
                 </div>
@@ -664,6 +766,7 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
                 label={t('characterReview.proficiencyBonusLabel')}
                 override={overrides.proficiencyBonus}
                 onOverrideChange={(next) => setOverride('proficiencyBonus', next)}
+                readOnly={isPreviewMode}
               />
             </div>
           </div>
@@ -688,6 +791,7 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
                         label={t('characterReview.savingThrowInputLabel', { ability })}
                         override={overrides[fieldKey]}
                         onOverrideChange={(next) => setOverride(fieldKey, next)}
+                        readOnly={isPreviewMode}
                       />
                     </td>
                   </tr>
@@ -699,120 +803,139 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
           {selectedAncestry.skillChoice ? (
             <fieldset className={formStyles.field}>
               <legend>{t('characterCreation.ancestrySkillsTitle')}</legend>
-              <p>
-                {t('characterCreation.ancestrySkillsChooseHint', {
-                  ancestryName: t(`contentNames.${selectedAncestry.name}`),
-                  total: selectedAncestry.skillChoice.count,
-                  count: value.chosenAncestrySkills.length,
-                })}
-              </p>
-              {validation.missingAncestrySkillCount > 0 ? (
-                <p className={formStyles.fieldError}>
-                  {t('characterCreation.skillSelectionIncomplete', {
-                    count: validation.missingAncestrySkillCount,
-                  })}
-                </p>
-              ) : null}
-              <div className={formStyles.skillList}>
-                {ancestrySkillOptions.map((skill) => {
-                  const checked = value.chosenAncestrySkills.includes(skill)
-                  const disabled =
-                    !checked &&
-                    value.chosenAncestrySkills.length >= (selectedAncestry.skillChoice?.count ?? 0)
-                  return (
-                    <label key={skill}>
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        disabled={disabled}
-                        onChange={() => toggleAncestrySkill(skill)}
-                      />
-                      {t(`skillNames.${skill}`)}
-                    </label>
-                  )
-                })}
-              </div>
+              {isPreviewMode ? (
+                <p>{chosenSkillsText(value.chosenAncestrySkills)}</p>
+              ) : (
+                <>
+                  <p>
+                    {t('characterCreation.ancestrySkillsChooseHint', {
+                      ancestryName: t(`contentNames.${selectedAncestry.name}`),
+                      total: selectedAncestry.skillChoice.count,
+                      count: value.chosenAncestrySkills.length,
+                    })}
+                  </p>
+                  {validation.missingAncestrySkillCount > 0 ? (
+                    <p className={formStyles.fieldError}>
+                      {t('characterCreation.skillSelectionIncomplete', {
+                        count: validation.missingAncestrySkillCount,
+                      })}
+                    </p>
+                  ) : null}
+                  <div className={formStyles.skillList}>
+                    {ancestrySkillOptions.map((skill) => {
+                      const checked = value.chosenAncestrySkills.includes(skill)
+                      const disabled =
+                        !checked &&
+                        value.chosenAncestrySkills.length >=
+                          (selectedAncestry.skillChoice?.count ?? 0)
+                      return (
+                        <label key={skill}>
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            disabled={disabled}
+                            onChange={() => toggleAncestrySkill(skill)}
+                          />
+                          {t(`skillNames.${skill}`)}
+                        </label>
+                      )
+                    })}
+                  </div>
+                </>
+              )}
             </fieldset>
           ) : null}
 
           <fieldset className={formStyles.field}>
             <legend>{t('characterCreation.skillsTitle')}</legend>
-            <p>
-              {t('characterCreation.skillsGrantedByBackground', {
-                skills: selectedBackground.skillProficiencies
-                  .map((skill) => t(`skillNames.${skill}`))
-                  .join('、'),
-              })}
-            </p>
-            <p>
-              {t('characterCreation.skillsChooseHint', {
-                className: t(`contentNames.${selectedClass.name}`),
-                total: selectedClass.skillChoices.count,
-                count: value.chosenSkills.length,
-              })}
-            </p>
-            {validation.missingSkillCount > 0 ? (
-              <p className={formStyles.fieldError}>
-                {t('characterCreation.skillSelectionIncomplete', {
-                  count: validation.missingSkillCount,
-                })}
-              </p>
-            ) : null}
-            <div className={formStyles.skillList}>
-              {chosenSkillOptions.map((skill) => {
-                const checked = value.chosenSkills.includes(skill)
-                const disabled =
-                  !checked && value.chosenSkills.length >= selectedClass.skillChoices.count
-                return (
-                  <label key={skill}>
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      disabled={disabled}
-                      onChange={() => toggleSkill(skill)}
-                    />
-                    {t(`skillNames.${skill}`)}
-                  </label>
-                )
-              })}
-            </div>
+            {isPreviewMode ? (
+              <p>{chosenSkillsText(value.chosenSkills)}</p>
+            ) : (
+              <>
+                <p>
+                  {t('characterCreation.skillsGrantedByBackground', {
+                    skills: selectedBackground.skillProficiencies
+                      .map((skill) => t(`skillNames.${skill}`))
+                      .join('、'),
+                  })}
+                </p>
+                <p>
+                  {t('characterCreation.skillsChooseHint', {
+                    className: t(`contentNames.${selectedClass.name}`),
+                    total: selectedClass.skillChoices.count,
+                    count: value.chosenSkills.length,
+                  })}
+                </p>
+                {validation.missingSkillCount > 0 ? (
+                  <p className={formStyles.fieldError}>
+                    {t('characterCreation.skillSelectionIncomplete', {
+                      count: validation.missingSkillCount,
+                    })}
+                  </p>
+                ) : null}
+                <div className={formStyles.skillList}>
+                  {chosenSkillOptions.map((skill) => {
+                    const checked = value.chosenSkills.includes(skill)
+                    const disabled =
+                      !checked && value.chosenSkills.length >= selectedClass.skillChoices.count
+                    return (
+                      <label key={skill}>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          disabled={disabled}
+                          onChange={() => toggleSkill(skill)}
+                        />
+                        {t(`skillNames.${skill}`)}
+                      </label>
+                    )
+                  })}
+                </div>
+              </>
+            )}
           </fieldset>
 
           {hasExpertiseAvailable ? (
             <fieldset className={formStyles.field}>
               <legend>{t('characterCreation.expertiseTitle')}</legend>
-              <p>
-                {t('characterCreation.expertiseChooseHint', {
-                  total: selectedClass.expertise?.count ?? 0,
-                  count: value.chosenExpertiseSkills.length,
-                })}
-              </p>
-              {validation.missingExpertiseCount > 0 ? (
-                <p className={formStyles.fieldError}>
-                  {t('characterCreation.skillSelectionIncomplete', {
-                    count: validation.missingExpertiseCount,
-                  })}
-                </p>
-              ) : null}
-              <div className={formStyles.skillList}>
-                {Array.from(currentProficientSkills).map((skill) => {
-                  const checked = value.chosenExpertiseSkills.includes(skill)
-                  const disabled =
-                    !checked &&
-                    value.chosenExpertiseSkills.length >= (selectedClass.expertise?.count ?? 0)
-                  return (
-                    <label key={skill}>
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        disabled={disabled}
-                        onChange={() => toggleExpertiseSkill(skill)}
-                      />
-                      {t(`skillNames.${skill}`)}
-                    </label>
-                  )
-                })}
-              </div>
+              {isPreviewMode ? (
+                <p>{chosenSkillsText(value.chosenExpertiseSkills)}</p>
+              ) : (
+                <>
+                  <p>
+                    {t('characterCreation.expertiseChooseHint', {
+                      total: selectedClass.expertise?.count ?? 0,
+                      count: value.chosenExpertiseSkills.length,
+                    })}
+                  </p>
+                  {validation.missingExpertiseCount > 0 ? (
+                    <p className={formStyles.fieldError}>
+                      {t('characterCreation.skillSelectionIncomplete', {
+                        count: validation.missingExpertiseCount,
+                      })}
+                    </p>
+                  ) : null}
+                  <div className={formStyles.skillList}>
+                    {Array.from(currentProficientSkills).map((skill) => {
+                      const checked = value.chosenExpertiseSkills.includes(skill)
+                      const disabled =
+                        !checked &&
+                        value.chosenExpertiseSkills.length >= (selectedClass.expertise?.count ?? 0)
+                      return (
+                        <label key={skill}>
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            disabled={disabled}
+                            onChange={() => toggleExpertiseSkill(skill)}
+                          />
+                          {t(`skillNames.${skill}`)}
+                        </label>
+                      )
+                    })}
+                  </div>
+                </>
+              )}
             </fieldset>
           ) : null}
 
@@ -837,6 +960,7 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
                         label={skillLabel}
                         override={overrides[fieldKey]}
                         onOverrideChange={(next) => setOverride(fieldKey, next)}
+                        readOnly={isPreviewMode}
                       />
                     </td>
                   </tr>
@@ -848,30 +972,49 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
 
         <div className={reviewStyles.column}>
           <div className={formStyles.field}>
-            <label htmlFor="armor">{t('characterCreation.armorLabel')}</label>
-            <select
-              id="armor"
-              value={value.armorId}
-              onChange={(event) => setArmor(event.target.value)}
-            >
-              <option value="">{t('characterCreation.noArmorOption')}</option>
-              {availableArmors.map((armor) => (
-                <option key={armor.id} value={armor.id}>
-                  {t(`contentNames.${armor.name}`)}
-                </option>
-              ))}
-            </select>
+            <label htmlFor={isPreviewMode ? undefined : 'armor'}>
+              {t('characterCreation.armorLabel')}
+            </label>
+            {isPreviewMode ? (
+              <span>
+                {value.armorId
+                  ? t(`contentNames.${ARMOR_BY_ID[value.armorId]?.name}`)
+                  : t('characterCreation.noArmorOption')}
+              </span>
+            ) : (
+              <select
+                id="armor"
+                value={value.armorId}
+                onChange={(event) => setArmor(event.target.value)}
+              >
+                <option value="">{t('characterCreation.noArmorOption')}</option>
+                {availableArmors.map((armor) => (
+                  <option key={armor.id} value={armor.id}>
+                    {t(`contentNames.${armor.name}`)}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
           {canUseShield ? (
             <div className={formStyles.field}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={value.hasShield}
-                  onChange={(event) => setShield(event.target.checked)}
-                />
-                {t('characterCreation.shieldLabel')}
-              </label>
+              {isPreviewMode ? (
+                <span>
+                  {t('characterCreation.shieldLabel')}：
+                  {value.hasShield
+                    ? t('characterCreation.yesLabel')
+                    : t('characterCreation.noLabel')}
+                </span>
+              ) : (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={value.hasShield}
+                    onChange={(event) => setShield(event.target.checked)}
+                  />
+                  {t('characterCreation.shieldLabel')}
+                </label>
+              )}
             </div>
           ) : null}
 
@@ -887,6 +1030,7 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
                 label={t('characterReview.armorClassLabel')}
                 override={overrides.armorClass}
                 onOverrideChange={(next) => setOverride('armorClass', next)}
+                readOnly={isPreviewMode}
               />
             </div>
             <div className={reviewStyles.statBox}>
@@ -898,6 +1042,7 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
                 label={t('characterReview.initiativeLabel')}
                 override={overrides.initiative}
                 onOverrideChange={(next) => setOverride('initiative', next)}
+                readOnly={isPreviewMode}
               />
             </div>
             <div className={reviewStyles.statBox}>
@@ -907,6 +1052,7 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
                 label={t('characterReview.speedLabel')}
                 override={overrides.speed}
                 onOverrideChange={(next) => setOverride('speed', next)}
+                readOnly={isPreviewMode}
               />
             </div>
           </div>
@@ -936,6 +1082,7 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
                     label={t('characterReview.hitPointsLabel')}
                     override={overrides.hitPoints}
                     onOverrideChange={(next) => setOverride('hitPoints', next)}
+                    readOnly={isPreviewMode}
                   />
                 </td>
               </tr>
@@ -967,6 +1114,7 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
                     label={t('characterReview.passivePerceptionLabel')}
                     override={overrides.passivePerception}
                     onOverrideChange={(next) => setOverride('passivePerception', next)}
+                    readOnly={isPreviewMode}
                   />
                 </td>
               </tr>
@@ -1048,7 +1196,7 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
             </div>
           </fieldset>
 
-          {casterProfile && maxSpellLevel > 0 ? (
+          {casterProfile && maxSpellLevel > 0 && !isPreviewMode ? (
             <fieldset className={formStyles.field}>
               <legend>{t('characterCreation.spellsTitle')}</legend>
               {casterProfile.cantrips ? (
@@ -1112,6 +1260,7 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
                       label={t('characterReview.spellSaveDCLabel')}
                       override={overrides['spellcasting.saveDC']}
                       onOverrideChange={(next) => setOverride('spellcasting.saveDC', next)}
+                      readOnly={isPreviewMode}
                     />
                   </td>
                 </tr>
@@ -1123,6 +1272,7 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
                       label={t('characterReview.spellAttackBonusLabel')}
                       override={overrides['spellcasting.attackBonus']}
                       onOverrideChange={(next) => setOverride('spellcasting.attackBonus', next)}
+                      readOnly={isPreviewMode}
                     />
                   </td>
                 </tr>
@@ -1159,62 +1309,86 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
         <div className={reviewStyles.column}>
           {availableSubclasses.length > 0 ? (
             <div className={formStyles.field}>
-              <label htmlFor="subclass">{t('characterCreation.subclassLabel')}</label>
-              <select
-                id="subclass"
-                value={value.subclassId}
-                onChange={(event) => setSubclass(event.target.value)}
-              >
-                <option value="">{t('characterCreation.subclassPlaceholder')}</option>
-                {availableSubclasses.map((subclass) => (
-                  <option key={subclass.id} value={subclass.id}>
-                    {t(`contentNames.${subclass.name}`)}
-                  </option>
-                ))}
-              </select>
-              {validation.missingSubclass ? (
-                <span className={formStyles.fieldError}>
-                  {t('characterCreation.subclassSelectionIncomplete')}
+              <label htmlFor={isPreviewMode ? undefined : 'subclass'}>
+                {t('characterCreation.subclassLabel')}
+              </label>
+              {isPreviewMode ? (
+                <span>
+                  {selectedSubclass
+                    ? t(`contentNames.${selectedSubclass.name}`)
+                    : t('characterCreation.subclassPlaceholder')}
                 </span>
-              ) : null}
+              ) : (
+                <>
+                  <select
+                    id="subclass"
+                    value={value.subclassId}
+                    onChange={(event) => setSubclass(event.target.value)}
+                  >
+                    <option value="">{t('characterCreation.subclassPlaceholder')}</option>
+                    {availableSubclasses.map((subclass) => (
+                      <option key={subclass.id} value={subclass.id}>
+                        {t(`contentNames.${subclass.name}`)}
+                      </option>
+                    ))}
+                  </select>
+                  {validation.missingSubclass ? (
+                    <span className={formStyles.fieldError}>
+                      {t('characterCreation.subclassSelectionIncomplete')}
+                    </span>
+                  ) : null}
+                </>
+              )}
             </div>
           ) : null}
 
           {hasMetamagicAvailable ? (
             <fieldset className={formStyles.field}>
               <legend>{t('characterCreation.metamagicTitle')}</legend>
-              <p>
-                {t('characterCreation.metamagicChooseHint', {
-                  total: selectedClass.metamagic?.count ?? 0,
-                  count: value.chosenMetamagicOptions.length,
-                })}
-              </p>
-              {validation.missingMetamagicCount > 0 ? (
-                <p className={formStyles.fieldError}>
-                  {t('characterCreation.metamagicSelectionIncomplete', {
-                    count: validation.missingMetamagicCount,
-                  })}
+              {isPreviewMode ? (
+                <p>
+                  {value.chosenMetamagicOptions.length === 0
+                    ? t('characterReview.noTraits')
+                    : value.chosenMetamagicOptions
+                        .map((option) => translateTrait(option))
+                        .join('、')}
                 </p>
-              ) : null}
-              <div className={formStyles.skillList}>
-                {(selectedClass.metamagic?.options ?? []).map((option) => {
-                  const checked = value.chosenMetamagicOptions.includes(option)
-                  const disabled =
-                    !checked &&
-                    value.chosenMetamagicOptions.length >= (selectedClass.metamagic?.count ?? 0)
-                  return (
-                    <label key={option}>
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        disabled={disabled}
-                        onChange={() => toggleMetamagicOption(option)}
-                      />
-                      {translateTrait(option)}
-                    </label>
-                  )
-                })}
-              </div>
+              ) : (
+                <>
+                  <p>
+                    {t('characterCreation.metamagicChooseHint', {
+                      total: selectedClass.metamagic?.count ?? 0,
+                      count: value.chosenMetamagicOptions.length,
+                    })}
+                  </p>
+                  {validation.missingMetamagicCount > 0 ? (
+                    <p className={formStyles.fieldError}>
+                      {t('characterCreation.metamagicSelectionIncomplete', {
+                        count: validation.missingMetamagicCount,
+                      })}
+                    </p>
+                  ) : null}
+                  <div className={formStyles.skillList}>
+                    {(selectedClass.metamagic?.options ?? []).map((option) => {
+                      const checked = value.chosenMetamagicOptions.includes(option)
+                      const disabled =
+                        !checked &&
+                        value.chosenMetamagicOptions.length >= (selectedClass.metamagic?.count ?? 0)
+                      return (
+                        <label key={option}>
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            disabled={disabled}
+                            onChange={() => toggleMetamagicOption(option)}
+                          />
+                          {translateTrait(option)}
+                        </label>
+                      )
+                    })}
+                  </div>
+                </>
+              )}
             </fieldset>
           ) : null}
 
@@ -1310,41 +1484,47 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
 
           <fieldset className={formStyles.field}>
             <legend>{t('characterCreation.personalityTitle')}</legend>
-            <label>
-              {t('characterCreation.personalityTraitsLabel')}
-              <textarea
-                value={value.personalityTraits}
-                onChange={(event) => onChange({ ...value, personalityTraits: event.target.value })}
-              />
-            </label>
-            <label>
-              {t('characterCreation.idealsLabel')}
-              <textarea
-                value={value.ideals}
-                onChange={(event) => onChange({ ...value, ideals: event.target.value })}
-              />
-            </label>
-            <label>
-              {t('characterCreation.bondsLabel')}
-              <textarea
-                value={value.bonds}
-                onChange={(event) => onChange({ ...value, bonds: event.target.value })}
-              />
-            </label>
-            <label>
-              {t('characterCreation.flawsLabel')}
-              <textarea
-                value={value.flaws}
-                onChange={(event) => onChange({ ...value, flaws: event.target.value })}
-              />
-            </label>
+            {(
+              [
+                ['personalityTraitsLabel', 'personalityTraits'],
+                ['idealsLabel', 'ideals'],
+                ['bondsLabel', 'bonds'],
+                ['flawsLabel', 'flaws'],
+              ] as const
+            ).map(([labelKey, field]) =>
+              isPreviewMode ? (
+                <p key={field}>
+                  {t(`characterCreation.${labelKey}`)}：
+                  {value[field] || t('characterReview.personalityEmptyPlaceholder')}
+                </p>
+              ) : (
+                <label key={field}>
+                  {t(`characterCreation.${labelKey}`)}
+                  <textarea
+                    value={value[field]}
+                    onChange={(event) => onChange({ ...value, [field]: event.target.value })}
+                  />
+                </label>
+              ),
+            )}
           </fieldset>
         </div>
       </div>
 
-      <button type="button" onClick={() => void printWhenFontsReady()}>
-        {t('characterReview.printButton')}
-      </button>
+      {isPreviewMode ? (
+        <>
+          <button type="button" onClick={() => setPreviewMode(false)}>
+            {t('characterCreation.exitPreviewButton')}
+          </button>
+          <button type="button" onClick={() => void printWhenFontsReady()}>
+            {t('characterReview.printButton')}
+          </button>
+        </>
+      ) : (
+        <button type="button" onClick={() => setPreviewMode(true)}>
+          {t('characterCreation.enterPreviewButton')}
+        </button>
+      )}
     </form>
   )
 }
