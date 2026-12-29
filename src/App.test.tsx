@@ -8,15 +8,11 @@ beforeEach(() => {
   localStorage.clear()
 })
 
-function chooseThreeSkills() {
-  const checkboxes = screen.getAllByRole('checkbox')
-  fireEvent.click(checkboxes[0])
-  fireEvent.click(checkboxes[1])
-  fireEvent.click(checkboxes[2])
-}
-
 // The default draft is a Bard (REQ-013), which needs 2 cantrips and 4
-// 1st-level spells chosen before the form is considered complete.
+// 1st-level spells chosen before the form is considered complete — kept
+// here even though nothing blocks on completeness anymore (REQ-032), since
+// the spell drawer buttons themselves still need a couple of picks made to
+// exercise them in these tests.
 function chooseRequiredSpells() {
   fireEvent.click(screen.getByRole('button', { name: /选择戏法/ }))
   const cantripDialog = screen.getByRole('dialog', {
@@ -47,6 +43,11 @@ function chooseRequiredSpells() {
   )
 }
 
+// REQ-030 (PHASE-10): there is no more "create" vs "review" step to switch
+// between — App always renders the single merged sheet. Interaction coverage
+// for the form/review content itself lives in CharacterSheet.test.tsx; these
+// tests only cover what's specific to App (autosave/restore wiring, legal
+// notice).
 describe('App', () => {
   it('autosaves a form change to local storage (REQ-006)', () => {
     render(<App />)
@@ -64,56 +65,20 @@ describe('App', () => {
     expect(screen.getByLabelText('STR')).toHaveValue(15)
   })
 
-  it('switches between the creation form and the review screen', () => {
-    render(<App />)
-    expect(screen.getByLabelText('STR')).toBeInTheDocument()
-    chooseThreeSkills()
-    chooseRequiredSpells()
-
-    fireEvent.click(screen.getByRole('button', { name: zhCNCommon.characterCreation.reviewButton }))
-    expect(screen.queryByLabelText('STR')).not.toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('button', { name: zhCNCommon.characterReview.backButton }))
-    expect(screen.getByLabelText('STR')).toBeInTheDocument()
-  })
-
-  it('shows the Fan Content Policy legal notice on both the creation and review screens (ADR-0001)', () => {
+  it('shows the Fan Content Policy legal notice (ADR-0001)', () => {
     render(<App />)
     expect(screen.getByText(zhCNCommon.app.legalNotice)).toBeInTheDocument()
-    chooseThreeSkills()
     chooseRequiredSpells()
-
-    fireEvent.click(screen.getByRole('button', { name: zhCNCommon.characterCreation.reviewButton }))
     expect(screen.getByText(zhCNCommon.app.legalNotice)).toBeInTheDocument()
   })
 
-  it('disables the review button until required fields are filled (missing-field prompt)', () => {
+  it('shows the calculated sheet immediately, with no separate step to unlock (REQ-030)', () => {
     render(<App />)
-    const reviewButton = screen.getByRole('button', {
-      name: zhCNCommon.characterCreation.reviewButton,
-    })
-    expect(reviewButton).toBeDisabled()
-    expect(screen.getByText(zhCNCommon.characterCreation.incompleteFormHint)).toBeInTheDocument()
-
-    chooseThreeSkills()
-    chooseRequiredSpells()
-    expect(reviewButton).toBeEnabled()
+    // Both the form control and its calculated counterpart are visible at
+    // once — there's no "go review" action gating the sheet into view.
+    expect(screen.getByLabelText('STR')).toBeInTheDocument()
     expect(
-      screen.queryByText(zhCNCommon.characterCreation.incompleteFormHint),
-    ).not.toBeInTheDocument()
-  })
-
-  it('treats a cleared ability score as missing, not zero', () => {
-    render(<App />)
-    chooseThreeSkills()
-    chooseRequiredSpells()
-    const reviewButton = screen.getByRole('button', {
-      name: zhCNCommon.characterCreation.reviewButton,
-    })
-    expect(reviewButton).toBeEnabled()
-
-    fireEvent.change(screen.getByLabelText('STR'), { target: { value: '' } })
-    expect(reviewButton).toBeDisabled()
-    expect(screen.getByText(zhCNCommon.characterCreation.abilityScoreRequired)).toBeInTheDocument()
+      screen.getByRole('table', { name: zhCNCommon.characterReview.savingThrowsTitle }),
+    ).toBeInTheDocument()
   })
 })

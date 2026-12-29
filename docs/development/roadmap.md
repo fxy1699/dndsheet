@@ -23,7 +23,7 @@ Roadmap 基于 PRD 草稿建立，用于描述项目基础和产品阶段的里�
 | `PHASE-07` 开放护甲/盾牌装备系统 | 角色卡能选择护甲/盾牌，AC 计算从固定"无甲 10+DEX"改为按真实护甲公式计算，护甲选项按职业熟练范围过滤 | 已验收 | `PHASE-06` 已验收，PRD 已正式评审确认（`REQ-023`~`REQ-024`，版本 7.0），`TASK-044`~`TASK-047` 全部完成，`AC-029`~`AC-030` 全部已验收，已于 2026-12-25 正式验收 | [Phase 07](phase-07-armor-shield.md) |
 | `PHASE-08` 集中处理选择类加成缺陷与无甲防御 | 处理 `BUG-001`/`BUG-003`/`BUG-004` 三条已知缺陷，以及武僧/野蛮人无甲防御特殊 AC 公式；`BUG-002` 不在本轮范围，继续单独延期 | 已验收 | `PHASE-07` 已验收，PRD 已正式评审确认（`REQ-025`~`REQ-028`，版本 8.0），`TASK-048`~`TASK-052` 全部完成，`AC-031`~`AC-034` 全部已验收，已于 2026-12-25 正式验收 | [Phase 08](phase-08-choice-bonuses-and-unarmored-defense.md) |
 | `PHASE-09` 核对/交付页面视觉复刻 | 核对/交付页面的视觉版式从朴素表格改为复刻 2014 PHB 官方角色卡第一页的视觉效果，覆盖官方卡第一页全部区块 | 已验收 | `PHASE-08` 已验收，PRD 已正式评审确认（`REQ-029`，版本 9.0），`ADR-0001` 已追加视觉复刻授权风险的 Amendment，`TASK-053`~`TASK-058` 全部完成，`AC-035` 已验收，已于 2026-12-28 正式验收 | [Phase 09](phase-09-review-page-visual-replication.md) |
-| `PHASE-10` 核对/交付流程合并 | 参考 `DaggerHeart-CharacterSheet` 的所见即所得设计，取消独立的核对步骤，填卡页面本身即最终卡面，交付改为页面内模式切换；计算依据与手动覆盖内嵌到输入控件；完整性提示不再阻断操作 | 进行中 | `PHASE-09` 已验收，PRD 已正式评审确认（`REQ-030`~`REQ-032`，版本 10.0），`TASK-059`~`TASK-064` 已拆解，`TASK-059` 已完成 | [Phase 10](phase-10-merge-review-into-creation.md) |
+| `PHASE-10` 核对/交付流程合并 | 参考 `DaggerHeart-CharacterSheet` 的所见即所得设计，取消独立的核对步骤，填卡页面本身即最终卡面，交付改为页面内模式切换；计算依据与手动覆盖内嵌到输入控件；完整性提示不再阻断操作 | 进行中 | `PHASE-09` 已验收，PRD 已正式评审确认（`REQ-030`~`REQ-032`，版本 10.0），`TASK-059`~`TASK-064` 已拆解，`TASK-059`/`TASK-060` 已完成 | [Phase 10](phase-10-merge-review-into-creation.md) |
 
 ## Roadmap 评审出口
 
