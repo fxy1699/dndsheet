@@ -1,7 +1,7 @@
 # 文档与项目变更记录
 
 状态：维护中
-版本：3.7
+版本：3.8
 基线日期：2026-12-29
 维护角色：变更记录维护人
 状态确认日期：待定
@@ -18,6 +18,10 @@
 - 同一变化只在本文件写一次。关联文档通过链接引用这条变化，避免维护两份相同历史。
 
 ## 变更记录
+
+### 2026-12-29（续 8）
+
+- **产品** `PHASE-10`（核对/交付流程合并）正式验收通过：用户复核 `TASK-064` 的 Agent 自测证据（样例 EA/EB 在真实浏览器里走完建卡→交付全流程的记录）后确认，`AC-036`~`AC-038` 状态改为"已验收"，`PHASE-10` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-10` 全部验收完成。下一步是规划后续 Phase 方向。详见 [Phase 10](development/phase-10-merge-review-into-creation.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
 
 ### 2026-12-29（续 7）
 
