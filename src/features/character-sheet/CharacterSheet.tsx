@@ -597,12 +597,21 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
               const score = value.baseAbilityScores[ability]
               const isMissing = validation.missingAbilityScores.includes(ability)
               const total = sheet.abilityScores[ability].total
-              const modifier = Number.isNaN(total) ? 0 : abilityModifier(total)
+              // REQ-032: an unfilled base score makes `total` NaN; showing
+              // "+0" here would misleadingly imply a confirmed zero modifier
+              // rather than "not known yet" (overrides on the final value
+              // below still work normally — this placeholder only covers the
+              // big modifier badge, which has no override of its own).
+              const modifier = Number.isNaN(total) ? null : abilityModifier(total)
               return (
                 <div className={reviewStyles.abilityBox} key={ability}>
                   <span className={reviewStyles.abilityBoxLabel}>{ability}</span>
                   <span className={reviewStyles.abilityBoxModifier}>
-                    {modifier >= 0 ? `+${modifier}` : modifier}
+                    {modifier === null
+                      ? t('characterReview.missingValuePlaceholder')
+                      : modifier >= 0
+                        ? `+${modifier}`
+                        : modifier}
                   </span>
                   <input
                     type="number"

@@ -995,5 +995,39 @@ describe('CharacterSheet', () => {
       expect(printSpy).toHaveBeenCalledOnce()
       printSpy.mockRestore()
     })
+
+    describe('completeness no longer blocks any action (REQ-032)', () => {
+      it('keeps the print button enabled and clickable on a completely blank draft', () => {
+        const blankDraft: CharacterDraft = {
+          ...createDefaultDraft(),
+          baseAbilityScores: { STR: NaN, DEX: NaN, CON: NaN, INT: NaN, WIS: NaN, CHA: NaN },
+        }
+        const printSpy = vi.spyOn(window, 'print').mockImplementation(() => undefined)
+        render(<Harness initialDraft={blankDraft} />)
+
+        const printButton = screen.getByRole('button', {
+          name: zhCNCommon.characterReview.printButton,
+        })
+        expect(printButton).toBeEnabled()
+        fireEvent.click(printButton)
+        expect(printSpy).toHaveBeenCalledOnce()
+        printSpy.mockRestore()
+      })
+
+      it('shows a placeholder instead of NaN everywhere once every ability score is cleared', () => {
+        render(<Harness />)
+        for (const key of ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']) {
+          fireEvent.change(screen.getByLabelText(key, { exact: true }), { target: { value: '' } })
+        }
+
+        expect(screen.queryByText(/NaN/)).not.toBeInTheDocument()
+        const modifierBadges = Array.from(
+          document.querySelectorAll(`.${reviewStyles.abilityBoxModifier}`),
+        ).map((el) => el.textContent)
+        expect(modifierBadges).toEqual(
+          Array(6).fill(zhCNCommon.characterReview.missingValuePlaceholder),
+        )
+      })
+    })
   })
 })
