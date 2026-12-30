@@ -94,19 +94,34 @@
 }
 
 .abilityBox {
+  position: relative;
+  /* TASK-077 (REQ-034): the box itself no longer draws its own border/
+     background/shape — `.abilityBoxShield` (an absolutely-positioned SVG,
+     z-index 0) now renders the shield outline and fill behind
+     `.abilityBoxContent` (z-index 1), which carries the actual spacing and
+     text alignment that used to live here. Kept as a positioning context
+     only, not a visible box in its own right. */
+  padding: 0.4rem 0.5rem 0.6rem;
+}
+
+.abilityBoxShield {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  fill: var(--sheet-box-bg);
+  stroke: var(--sheet-border);
+  stroke-width: 3;
+}
+
+.abilityBoxContent {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.2rem;
-  border: 2px solid var(--sheet-border);
-  /* Approximates the official sheet's shield-shaped ability box (rounded
-     bottom corners) without clipping the editable score/breakdown content
-     below into a literal circle — REQ-004/REQ-007 require that content to
-     stay fully readable and editable, which a hard circular clip would
-     break. */
-  border-radius: 10px 10px 40% 40%;
-  background: var(--sheet-box-bg);
-  padding: 0.4rem 0.5rem 0.6rem;
   text-align: center;
 }
 
