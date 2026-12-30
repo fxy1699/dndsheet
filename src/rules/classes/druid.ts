@@ -1,3 +1,4 @@
+import { cantripIdsForClass, spellIdsForClass } from '../spells'
 import type { CharacterClass } from '../types'
 
 // 2014 rules, SRD 5.1 "Druid", level 1 features only. Druid's subclass
@@ -47,68 +48,17 @@ export const druid: CharacterClass = {
   spellcastingAbility: 'WIS',
   spellcasterType: 'full',
   spellSelection: {
+    // REQ-013/REQ-017 (closes BUG-002): the candidate pool is derived from
+    // each spell's own `classes` tag (see `src/rules/spells/index.ts`)
+    // instead of a hand-copied id list.
     cantrips: {
       count: { kind: 'fixed', base: 2, levelFourBonus: 1 },
-      pool: [
-        'druidcraft',
-        'guidance',
-        'mending',
-        'poison-spray',
-        'produce-flame',
-        'resistance',
-        'shillelagh',
-      ],
+      pool: cantripIdsForClass('druid'),
     },
     spells: {
       // REQ-017: prepared = character level + WIS modifier (minimum 1).
       count: { kind: 'levelPlusAbilityModifier' },
-      pool: [
-        'animal-friendship',
-        'charm-person',
-        'create-or-destroy-water',
-        'cure-wounds',
-        'detect-magic',
-        'detect-poison-and-disease',
-        'entangle',
-        'faerie-fire',
-        'fog-cloud',
-        'goodberry',
-        'healing-word',
-        'jump',
-        'longstrider',
-        'purify-food-and-drink',
-        'speak-with-animals',
-        'thunderwave',
-        'animal-messenger',
-        'barkskin',
-        'darkvision',
-        'enhance-ability',
-        'find-traps',
-        'flame-blade',
-        'flaming-sphere',
-        'gust-of-wind',
-        'heat-metal',
-        'hold-person',
-        'lesser-restoration',
-        'locate-animals-or-plants',
-        'locate-object',
-        'moonbeam',
-        'pass-without-trace',
-        'protection-from-poison',
-        'spike-growth',
-        'call-lightning',
-        'conjure-animals',
-        'daylight',
-        'dispel-magic',
-        'meld-into-stone',
-        'plant-growth',
-        'protection-from-energy',
-        'sleet-storm',
-        'speak-with-plants',
-        'water-breathing',
-        'water-walk',
-        'wind-wall',
-      ],
+      pool: spellIdsForClass('druid'),
     },
   },
 }

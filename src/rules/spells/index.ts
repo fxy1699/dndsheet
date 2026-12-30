@@ -12,6 +12,24 @@ export const SPELL_BY_ID: Record<string, Spell> = Object.fromEntries(
   SPELLS.map((spell) => [spell.id, spell]),
 )
 
+// REQ-013/REQ-017 (closes BUG-002, TASK-069): each class's candidate spell
+// pool is derived by filtering on `Spell.classes` instead of being
+// hand-copied into every eligible class's `spellSelection.pool` array —
+// adding a spell to a new class's list now only means editing that spell's
+// own `classes` field, not the class file too. Cantrips and 1st-3rd-level
+// spells stay separate pools (matching `CharacterClass.spellSelection`'s
+// shape: a class's cantrip count/pool is tracked apart from its combined
+// 1st-3rd-level spell count/pool).
+export function cantripIdsForClass(classId: string): string[] {
+  return cantrips.filter((spell) => spell.classes.includes(classId)).map((spell) => spell.id)
+}
+
+export function spellIdsForClass(classId: string): string[] {
+  return [...level1Spells, ...level2Spells, ...level3Spells]
+    .filter((spell) => spell.classes.includes(classId))
+    .map((spell) => spell.id)
+}
+
 // REQ-016/REQ-017: resolves a SpellCountRule into a concrete number of
 // spells a character can pick, given their current level and (for the
 // ability-modifier-scaling shapes) their spellcasting ability modifier.

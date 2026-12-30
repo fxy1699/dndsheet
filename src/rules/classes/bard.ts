@@ -1,4 +1,5 @@
 import { ALL_SKILLS } from '../skills'
+import { cantripIdsForClass, spellIdsForClass } from '../spells'
 import type { CharacterClass } from '../types'
 
 // 2014 rules, SRD 5.1 "Bard", level 1 features only (no subclass yet;
@@ -33,79 +34,18 @@ export const bard: CharacterClass = {
   spellcastingAbility: 'CHA',
   spellcasterType: 'full',
   spellSelection: {
+    // REQ-013/REQ-017 (closes BUG-002): the candidate pool is derived from
+    // each spell's own `classes` tag (see `src/rules/spells/index.ts`)
+    // instead of a hand-copied id list — adding a new spell to Bard's list
+    // now only means tagging that spell with `'bard'`, not editing this file.
     cantrips: {
       count: { kind: 'fixed', base: 2, levelFourBonus: 1 },
-      pool: [
-        'dancing-lights',
-        'light',
-        'mage-hand',
-        'mending',
-        'message',
-        'minor-illusion',
-        'prestidigitation',
-        'true-strike',
-        'vicious-mockery',
-      ],
+      pool: cantripIdsForClass('bard'),
     },
     spells: {
       // REQ-017: SRD "Spells Known" table, levels 1~5.
       count: { kind: 'knownByLevel', byLevel: [4, 5, 6, 7, 8] },
-      pool: [
-        'animal-friendship',
-        'bane',
-        'charm-person',
-        'comprehend-languages',
-        'cure-wounds',
-        'detect-magic',
-        'disguise-self',
-        'faerie-fire',
-        'feather-fall',
-        'healing-word',
-        'heroism',
-        'hideous-laughter',
-        'identify',
-        'illusory-script',
-        'longstrider',
-        'silent-image',
-        'sleep',
-        'speak-with-animals',
-        'thunderwave',
-        'unseen-servant',
-        'animal-messenger',
-        'blindness-deafness',
-        'calm-emotions',
-        'detect-thoughts',
-        'enhance-ability',
-        'enthrall',
-        'heat-metal',
-        'hold-person',
-        'invisibility',
-        'knock',
-        'lesser-restoration',
-        'locate-animals-or-plants',
-        'locate-object',
-        'magic-mouth',
-        'see-invisibility',
-        'shatter',
-        'silence',
-        'suggestion',
-        'zone-of-truth',
-        'bestow-curse',
-        'clairvoyance',
-        'dispel-magic',
-        'fear',
-        'glyph-of-warding',
-        'hypnotic-pattern',
-        'major-image',
-        'nondetection',
-        'plant-growth',
-        'sending',
-        'speak-with-dead',
-        'speak-with-plants',
-        'stinking-cloud',
-        'tiny-hut',
-        'tongues',
-      ],
+      pool: spellIdsForClass('bard'),
     },
   },
 }

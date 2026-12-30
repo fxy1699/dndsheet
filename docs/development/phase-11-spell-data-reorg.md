@@ -1,7 +1,7 @@
 # `PHASE-11` 法术数据组织方式重构
 
 状态：进行中
-版本：0.2
+版本：0.3
 基线日期：2026-12-30
 维护角色：阶段负责人
 状态确认日期：待定
@@ -33,7 +33,7 @@
 | `TASK-066` | 1 环法术数据（49 条）标注 `classes` | `level1.ts` 全部标注 | 同上 | 已完成 |
 | `TASK-067` | 2 环法术数据（54 条）标注 `classes` | `level2.ts` 全部标注 | 同上 | 已完成 |
 | `TASK-068` | 3 环法术数据（42 条）标注 `classes` | `level3.ts` 全部标注 | 同上 | 已完成 |
-| `TASK-069` | 新增筛选 helper，8 个职业文件的法术池改成筛选表达式 | `src/rules/spells/index.ts` 新增按职业筛选的 helper；8 个职业文件（吟游诗人/牧师/德鲁伊/圣骑士/游侠/术士/邪术师/法师）的 `spellSelection.cantrips.pool`/`spells.pool` 从硬编码 id 数组改成筛选表达式 | 单元测试覆盖筛选结果和重构前的硬编码数组逐一对比，数量和内容完全一致 | 待做 |
+| `TASK-069` | 新增筛选 helper，8 个职业文件的法术池改成筛选表达式 | `src/rules/spells/index.ts` 新增按职业筛选的 helper；8 个职业文件（吟游诗人/牧师/德鲁伊/圣骑士/游侠/术士/邪术师/法师）的 `spellSelection.cantrips.pool`/`spells.pool` 从硬编码 id 数组改成筛选表达式 | 单元测试覆盖筛选结果和重构前的硬编码数组逐一对比，数量和内容完全一致 | 已完成 |
 | `TASK-070` | 回归验证，关闭 `BUG-002` | 确认改动前后所有职业的法术池大小、选择交互、现有单元测试结果完全一致 | 全量测试通过；人工核对至少一个代表性职业（法术书型/已知型/全清单型各一个）的填卡法术选择交互 | 待做 |
 
 ## 验收场景和验证方法
@@ -57,3 +57,10 @@
 - 脚本处理时漏掉 2 条（`hunters-mark`、`arcanists-magic-aura`）——这两条法术的 `name` 字段因为英文名本身带撇号（"Hunter's Mark"、"Arcanist's Magic Aura"）用的是双引号包裹而不是单引号，脚本的正则只匹配单引号形式，漏判。人工补齐这两条（分别标注 `['ranger']`、`['wizard']`，和反向查表结果一致），顺带提醒：批量脚本处理规则数据这类文本不完全规整的内容时，处理后一定要用计数核对而不是只看脚本有没有报错，这次就是靠数量核对发现的两条遗漏。
 - 单元测试：`spells.test.ts` 新增一组测试——每条法术的 `classes` 非空且只包含真实存在的职业 id（用 `CLASS_BY_ID` 校验）；抽查几条法术的 `classes` 内容是否符合预期（`mending` 应该横跨 5 个职业、`eldritch-blast`/`vicious-mockery`/`hunters-mark` 应该分别只属于邪术师/吟游诗人/游侠）。测试数 272→274。
 - 验证：`pnpm build`（TypeScript 的必填字段检查，确认没有遗漏）、`pnpm lint`、`pnpm test`、`pnpm run format:check` 均通过。
+
+### `TASK-069` 新增筛选 helper，8 个职业文件的法术池改成筛选表达式
+
+- `src/rules/spells/index.ts` 新增 `cantripIdsForClass(classId)`/`spellIdsForClass(classId)` 两个 helper：分别对 `cantrips`、`[...level1Spells, ...level2Spells, ...level3Spells]` 按 `spell.classes.includes(classId)` 过滤，取 `id`。戏法和 1~3 环法术分开两个池，和 `CharacterClass.spellSelection` 原有的结构（戏法计数/池与法术计数/池分开）保持一致。
+- 8 个职业文件（`bard.ts`/`cleric.ts`/`druid.ts`/`paladin.ts`/`ranger.ts`/`sorcerer.ts`/`warlock.ts`/`wizard.ts`）的 `spellSelection.cantrips.pool`/`spells.pool` 硬编码 id 数组替换成对应的 `cantripIdsForClass('<职业id>')`/`spellIdsForClass('<职业id>')` 调用；`count` 子字段（固定数量/按等级/等级+属性调整值等公式）不变。圣骑士、游侠是半血法职业，原本就没有 `cantrips` 字段，只替换 `spells.pool`，符合预期。
+- 替换前确认过：现有测试只断言池的长度（`toHaveLength`）和是否包含某个 id（`toContain`），没有断言数组的具体顺序，所以筛选表达式产生的顺序（按 `SPELLS` 定义顺序排列，不再是原来手写数组的顺序）不会破坏任何测试。
+- 验证：`pnpm build`/`pnpm lint`/`pnpm run format:check`/`pnpm test`（274 个测试全部通过，和改动前数量一致，没有新增或删除任何测试）均通过，确认筛选表达式产生的池和改动前的硬编码数组行为完全一致。

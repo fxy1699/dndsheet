@@ -1,3 +1,4 @@
+import { spellIdsForClass } from '../spells'
 import type { CharacterClass } from '../types'
 
 // 2014 rules, SRD 5.1 "Paladin", level 1 features only. Paladin's subclass
@@ -35,27 +36,9 @@ export const paladin: CharacterClass = {
       // 1), confirmed directly from the SRD text — distinct from the full
       // caster formula (no half-level rounding there).
       count: { kind: 'halfLevelPlusAbilityModifier' },
-      pool: [
-        'bless',
-        'command',
-        'cure-wounds',
-        'detect-evil-and-good',
-        'detect-magic',
-        'detect-poison-and-disease',
-        'divine-favor',
-        'heroism',
-        'protection-from-evil-and-good',
-        'purify-food-and-drink',
-        'shield-of-faith',
-        'aid',
-        'branding-smite',
-        'find-steed',
-        'lesser-restoration',
-        'locate-object',
-        'magic-weapon',
-        'protection-from-poison',
-        'zone-of-truth',
-      ],
+      // REQ-013/REQ-017 (closes BUG-002): derived from each spell's own
+      // `classes` tag instead of a hand-copied id list.
+      pool: spellIdsForClass('paladin'),
     },
   },
 }
