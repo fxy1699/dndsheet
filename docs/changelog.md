@@ -1,7 +1,7 @@
 # 文档与项目变更记录
 
 状态：维护中
-版本：5.0
+版本：5.1
 基线日期：2026-12-30
 维护角色：变更记录维护人
 状态确认日期：待定
@@ -18,6 +18,10 @@
 - 同一变化只在本文件写一次。关联文档通过链接引用这条变化，避免维护两份相同历史。
 
 ## 变更记录
+
+### 2026-12-30（续 12）
+
+- **产品** 评审确认 `PHASE-13`（官方角色卡视觉质感深化）：确认 `REQ-034`——修复打印模式下属性方框拉伸变形的已知缺陷、属性方框改用真实盾形图形、配色/字体进一步贴近官方 2014 PHB 印刷版、补充边框/装饰纹样，均只涉及核对/交付页面的视觉表现层，不改变计算逻辑或填卡交互。授权风险沿用 `ADR-0001` 已确认的视觉复刻风险范围，不新增 ADR。`docs/PRD.md` 推进到版本 12.0，`AC-040` 登记到 `docs/traceability.md`，`docs/development/phase-13-visual-fidelity-deepening.md` 建立（状态：待做，任务拆解 `TASK-076`~`TASK-080`），`docs/development/roadmap.md`、`docs/development/timeline.md` 同步新增 `PHASE-13` 行。详见 [Phase 13](development/phase-13-visual-fidelity-deepening.md)。
 
 ### 2026-12-30（续 11）
 
