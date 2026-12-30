@@ -57,6 +57,14 @@
 }
 
 .headerBlankInput {
+  /* TASK-073 (REQ-033): an <input> with no explicit width falls back to the
+     browser's default intrinsic width, which is wider than this element's
+     container at narrow viewports (e.g. the current/temp HP table cells) and
+     overflows it. `width: 100%` makes it fill whatever width its container
+     (header field column, table cell) already provides instead. The
+     currency fields' narrower fixed width still wins via the more specific
+     `.currencyField .headerBlankInput` rule below. */
+  width: 100%;
   border: none;
   background: transparent;
   color: var(--sheet-text);
@@ -249,9 +257,23 @@
   }
 }
 
+/* TASK-071/TASK-073 (REQ-033): mobile tier, down to the 360px minimum
+   supported width. Single-column stack (columns 1→2→3→4 top to bottom,
+   unchanged DOM order); header fields also drop to one per row instead of
+   the tablet's fixed 2-column grid, since two header fields side by side at
+   this width would squeeze each field's value text; container padding
+   tightens to leave more usable width for content. */
 @media screen and (max-width: 599px) {
   .sheet {
     grid-template-columns: 1fr;
+  }
+
+  .headerStrip {
+    grid-template-columns: 1fr;
+  }
+
+  .review {
+    padding: 0.75rem;
   }
 }
 
