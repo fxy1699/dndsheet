@@ -188,6 +188,18 @@ export interface Spell extends RuleSource {
   id: string
   name: string
   level: 0 | 1 | 2 | 3
+  /**
+   * Ids into CLASS_BY_ID for every class whose own (non-subclass) spell list
+   * includes this spell (closes `BUG-002`): the source of truth for "which
+   * classes can pick this spell" now lives here, on the spell, instead of
+   * being hand-copied into every eligible class's `spellSelection.pool`
+   * array. `spellsForClass()` (`src/rules/spells/index.ts`) derives each
+   * class's pool by filtering on this field. Subclass-only grants
+   * (`Subclass.bonusSpells`/`spellPoolExtension`, and third-caster
+   * subclasses' own filtered pools) are a separate, narrower concern and
+   * aren't represented here.
+   */
+  classes: string[]
   school: SpellSchool
   castingTime: string
   range: string
