@@ -700,39 +700,64 @@ export function CharacterSheet({ value, onChange }: CharacterSheetProps) {
               const modifier = Number.isNaN(total) ? null : abilityModifier(total)
               return (
                 <div className={reviewStyles.abilityBox} key={ability}>
-                  <span className={reviewStyles.abilityBoxLabel}>{ability}</span>
-                  <span className={reviewStyles.abilityBoxModifier}>
-                    {modifier === null
-                      ? t('characterReview.missingValuePlaceholder')
-                      : modifier >= 0
-                        ? `+${modifier}`
-                        : modifier}
-                  </span>
-                  {isPreviewMode ? (
-                    <span>
-                      {Number.isNaN(score) ? t('characterReview.missingValuePlaceholder') : score}
+                  {/* TASK-077 (REQ-034): a decorative shield outline layered
+                      behind the content via absolute positioning, instead of
+                      clipping the content itself into the shape — the score/
+                      breakdown text and the input below it stay normal,
+                      unclipped DOM content, so REQ-004/REQ-007's readability
+                      and editability requirements aren't affected by the
+                      visual shape. `aria-hidden` + `focusable="false"` keep
+                      it out of the accessibility tree and tab order.
+                      The bottom taper only narrows the shape in the last ~8%
+                      of height (and never down to a sharp point) — an
+                      earlier, more dramatic taper (narrowing from 60% of
+                      height down to a point) visually clipped multi-line
+                      calculation-breakdown text (e.g. a race's ability bonus
+                      note) that runs close to the box's full width. */}
+                  <svg
+                    className={reviewStyles.abilityBoxShield}
+                    viewBox="0 0 100 100"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M3,3 H97 V92 Q97,97 65,97 L35,97 Q3,97 3,92 Z" />
+                  </svg>
+                  <div className={reviewStyles.abilityBoxContent}>
+                    <span className={reviewStyles.abilityBoxLabel}>{ability}</span>
+                    <span className={reviewStyles.abilityBoxModifier}>
+                      {modifier === null
+                        ? t('characterReview.missingValuePlaceholder')
+                        : modifier >= 0
+                          ? `+${modifier}`
+                          : modifier}
                     </span>
-                  ) : (
-                    <input
-                      type="number"
-                      aria-label={ability}
-                      value={Number.isNaN(score) ? '' : score}
-                      onChange={(event) => setAbilityScore(ability, event.target.value)}
-                    />
-                  )}
-                  {isMissing && !isPreviewMode ? (
-                    <span className={formStyles.fieldError}>
-                      {t('characterCreation.abilityScoreRequired')}
-                    </span>
-                  ) : null}
-                  <div className={reviewStyles.abilityBoxScore}>
-                    <CalculatedValueDisplay
-                      value={sheet.abilityScores[ability]}
-                      label={t('characterReview.abilityInputLabel', { ability })}
-                      override={overrides[fieldKey]}
-                      onOverrideChange={(next) => setOverride(fieldKey, next)}
-                      readOnly={isPreviewMode}
-                    />
+                    {isPreviewMode ? (
+                      <span>
+                        {Number.isNaN(score) ? t('characterReview.missingValuePlaceholder') : score}
+                      </span>
+                    ) : (
+                      <input
+                        type="number"
+                        aria-label={ability}
+                        value={Number.isNaN(score) ? '' : score}
+                        onChange={(event) => setAbilityScore(ability, event.target.value)}
+                      />
+                    )}
+                    {isMissing && !isPreviewMode ? (
+                      <span className={formStyles.fieldError}>
+                        {t('characterCreation.abilityScoreRequired')}
+                      </span>
+                    ) : null}
+                    <div className={reviewStyles.abilityBoxScore}>
+                      <CalculatedValueDisplay
+                        value={sheet.abilityScores[ability]}
+                        label={t('characterReview.abilityInputLabel', { ability })}
+                        override={overrides[fieldKey]}
+                        onOverrideChange={(next) => setOverride(fieldKey, next)}
+                        readOnly={isPreviewMode}
+                      />
+                    </div>
                   </div>
                 </div>
               )
