@@ -232,7 +232,24 @@
   align-items: start;
 }
 
-@media screen and (max-width: 800px) {
+/* TASK-071/TASK-072 (REQ-033): the tablet range sits between the desktop
+   4-column grid and the single-column mobile fallback below. 820px (a
+   representative tablet width) is wider than the old single 800px
+   breakpoint, so it used to still hit the desktop grid and get squeezed —
+   this range gives it a dedicated 2-column layout instead. Columns 1+2 land
+   in row 1 and columns 3+4 in row 2 purely from grid auto-flow (no
+   grid-template-areas reordering), so DOM/reading order is unchanged. */
+@media screen and (max-width: 1023px) and (min-width: 600px) {
+  .sheet {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .headerStrip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media screen and (max-width: 599px) {
   .sheet {
     grid-template-columns: 1fr;
   }
