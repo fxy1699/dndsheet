@@ -376,4 +376,20 @@
   .table tr {
     break-inside: avoid;
   }
+
+  /* TASK-076 (REQ-034): `.abilityBoxGrid` is a single-column flex stack
+     (src above) because on screen it lives inside the narrow column-1 grid
+     track, so stacking vertically already keeps each box compact. In print,
+     `.column`/`.sheet` above both fall back to `display: block`, so that
+     same single-column stack loses its narrow column width and each box
+     stretches to the full page width instead — not a layout this class ever
+     intended, just an unconstrained side effect of the print fallback. A
+     print-only 3-column grid restores the compact box size the official
+     sheet has, independent of the single-flowing-column fallback for
+     everything else on the page. */
+  .abilityBoxGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
 }
