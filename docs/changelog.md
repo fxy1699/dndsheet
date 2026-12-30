@@ -1,7 +1,7 @@
 # 文档与项目变更记录
 
 状态：维护中
-版本：4.9
+版本：5.0
 基线日期：2026-12-30
 维护角色：变更记录维护人
 状态确认日期：待定
@@ -18,6 +18,10 @@
 - 同一变化只在本文件写一次。关联文档通过链接引用这条变化，避免维护两份相同历史。
 
 ## 变更记录
+
+### 2026-12-30（续 11）
+
+- **产品** `PHASE-12`（响应式布局与移动端适配）正式验收通过：用户复核 `TASK-075` 的回归验证结果（样例 FA/FB 的 Playwright 自测证据：三档断点下完整建卡操作无横向溢出、360px 最小宽度下无 `NaN` 泄漏且打印按钮可用）后确认，`AC-039` 状态改为"已验收"，`PHASE-12` 文档状态改为"已验收"，`docs/traceability.md`、`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-12` 全部验收完成。下一步计划讨论"视觉精细度深化"方向。详见 [Phase 12](development/phase-12-responsive-layout.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
 
 ### 2026-12-30（续 10）
 
