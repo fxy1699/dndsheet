@@ -1,7 +1,7 @@
 # 文档与项目变更记录
 
 状态：维护中
-版本：4.2
+版本：4.3
 基线日期：2026-12-30
 维护角色：变更记录维护人
 状态确认日期：待定
@@ -18,6 +18,10 @@
 - 同一变化只在本文件写一次。关联文档通过链接引用这条变化，避免维护两份相同历史。
 
 ## 变更记录
+
+### 2026-12-30（续 4）
+
+- **产品** `PHASE-11`（法术数据组织方式重构）正式验收通过：用户复核 `TASK-070` 的回归验证结果（全量测试通过、Playwright 人工核对法师/吟游诗人/牧师三个代表性职业的法术选择弹窗）后确认，`BUG-002` 状态为 `Resolved`，`PHASE-11` 文档状态改为"已验收"，`docs/development/roadmap.md`、`docs/development/timeline.md` 同步更新。`PHASE-00`~`PHASE-11` 全部验收完成。下一步是规划后续 Phase 方向。详见 [Phase 11](development/phase-11-spell-data-reorg.md)、[Roadmap](development/roadmap.md) 和 [开发进度](development/timeline.md)。
 
 ### 2026-12-30（续 3）
 
