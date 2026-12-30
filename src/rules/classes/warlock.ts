@@ -1,3 +1,4 @@
+import { cantripIdsForClass, spellIdsForClass } from '../spells'
 import type { CharacterClass } from '../types'
 
 // 2014 rules, SRD 5.1 "Warlock". Warlock chooses its subclass (Otherworldly
@@ -44,51 +45,17 @@ export const warlock: CharacterClass = {
   // all (REQ-013: static display only), so it needs no special-casing here.
   spellcasterType: 'full',
   spellSelection: {
+    // REQ-013/REQ-017 (closes BUG-002): the candidate pool is derived from
+    // each spell's own `classes` tag (see `src/rules/spells/index.ts`)
+    // instead of a hand-copied id list.
     cantrips: {
       count: { kind: 'fixed', base: 2, levelFourBonus: 1 },
-      pool: [
-        'chill-touch',
-        'eldritch-blast',
-        'mage-hand',
-        'minor-illusion',
-        'poison-spray',
-        'prestidigitation',
-        'true-strike',
-      ],
+      pool: cantripIdsForClass('warlock'),
     },
     spells: {
       // REQ-017: SRD "Spells Known" table, levels 1~5.
       count: { kind: 'knownByLevel', byLevel: [2, 3, 4, 5, 6] },
-      pool: [
-        'charm-person',
-        'comprehend-languages',
-        'expeditious-retreat',
-        'hellish-rebuke',
-        'illusory-script',
-        'protection-from-evil-and-good',
-        'unseen-servant',
-        'darkness',
-        'enthrall',
-        'hold-person',
-        'invisibility',
-        'mirror-image',
-        'misty-step',
-        'ray-of-enfeeblement',
-        'shatter',
-        'spider-climb',
-        'suggestion',
-        'counterspell',
-        'dispel-magic',
-        'fear',
-        'fly',
-        'gaseous-form',
-        'hypnotic-pattern',
-        'magic-circle',
-        'major-image',
-        'remove-curse',
-        'tongues',
-        'vampiric-touch',
-      ],
+      pool: spellIdsForClass('warlock'),
     },
   },
 }

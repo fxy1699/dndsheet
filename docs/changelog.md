@@ -1,7 +1,7 @@
 # 文档与项目变更记录
 
 状态：维护中
-版本：4.0
+版本：4.1
 基线日期：2026-12-30
 维护角色：变更记录维护人
 状态确认日期：待定
@@ -18,6 +18,10 @@
 - 同一变化只在本文件写一次。关联文档通过链接引用这条变化，避免维护两份相同历史。
 
 ## 变更记录
+
+### 2026-12-30（续 2）
+
+- **开发** 完成 `TASK-069`（新增筛选 helper，8 个职业文件的法术池改成筛选表达式）：`src/rules/spells/index.ts` 新增 `cantripIdsForClass`/`spellIdsForClass` 两个按职业筛选 `classes` 字段的 helper；8 个施法职业文件（吟游诗人/牧师/德鲁伊/圣骑士/游侠/术士/邪术师/法师）的 `spellSelection.cantrips.pool`/`spells.pool` 硬编码 id 数组全部替换成筛选表达式。`pnpm build`/`lint`/`format:check`/`test`（274 个测试，数量不变）全部通过，确认筛选结果和改动前的硬编码数组行为完全一致。`PHASE-11` 下一步是 `TASK-070`（回归验证并关闭 `BUG-002`）。详见 [Phase 11 实际交付](development/phase-11-spell-data-reorg.md#task-069-新增筛选-helper8-个职业文件的法术池改成筛选表达式)。
 
 ### 2026-12-30（续）
 

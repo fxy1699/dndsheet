@@ -1,3 +1,4 @@
+import { spellIdsForClass } from '../spells'
 import type { CharacterClass } from '../types'
 
 // 2014 rules, SRD 5.1 "Ranger", level 1 features only. Ranger's subclass
@@ -44,30 +45,9 @@ export const ranger: CharacterClass = {
       // REQ-017: SRD "Spells Known" table, levels 1~5 (0 at level 1, Ranger
       // has no Spellcasting feature until level 2).
       count: { kind: 'knownByLevel', byLevel: [0, 2, 3, 3, 4] },
-      pool: [
-        'alarm',
-        'animal-friendship',
-        'cure-wounds',
-        'detect-magic',
-        'detect-poison-and-disease',
-        'fog-cloud',
-        'goodberry',
-        'hunters-mark',
-        'jump',
-        'longstrider',
-        'speak-with-animals',
-        'animal-messenger',
-        'barkskin',
-        'darkvision',
-        'find-traps',
-        'lesser-restoration',
-        'locate-animals-or-plants',
-        'locate-object',
-        'pass-without-trace',
-        'protection-from-poison',
-        'silence',
-        'spike-growth',
-      ],
+      // REQ-013/REQ-017 (closes BUG-002): derived from each spell's own
+      // `classes` tag instead of a hand-copied id list.
+      pool: spellIdsForClass('ranger'),
     },
   },
 }
