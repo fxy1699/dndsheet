@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { CLASS_BY_ID } from '../index'
 import { cantrips } from './cantrips'
 import { level1Spells } from './level1'
 import { level2Spells } from './level2'
@@ -154,5 +155,27 @@ describe('PHASE-03/PHASE-04 combined spell registry', () => {
       expect(SPELL_BY_ID[spell.id]).toBe(spell)
     }
     expect(new Set(SPELLS.map((spell) => spell.id)).size).toBe(SPELLS.length)
+  })
+})
+
+describe('PHASE-11 spell.classes field (closes BUG-002, TASK-065~068)', () => {
+  it('every spell has a non-empty classes array naming only real class ids', () => {
+    for (const spell of SPELLS) {
+      expect(spell.classes.length).toBeGreaterThan(0)
+      for (const classId of spell.classes) {
+        expect(CLASS_BY_ID[classId], `${spell.id} names unknown class "${classId}"`).toBeDefined()
+      }
+    }
+  })
+
+  it('spot-checks classes against spells known to be shared/unique across classes', () => {
+    // Shared across several classes (every one of them can normally learn it).
+    expect(SPELL_BY_ID['mending'].classes.sort()).toEqual(
+      ['bard', 'cleric', 'druid', 'sorcerer', 'wizard'].sort(),
+    )
+    // Class-exclusive spells.
+    expect(SPELL_BY_ID['eldritch-blast'].classes).toEqual(['warlock'])
+    expect(SPELL_BY_ID['vicious-mockery'].classes).toEqual(['bard'])
+    expect(SPELL_BY_ID['hunters-mark'].classes).toEqual(['ranger'])
   })
 })
